@@ -5,8 +5,6 @@ import * as Icons from "../ui/Icons";
 import { breadcrumbsFor } from "./breadcrumbs";
 
 function initials(email: string): string {
-  // Use the local-part of the email — initials of the first two word-ish
-  // chunks. Keeps the glyph short and readable for a wide range of addresses.
   const local = email.split("@")[0] ?? email;
   const parts = local.split(/[^a-z0-9]+/i).filter(Boolean);
   if (parts.length === 0) return email.slice(0, 2).toUpperCase();
@@ -33,7 +31,6 @@ export default function Topbar() {
         backdropFilter: "blur(16px)",
       }}
     >
-      {/* Breadcrumbs */}
       <div
         className="flex items-center gap-2 text-[13px] min-w-0"
         style={{ color: "var(--ink-3)" }}
@@ -61,7 +58,6 @@ export default function Topbar() {
 
       <div className="flex-1" />
 
-      {/* Stub search — ⌘K handler can land in a later phase */}
       <label
         className="hidden md:flex items-center gap-2 w-[260px] h-9 px-3 rounded-md cursor-text"
         style={{
@@ -100,7 +96,6 @@ export default function Topbar() {
         />
       </button>
 
-      {/* Avatar + logout */}
       <div className="flex items-center gap-2">
         <div
           className="w-8 h-8 rounded-full flex items-center justify-center font-medium text-[11px]"

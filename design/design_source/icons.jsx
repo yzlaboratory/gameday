@@ -1,4 +1,3 @@
-// Minimal icon set — stroke-based, 1.5px
 const Icon = ({ d, size = 16, fill = "none", stroke = "currentColor", sw = 1.5, className = "" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" className={className}>
     {d}
@@ -42,7 +41,6 @@ const Icons = {
   Menu:     (p) => <Icon {...p} d={<><path d="M3 6h18M3 12h18M3 18h18"/></>} />,
 };
 
-// Clubsoft wordmark
 const Wordmark = ({ size = 22, dark = false }) => (
   <div className="flex items-center gap-2 select-none">
     <svg width={size} height={size} viewBox="0 0 40 40" fill="none">

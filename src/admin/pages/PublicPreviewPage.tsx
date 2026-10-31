@@ -10,11 +10,8 @@ type Device = "desktop" | "tablet" | "mobile";
 interface PageEntry {
   key: string;
   label: string;
-  /** Path the iframe loads. `null` while we're waiting on data. */
   path: string | null;
-  /** Path shown in the mock URL bar — falls back to `path`. */
   display?: string;
-  /** Disabled with a hint when the path can't be resolved (e.g. no published news). */
   disabledReason?: string;
 }
 
@@ -36,11 +33,6 @@ const DEVICE_GLYPH: Record<Device, string> = {
   mobile: "▯",
 };
 
-/**
- * The /admin/public preview pane. Renders the live public site inside a
- * scoped iframe so editors can sanity-check what visitors actually see — the
- * same routes, the same data, just with a device-width clamp.
- */
 export default function PublicPreviewPage() {
   const [latestSlug, setLatestSlug] = useState<string | null>(null);
   const [latestLoaded, setLatestLoaded] = useState(false);
@@ -51,12 +43,9 @@ export default function PublicPreviewPage() {
       .get<News[]>("/api/news?status=published")
       .then((items) => {
         if (cancelled) return;
-        // Server already sorts by publishAt desc — first published item is latest.
         setLatestSlug(items.length > 0 ? items[0].slug : null);
       })
       .catch(() => {
-        // Network/auth errors shouldn't crash the page; we just disable the
-        // news tab via `latestSlug === null` once `latestLoaded` flips true.
       })
       .finally(() => {
         if (!cancelled) setLatestLoaded(true);
@@ -121,7 +110,6 @@ export default function PublicPreviewPage() {
       />
 
       <div className="px-10 pb-14">
-        {/* Controls: page tabs + device toggle */}
         <div
           className="rule-b mb-5 flex flex-wrap items-center gap-3 pb-4"
           role="toolbar"
@@ -198,7 +186,6 @@ export default function PublicPreviewPage() {
           </div>
         </div>
 
-        {/* Browser frame */}
         <div
           className="mx-auto"
           style={{ width: DEVICE_WIDTH[device], maxWidth: "100%" }}

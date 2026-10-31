@@ -4,13 +4,7 @@ export interface Media {
   id: number;
   variants: MediaVariants;
   mimeType: string;
-  /** Uploader's original filename. Null for rows predating the Phase 3 migration. */
   filename?: string | null;
-  /**
-   * Admin-library metadata: set by the Mediathek endpoints and by the response
-   * to a fresh upload. Omitted when Media is embedded inside a News, Sponsor,
-   * or Vorstand response.
-   */
   kind?: MediaKind;
   uploadedAt?: string;
   uploadedBy?: string | null;
@@ -34,7 +28,6 @@ export type NewsBlock =
       mediaId: number | null;
       caption: string;
       credit: string;
-      /** Set only by the legacy HTML migration; editor prompts to re-pick. */
       srcHint?: string;
     }
   | { kind: "quote"; text: string; attr: string }
@@ -48,7 +41,6 @@ export interface News {
   title: string;
   tag: string;
   short: string;
-  /** Server-rendered HTML derived from `blocks`. Public render source. */
   longHtml: string;
   blocks: NewsBlock[];
   status: NewsStatus;

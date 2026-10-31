@@ -49,7 +49,6 @@ async function ensureDir(dir) {
   await fs.promises.mkdir(dir, { recursive: true });
 }
 
-// Keep the list and single-item endpoints in agreement by mapping rows here.
 function rowToMedia(row) {
   return {
     id: row.id,
@@ -62,9 +61,6 @@ function rowToMedia(row) {
   };
 }
 
-// SQLite's ON DELETE SET NULL would silently orphan news hero images and
-// vorstand portraits; the sponsors FK has no cascade and would throw. Check
-// every reference up front so the admin UI can explain why a delete failed.
 function findReferrers(db, id) {
   const news = db
     .prepare("SELECT id, title FROM news WHERE hero_media_id = ?")
@@ -181,7 +177,6 @@ export default function mediaRoutes(db) {
             `/media/${KIND_DIRS[kind]}/${uuid}/${v.key}.webp`;
         };
         await Promise.all(variantsFor(kind).map(makeVariant));
-        // Fallback JPEG for news hero images, per ADR 0010.
         if (kind === "news") {
           const fallback = path.join(dir, "fallback.jpg");
           await sharp(req.file.buffer)
@@ -193,7 +188,6 @@ export default function mediaRoutes(db) {
             .toFile(fallback);
           variantsJson.fallbackJpg = `/media/news/${uuid}/fallback.jpg`;
         }
-        // Persist a canonical "original" webp so refcount/cleanup has a stable path.
         await sharp(req.file.buffer).webp({ quality: 90 }).toFile(originalPath);
       }
 
@@ -251,8 +245,6 @@ export default function mediaRoutes(db) {
     }
 
     db.prepare("DELETE FROM media WHERE id = ?").run(id);
-    // Best-effort filesystem cleanup: the DB row is already gone, so log and
-    // keep going if rm fails — an operator can reconcile orphaned dirs.
     const dir = path.dirname(row.original_path);
     try {
       await fs.promises.rm(dir, { recursive: true, force: true });

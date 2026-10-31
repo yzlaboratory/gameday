@@ -1,8 +1,7 @@
-// Public-facing website preview — reflects theme/tweaks live, renders inside a simulated browser chrome
 
 function PublicWebsiteScreen({ onToast, themeKey, density }) {
   const [page, setPage] = React.useState("home");
-  const [device, setDevice] = React.useState("desktop"); // desktop, tablet, mobile
+  const [device, setDevice] = React.useState("desktop");
 
   return (
     <div className="page-enter">
@@ -17,7 +16,6 @@ function PublicWebsiteScreen({ onToast, themeKey, density }) {
       />
 
       <div className="px-10 pb-14">
-        {/* Controls row */}
         <div className="flex items-center gap-3 mb-5 rule-b pb-4">
           <div className="flex items-center gap-1 text-[12px]">
             {[["home","Startseite"],["news","Meldung"],["sponsors","Sponsoren"],["team","Mannschaft"],["contact","Kontakt"]].map(([k,l]) => (
@@ -32,7 +30,6 @@ function PublicWebsiteScreen({ onToast, themeKey, density }) {
           </div>
         </div>
 
-        {/* Browser frame */}
         <div className="mx-auto" style={{ width: device === "mobile" ? 390 : device === "tablet" ? 820 : "100%" }}>
           <div className="rounded-t-lg flex items-center gap-2 px-3 py-2.5" style={{ background: "var(--paper-3)", border: "1px solid var(--rule-2)", borderBottom: "none" }}>
             <div className="flex gap-1.5">
@@ -58,10 +55,8 @@ function PublicWebsiteScreen({ onToast, themeKey, density }) {
   );
 }
 
-/* ---------------- Public site renderer (inline with its own scoped styles) ---------------- */
 
 function PublicSite({ page, device }) {
-  // Fixed, club-flavored palette for the public site (editorial warm tones — different DNA from the admin)
   const siteStyles = {
     "--p-paper": "#f4eee2",
     "--p-paper-2": "#ece5d4",
@@ -118,7 +113,6 @@ function HomePage({ device }) {
   const cols = device === "mobile" ? 1 : device === "tablet" ? 2 : 3;
   return (
     <div>
-      {/* Hero */}
       <div className="px-6 py-10 grid gap-8" style={{ gridTemplateColumns: device === "mobile" ? "1fr" : "1.4fr 1fr" }}>
         <div>
           <div className="caps text-[10.5px] mb-3" style={{ color: "var(--p-accent)", letterSpacing: "0.2em" }}>Kreisliga A · 18. April</div>
@@ -145,7 +139,6 @@ function HomePage({ device }) {
         </div>
       </div>
 
-      {/* News grid */}
       <div className="px-6 py-10" style={{ borderTop: "1px solid var(--p-rule)" }}>
         <div className="flex items-baseline justify-between mb-6">
           <h2 className="font-display" style={{ fontSize: 28, letterSpacing: "-0.015em" }}>Meldungen</h2>
@@ -166,7 +159,6 @@ function HomePage({ device }) {
         </div>
       </div>
 
-      {/* Fixtures strip */}
       <div className="px-6 py-10" style={{ background: "var(--p-paper-2)", borderTop: "1px solid var(--p-rule)" }}>
         <div className="flex items-baseline justify-between mb-5">
           <h2 className="font-display" style={{ fontSize: 24 }}>Nächste Spiele</h2>
@@ -189,7 +181,6 @@ function HomePage({ device }) {
         </div>
       </div>
 
-      {/* Sponsor ribbon */}
       <div className="px-6 py-8" style={{ borderTop: "1px solid var(--p-rule)" }}>
         <div className="caps text-[10px] mb-4 text-center" style={{ color: "var(--p-ink-3)", letterSpacing: "0.2em" }}>Partner & Sponsoren</div>
         <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${device === "mobile" ? 2 : 5}, 1fr)` }}>

@@ -1,14 +1,3 @@
-// Playwright port of the former cypress/e2e/gallery.cy.ts. Triage per ADR
-// 0014 §6:
-//
-//   The spec visits /, then asserts on the rendered NewsSection's
-//   .newscardcontainer cards (driven by /api/news/public) and the
-//   VorstandSection's .vorstandcard cards (driven by /api/vorstand/public).
-//   Both depend on a live server returning seeded data. That's not the
-//   "single component, no route or server boundary" Vitest browser bucket —
-//   so this lands in Playwright. Ambiguous-default also points here.
-//
-// Like-for-like assertion port.
 
 import { test, expect } from "./support/fixtures";
 

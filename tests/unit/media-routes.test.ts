@@ -5,18 +5,11 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-// @ts-expect-error — .mjs with no types
 import authRoutes from "../../server/routes/auth.mjs";
-// @ts-expect-error — .mjs with no types
 import mediaRoutes from "../../server/routes/media.mjs";
-// @ts-expect-error — .mjs with no types
 import { sessionMiddleware } from "../../server/middleware.mjs";
-// @ts-expect-error — .mjs with no types
 import { hashPassword, createSession } from "../../server/auth.mjs";
 
-// Redirect mediaRoot to a per-process temp dir so POST/DELETE don't touch the
-// host filesystem. Must be set before importing media.mjs, which captures the
-// mediaRoot function at module load.
 const mediaTmp = fs.mkdtempSync(path.join(os.tmpdir(), "clubsoft-media-test-"));
 process.env.MEDIA_ROOT = mediaTmp;
 
@@ -33,8 +26,6 @@ function app(db: any) {
 function bootstrap() {
   const db = new Database(":memory:");
   db.pragma("foreign_keys = ON");
-  // Apply both the init schema and the Phase 3 filename migration, since the
-  // list endpoint SELECTs original_filename.
   const schemaDir = path.resolve(__dirname, "../../server/schema");
   for (const file of fs.readdirSync(schemaDir).sort()) {
     if (!file.endsWith(".sql")) continue;
@@ -86,9 +77,6 @@ function seedMedia(
   return Number(info.lastInsertRowid);
 }
 
-// Skip the HTTP login flow — express-rate-limit is a module-level singleton
-// (10/15min) and would start rejecting around the 11th test. Directly forge a
-// session row and craft matching cookies.
 function sessionFor(db: any, adminId: number) {
   const { id, csrf } = createSession(db, adminId);
   const cookie = `clubsoft_sid=${id}; clubsoft_csrf=${csrf}`;
@@ -129,7 +117,6 @@ describe("media list + get", () => {
     const adminId = db
       .prepare("SELECT id FROM admins WHERE email = ?")
       .get("admin@example.org").id;
-    // Earlier timestamp first so we can assert ordering.
     seedMedia(db, {
       kind: "news",
       filename: "old.webp",
@@ -199,7 +186,6 @@ describe("media list + get", () => {
 
   it("rows predating the filename migration come back with filename: null", async () => {
     const request = (await import("supertest")).default;
-    // Simulate a legacy row by inserting with original_filename NULL.
     const id = seedMedia(db, { kind: "news", filename: null });
     const res = await request(srv)
       .get(`/api/media/${id}`)
@@ -314,7 +300,6 @@ describe("media delete", () => {
     expect(res.body.references).toHaveLength(1);
     expect(res.body.references[0].kind).toBe("news");
     expect(res.body.references[0].label).toBe("Titel");
-    // Row stays put.
     expect(
       db.prepare("SELECT id FROM media WHERE id = ?").get(id),
     ).toBeDefined();

@@ -1,18 +1,7 @@
-// Runtime data client for the public site.
-//
-// Replaces the build-time imports of src/data/news.json and src/utilities/sponsors.ts
-// as the hardcoded VorstandSection array. Hooks fetch once on mount and return
-// either the data or `null` while loading (so callers can render their existing
-// skeleton state).
-//
-// The sponsor shape is kept compatible with the legacy callers (Newscard,
-// Sponsorcard, Footer, SocialsSection) so those components stay untouched at
-// the shape level — they just receive their sponsor list from a hook now.
 
 import { useEffect, useState } from "react";
 import logo from "../assets/logo.svg";
 
-// Server payload shapes — kept loose; the backend is the source of truth.
 interface MediaPayload {
   id: number;
   variants: Record<string, string>;
@@ -51,17 +40,16 @@ interface ServerVorstand {
   portrait: MediaPayload | null;
 }
 
-// Public shapes consumed by existing components.
 export interface PublicNewsItem {
   id: number;
   path: string;
   title: string;
   tag: string;
   short: string;
-  long: string; // kept as `long` (plain) for NewsDetail's existing prop name.
+  long: string;
   longHtml: string;
-  date: string; // ISO — component formats to locale.
-  imageurl: string; // concrete src URL (variant).
+  date: string;
+  imageurl: string;
 }
 
 export interface PublicSponsor {
@@ -69,20 +57,19 @@ export interface PublicSponsor {
   Title: string;
   Link: string;
   ImageUrl: string;
-  Color?: string; // Tailwind background class (or undefined for transparent).
+  Color?: string;
   hasBackground?: boolean;
   money: number;
 }
 
 export interface PublicVorstandMember {
   name: string;
-  title: string; // legacy Vorstandcard prop name for role.
+  title: string;
   mail: string;
   phone: string;
   imageSrc: string;
 }
 
-// Map the admin palette enum to the Tailwind classes the legacy components expect.
 function paletteToClass(p: ServerSponsor["cardPalette"]): string | undefined {
   switch (p) {
     case "purple": return "bg-primary/70";
@@ -126,8 +113,6 @@ function bestPortrait(media: MediaPayload | null): string {
 }
 
 function toPublicNews(n: ServerNews): PublicNewsItem {
-  // Strip HTML tags for the legacy plain-text `long` fallback used by NewsDetail
-  // until that component is updated. Whitespace-collapsed.
   const plain = n.longHtml
     .replace(/<\/(p|h2|h3|li|blockquote)>/gi, "\n")
     .replace(/<[^>]+>/g, "")
@@ -221,7 +206,6 @@ export function usePublicVorstand(): PublicVorstandMember[] | null {
   return data;
 }
 
-// Weighted shuffle preserved from src/utilities/sponsors.ts — now parametric.
 export function shuffleSponsors(sponsors: PublicSponsor[]): PublicSponsor[] {
   return [...sponsors]
     .map((s) => ({ s, key: Math.random() ** (1 / (s.money || 1)) }))

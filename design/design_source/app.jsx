@@ -7,26 +7,22 @@ function App() {
   const [density, setDensity] = React.useState(saved.density ?? 1);
   const [tweaksOpen, setTweaksOpen] = React.useState(false);
 
-  // Tweak defaults (persisted)
-  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  const TWEAK_DEFAULTS = {
     "accent": "rust",
     "sidebar": "paper"
-  }/*EDITMODE-END*/;
+  };
   const [tweaks, setTweaks] = React.useState({ ...TWEAK_DEFAULTS, ...(saved.tweaks || {}) });
 
-  // persist
   React.useEffect(() => {
     localStorage.setItem("cs_state", JSON.stringify({ screen, themeKey, density, tweaks }));
   }, [screen, themeKey, density, tweaks]);
 
-  // Toast auto-dismiss
   React.useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2400);
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Apply tweaks to :root
   React.useEffect(() => {
     const accents = {
       rust:   { a: "#b5401b", a2: "#d25a2e" },
@@ -39,7 +35,6 @@ function App() {
     document.documentElement.style.setProperty("--rust-2", a.a2);
   }, [tweaks.accent]);
 
-  // Edit mode protocol
   React.useEffect(() => {
     function onMsg(e) {
       const d = e.data;
@@ -96,7 +91,6 @@ function App() {
         </div>
       )}
 
-      {/* Tweaks */}
       <div className={`tweaks ${tweaksOpen ? "open" : ""}`}>
         <div className="flex items-center justify-between mb-2">
           <div className="font-display text-[15px]" style={{ color: "var(--paper)" }}>Tweaks</div>

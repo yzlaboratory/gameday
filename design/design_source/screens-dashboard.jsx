@@ -3,7 +3,6 @@ function DashboardScreen() {
   const drafts = NEWS_DATA.filter(n => n.status === "draft").length;
   const scheduled = NEWS_DATA.filter(n => n.status === "scheduled").length;
 
-  // sparkline data — fake weekly views
   const views = [120, 180, 150, 220, 290, 240, 380, 340, 420, 390, 510, 480];
   const maxV = Math.max(...views);
   const points = views.map((v, i) => `${(i/(views.length-1))*100},${40 - (v/maxV)*34}`).join(" ");
@@ -21,7 +20,6 @@ function DashboardScreen() {
       />
 
       <div className="px-10 pb-14">
-        {/* KPI row */}
         <div className="grid grid-cols-4 gap-4 mb-8">
           {[
             { k: "Meldungen", v: published, sub: `+${scheduled} geplant · ${drafts} Entwürfe`, tone: "forest", glow: "oklch(0.62 0.22 290 / 0.25)" },
@@ -45,9 +43,7 @@ function DashboardScreen() {
         </div>
 
         <div className="grid grid-cols-12 gap-6">
-          {/* Left: to-do + queue */}
           <div className="col-span-8 space-y-6">
-            {/* To-do */}
             <Card padded={false}>
               <div className="flex items-center justify-between px-5 py-4 rule-b">
                 <div>
@@ -77,7 +73,6 @@ function DashboardScreen() {
               </div>
             </Card>
 
-            {/* Recent meldungen */}
             <Card padded={false}>
               <div className="flex items-center justify-between px-5 py-4 rule-b">
                 <div className="font-display text-[20px]">Zuletzt geändert</div>
@@ -109,7 +104,6 @@ function DashboardScreen() {
             </Card>
           </div>
 
-          {/* Right: activity + upcoming */}
           <div className="col-span-4 space-y-6">
             <Card padded={false}>
               <div className="px-5 py-4 rule-b">

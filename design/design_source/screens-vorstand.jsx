@@ -52,7 +52,6 @@ function VorstandScreen({ onToast }) {
               style={{ opacity: dragId === m.id ? .4 : 1 }}
             >
               <Card padded={false} className="overflow-hidden">
-                {/* Portrait */}
                 <div className="aspect-[4/5] relative flex items-end justify-center overflow-hidden" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${m.color} 40%, var(--paper-3)) 0%, var(--paper-3) 100%)` }}>
                   <div className="absolute inset-0 stripes opacity-30" />
                   <div className="absolute top-3 left-3">
@@ -68,7 +67,6 @@ function VorstandScreen({ onToast }) {
                     <div className="w-24 h-24 rounded-full flex items-center justify-center font-display text-[36px]" style={{ background: m.color, color: "#fff", boxShadow: `0 0 30px color-mix(in oklab, ${m.color} 60%, transparent)` }}>{m.initials}</div>
                   </div>
                 </div>
-                {/* Info */}
                 <div className="p-4">
                   <div className="caps text-[9.5px]" style={{ color: "var(--ink-3)" }}>{m.role}</div>
                   <div className="font-display text-[19px] mt-1 leading-tight" style={{ textWrap: "balance" }}>{m.name}</div>
@@ -85,7 +83,6 @@ function VorstandScreen({ onToast }) {
             </div>
           ))}
 
-          {/* Add card */}
           <button onClick={() => onToast("Dialog geöffnet.")} className="aspect-auto flex flex-col items-center justify-center gap-2 rounded-lg p-8" style={{ border: "1.5px dashed var(--rule-2)", color: "var(--ink-3)", background: "var(--paper-2)" }}>
             <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: "var(--paper-3)" }}>
               <Icons.Plus size={20} stroke="var(--ink-2)" />

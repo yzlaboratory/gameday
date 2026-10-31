@@ -7,7 +7,6 @@ interface Props {
   onModeChange: (m: ScheduleMode) => void;
   publishAt: string;
   onPublishAtChange: (v: string) => void;
-  /** Present when editing a withdrawn article — lets the author keep that state. */
   currentStatus?: NewsStatus;
 }
 
@@ -38,10 +37,6 @@ const options: {
   },
 ];
 
-/**
- * Publication-status radio group in the editor's right rail. The datetime
- * input only shows when the author is actually scheduling.
- */
 export default function PublicationPanel({
   mode,
   onModeChange,

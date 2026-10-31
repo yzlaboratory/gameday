@@ -1,10 +1,3 @@
-// Playwright port of the former cypress/e2e/training.cy.ts. Like-for-like
-// assertion equivalence per ADR 0014 triage rule.
-//
-// /training crosses route + API boundaries (the public training endpoint
-// /api/training/public on the e2e server) → Playwright per the triage rule.
-// The spec relies on the seeded training_slots from server/schema/004_training.sql,
-// which the e2e server boot wrapper provisions in a fresh per-run SQLite DB.
 
 import { test, expect } from "./support/fixtures";
 
@@ -62,7 +55,6 @@ test.describe("Training times", () => {
       page,
     }) => {
       const slots = page.locator(".trainingslot");
-      // Wait for the first slot to render (data fetch is async).
       await expect(slots.first()).toBeVisible();
       const count = await slots.count();
       expect(count).toBeGreaterThan(0);
@@ -103,7 +95,6 @@ test.describe("Training times", () => {
     test("page renders and does not overflow horizontally at the document level", async ({
       page,
     }) => {
-      // Wait for slots to render so the layout has settled.
       await expect(page.locator(".trainingslot").first()).toBeVisible();
       const dims = await page.evaluate(() => ({
         scrollWidth: document.body.scrollWidth,

@@ -1,22 +1,3 @@
-/**
- * News block helpers — the server-side counterpart of the admin block editor.
- *
- * A News article is authored as an ordered list of blocks:
- *   heading   — { kind, level: 1|2|3, text }
- *   lead      — { kind, text }                 large serif intro paragraph
- *   paragraph — { kind, text }                 body text
- *   image     — { kind, mediaId, caption, credit }
- *   quote     — { kind, text, attr }
- *   callout   — { kind, tone: 'primary'|'accent'|'warn', text }
- *
- * Blocks are the editor's source of truth. On write the server compiles them
- * to sanitized HTML stored in `long_html` so the public SPA keeps rendering
- * a single HTML blob at `/news/:slug` unchanged.
- *
- * `htmlToBlocks` exists for the one-time backfill from legacy tiptap-produced
- * HTML. It deliberately flattens inline formatting (bold/italic/links/lists)
- * to plain text — the block editor is plain-text-only by design.
- */
 
 import { z } from "zod";
 import { sanitizeNewsHtml } from "./sanitize.mjs";
@@ -66,9 +47,6 @@ export const blockSchema = z.discriminatedUnion("kind", [
 
 export const blocksSchema = z.array(blockSchema).max(200);
 
-/**
- * HTML-escape a plain string for safe interpolation into rendered HTML.
- */
 function esc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -78,25 +56,12 @@ function esc(s) {
     .replace(/'/g, "&#39;");
 }
 
-/**
- * Convert a plain-text paragraph body into HTML, preserving line breaks as
- * `<br>` so authors can split within a paragraph without needing a new block.
- */
 function textToHtml(text) {
   const trimmed = String(text ?? "").trim();
   if (!trimmed) return "";
   return esc(trimmed).replace(/\r?\n/g, "<br>");
 }
 
-/**
- * Render a single block to HTML. Unknown kinds render as nothing so a
- * malformed row can never break the public renderer.
- *
- * `mediaById` maps numeric ids to a Media object shaped
- * `{ variants: { "800w": url, ... }, ... }`. When the block references an id
- * that isn't in the map (e.g. the media row was deleted), the image block
- * is skipped entirely.
- */
 export function blockToHtml(b, mediaById = new Map()) {
   switch (b?.kind) {
     case "heading": {
@@ -137,13 +102,6 @@ export function blockToHtml(b, mediaById = new Map()) {
   }
 }
 
-/**
- * Compile a blocks array to sanitized HTML.
- *
- * The result is guaranteed to round-trip through our existing `sanitizeNewsHtml`
- * allowlist (p, h1/h2/h3, blockquote, img, figure, figcaption, etc.) — adding
- * `figure`, `figcaption`, `aside`, `cite`, and `class` attributes there.
- */
 export function compileBlocksToHtml(blocks, mediaById = new Map()) {
   if (!Array.isArray(blocks)) return "";
   return sanitizeNewsHtml(
@@ -151,23 +109,11 @@ export function compileBlocksToHtml(blocks, mediaById = new Map()) {
   );
 }
 
-/**
- * Best-effort HTML → blocks parser. Purpose: one-time backfill from legacy
- * tiptap-produced content. Preserves block structure (paragraphs, headings,
- * blockquotes, images); flattens inline formatting to plain text; converts
- * `<ul>`/`<ol>` to newline-separated paragraphs with `• ` / `1. ` prefixes
- * so no content is lost.
- *
- * Not meant to be bullet-proof; invariant is that every published article
- * still has readable text after the migration.
- */
 export function htmlToBlocks(html) {
   const s = String(html ?? "").trim();
   if (!s) return [];
 
   const blocks = [];
-  // Two alternatives: paired block element with inner content, OR self-closing
-  // <img>. Groups: 1 = paired tag name, 2 = paired inner, 3 = img attrs.
   const blockRegex =
     /<(h1|h2|h3|p|blockquote|ul|ol)\b[^>]*>([\s\S]*?)<\/\1>|<img\b([^>]*)\/?>/gi;
   let m;
@@ -183,9 +129,6 @@ export function htmlToBlocks(html) {
         mediaId: null,
         caption: alt,
         credit: "",
-        // Backfill cannot recover the original media row — the editor will
-        // prompt the author to re-pick from the library. Keep `srcHint` on
-        // the block so the HTML can still render until they do.
         srcHint: src,
       });
       continue;
@@ -219,7 +162,6 @@ export function htmlToBlocks(html) {
   }
 
   if (!matched) {
-    // Plain text article with no block markup — just dump it as one paragraph.
     return [{ kind: "paragraph", text: stripInline(s) }];
   }
   return blocks;
@@ -240,12 +182,6 @@ function stripInline(html) {
     .trim();
 }
 
-/**
- * Walks all news rows whose `blocks_json` is NULL and populates them from
- * `long_html`. Idempotent — runs once per row. Called from db.mjs after SQL
- * migrations so legacy articles surface in the new block editor immediately
- * after deploy.
- */
 export function backfillNewsBlocks(db) {
   const rows = db
     .prepare(

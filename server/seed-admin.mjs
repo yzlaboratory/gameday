@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// Usage: node server/seed-admin.mjs <email> <password>
-// Idempotent: if the email already exists, updates the password.
 
 import { openDb, dbPath } from "./db.mjs";
 import { hashPassword, validatePassword } from "./auth.mjs";

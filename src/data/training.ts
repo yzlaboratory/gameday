@@ -1,6 +1,3 @@
-// Public types + small pure helpers for the training schedule. The actual
-// slots and the seasonal banner are admin-edited and fetched at runtime
-// from /api/training/public — see components/TrainingSection.tsx.
 
 export type TrainingVisibility =
   | "offen für Gäste"
@@ -20,8 +17,8 @@ export interface TrainingSlot {
   id: number;
   group: string;
   day: TrainingDay;
-  timeFrom: string; // "HH:MM"
-  timeTo: string; // "HH:MM"
+  timeFrom: string;
+  timeTo: string;
   trainer: string;
   phone: string;
   visibility: TrainingVisibility;

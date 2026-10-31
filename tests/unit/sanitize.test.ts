@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-// @ts-expect-error — .mjs with no types
 import { sanitizeNewsHtml, sanitizeSvg } from "../../server/sanitize.mjs";
 
 describe("sanitizeNewsHtml", () => {

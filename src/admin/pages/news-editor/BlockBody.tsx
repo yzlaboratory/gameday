@@ -6,15 +6,10 @@ import * as Icons from "../../ui/Icons";
 interface Props {
   block: NewsBlock;
   onUpdate: (patch: Partial<NewsBlock>) => void;
-  /** Currently-resolved media for image blocks, so the editor can show a preview. */
   mediaForId?: Media | null;
   onPickMedia?: (m: Media | null) => void;
 }
 
-/**
- * Textarea that auto-sizes to its content. Used by every text-bearing block so
- * authors never see a scroll bar inside the editor.
- */
 function AutoGrow({
   value,
   onChange,

@@ -1,12 +1,3 @@
-// Playwright port of the former cypress/e2e/responsive.cy.ts.
-//
-// Triage: full app mounted (header + news + footer) at three viewport sizes
-// without crossing route boundaries — but the legacy spec asserts on
-// elements (.allsponsors, ALEMANNIA NEWS gallery) that only render when the
-// public API is reachable. That couples the spec to the e2e server, so per
-// ADR 0014 §6 it belongs in **Playwright**, not Vitest browser. Public
-// payloads are mocked via mockPublicData() so the spec stays deterministic
-// regardless of the e2e DB seeder.
 
 import { test, expect } from "./support/fixtures";
 import { mockPublicData } from "./support/public-mocks";

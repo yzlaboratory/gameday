@@ -11,10 +11,6 @@ interface Props {
   children: ReactNode;
 }
 
-/**
- * The surrounding chrome for a single block: hover-only reorder + delete
- * handles on the gutters and an active-state rail on the left.
- */
 export default function BlockRow({
   block,
   active,

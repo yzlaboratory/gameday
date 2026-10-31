@@ -1,4 +1,3 @@
-// Media library screen
 
 function MediaScreen({ onToast }) {
   const [view, setView] = React.useState("grid");
@@ -148,7 +147,6 @@ function MediaScreen({ onToast }) {
 }
 
 function MediaPreview({ m, big, small }) {
-  // Abstract generated preview per file — no real images
   const hue = (m.name.charCodeAt(0) * 7) % 360;
   if (m.kind === "document") {
     return (

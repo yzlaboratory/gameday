@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-// One-time backfill of the legacy hardcoded data into the admin DB.
-//
-// Idempotent: safe to re-run. Skips rows whose natural key already exists
-// (news by slug, sponsors by name, vorstand by name+role).
-//
-// Usage:
-//   DB_PATH=./local.db MEDIA_ROOT=./local-media node scripts/backfill.mjs
-//
-// Reads:
-//   src/data/news.json          (with imageurl paths like /src/assets/foo.jpg)
-//   src/assets/**               (source files for news images, sponsor logos, portraits)
 
 import fs from "node:fs";
 import path from "node:path";
@@ -59,7 +48,6 @@ async function writeVariants(kind, buffer, mimeType) {
           : [["160w", 160], ["320w", 320], ["640w", 640]];
     for (const [key, width] of sizes) {
       const out = path.join(dir, `${key}.webp`);
-      // eslint-disable-next-line no-await-in-loop
       await sharp(buffer).resize({ width, withoutEnlargement: true }).webp({ quality: 82 }).toFile(out);
       variants[key] = `/media/${kind === "sponsor" ? "sponsors" : kind}/${uuid}/${key}.webp`;
     }
@@ -95,8 +83,6 @@ async function ingestMedia(db, kind, filename) {
 }
 
 function plainTextToHtml(s) {
-  // Split on blank lines (explicit paragraphs) and single newlines (line breaks
-  // that should still behave like paragraph breaks for the old freeform style).
   const paragraphs = s
     .split(/\n\s*\n|\n/)
     .map((p) => p.trim())
@@ -106,7 +92,6 @@ function plainTextToHtml(s) {
   return sanitizeNewsHtml(paragraphs);
 }
 
-// -------- News --------
 async function backfillNews(db) {
   const newsJson = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/fixtures/news.json"), "utf8"));
   let inserted = 0;
@@ -118,7 +103,6 @@ async function backfillNews(db) {
       continue;
     }
     const file = item.imageurl.replace(/^\/src\/assets\//, "");
-    // eslint-disable-next-line no-await-in-loop
     const mediaId = await ingestMedia(db, "news", file);
     const publishAt = new Date(item.date).toISOString();
     const now = new Date().toISOString();
@@ -143,9 +127,7 @@ async function backfillNews(db) {
   console.log(`news: ${inserted} inserted`);
 }
 
-// -------- Sponsors --------
 const SPONSORS = [
-  // Active (currently uncommented in src/utilities/sponsors.ts).
   { name: "Getränke Falk", tagline: "seit 1927", link: "https://www.xn--getrnke-falk-jcb.de/", file: "logos/falk.jpeg", hasBg: true, weight: 50, status: "active" },
   { name: "Kempf Aussenanlagen", tagline: "Garten- & Landschaftsbau", link: "https://kempf-gmbh.com/", file: "logos/kempf.png", hasBg: true, weight: 50, status: "active" },
   { name: "Erik Kirchen", tagline: "Stuckateurmeister", link: "https://kirchen-stuckateur.de/", file: "logos/kirchen.png", hasBg: true, weight: 50, status: "active" },
@@ -167,7 +149,6 @@ const SPONSORS = [
   { name: "Rieker Physiotherapie", tagline: "Mühlenstr. 57, Thalexweiler", link: "https://www.thalexweiler.de/portfolio-item/rieker-physiotherapie/", file: "logos/rieker.png", hasBg: true, weight: 50, status: "active" },
   { name: "Obbo", tagline: null, link: "https://www.obbo.de/", file: "obbo.svg", hasBg: true, weight: 50, status: "active" },
 
-  // Archived (currently commented out — former or pending partners).
   { name: "Udo Andres", tagline: "ALLIANZ Generalvertretung", link: "https://vertretung.allianz.de/udo.andres/", file: "allianz.svg", weight: 10, status: "archived" },
   { name: "BBL Mietservice", tagline: "Baumaschinenvermietung", link: "https://www.bbl-baumaschinen.de/mietservice", file: "bbl.png", weight: 10, status: "archived", color: "bg-neutral-600" },
   { name: "Bikesport Scheid", tagline: "Profi in Sachen Fahrradsport", link: "https://www.bikesport-scheid.de/", file: "bikesport.png", weight: 10, status: "archived" },
@@ -190,7 +171,6 @@ async function backfillSponsors(db) {
       console.log(`  [skip] sponsor ${s.name}`);
       continue;
     }
-    // eslint-disable-next-line no-await-in-loop
     const mediaId = await ingestMedia(db, "sponsor", s.file);
     const palette = s.color ? (PALETTE_MAP[s.color] ?? DEFAULT_PALETTE) : DEFAULT_PALETTE;
     const maxOrder = db.prepare("SELECT MAX(display_order) AS m FROM sponsors").get();
@@ -219,9 +199,6 @@ async function backfillSponsors(db) {
   console.log(`sponsors: ${inserted} inserted`);
 }
 
-// -------- Vorstand --------
-// Portraits are optional — members whose prior entry used the club logo get null,
-// and the public renderer falls back to the crest (ADR 0012).
 const VORSTAND = [
   { name: "Björn Perius", role: "Präsident", email: "b.perius@gmx.de", phone: "0177 3448 469", file: null },
   { name: "Christian Schwirz", role: "Präsident", email: "christian.schwirz@evs.de", phone: "0178 8094 579", file: null },
@@ -249,7 +226,6 @@ async function backfillVorstand(db) {
     }
     let mediaId = null;
     if (m.file) {
-      // eslint-disable-next-line no-await-in-loop
       mediaId = await ingestMedia(db, "vorstand", m.file);
     }
     const maxOrder = db.prepare("SELECT MAX(display_order) AS m FROM vorstand").get();

@@ -39,8 +39,6 @@ const STATUS_LABELS: Record<SponsorStatus, string> = {
 
 const ROW_COLS = "52px 1fr 120px 120px 72px";
 
-// Stable segment hues for the weight bar. Cycles through the admin palette so
-// colors read as a distinct group rather than a gradient.
 const SEGMENT_COLORS = [
   "var(--primary)",
   "var(--accent)",
@@ -128,7 +126,6 @@ export default function SponsorListPage() {
         archived: all.filter((s) => s.status === "archived").length,
       });
     } catch {
-      /* nice-to-have */
     }
   }
 

@@ -1,27 +1,4 @@
 #!/usr/bin/env node
-// Reads coverage-summary.json, diffs it against a baseline, prints a short
-// report, optionally updates the baseline cache on success, and exits non-zero
-// on regression.
-//
-// Two callers, one orchestrator:
-//   - Local: pre-push hook + `npm run verify`. Baseline is the locally cached
-//     `.git/last-good-coverage.json`. Cache updates on success.
-//     First run with no cache is informational only.
-//   - CI: PR jobs override the baseline path to point at `main`'s last-green
-//     coverage-summary.json artifact (downloaded ahead of the script). Cache
-//     does not update from CI; CI is read-only against the baseline.
-//
-// CLI flags / env (any one suffices; explicit flag wins):
-//   --baseline=<path>   override baseline source path (CI artifact mode)
-//   --tier=<name>       use `last-good-coverage.<name>.json` as the local
-//                       baseline filename (lets fast/full tiers track
-//                       independently, since Playwright/e2e add coverage the
-//                       Vitest-only fast tier can't reach)
-//   --no-update         do not write the baseline on success (CI mode)
-//   COVERAGE_BASELINE   env equivalent of --baseline
-//   COVERAGE_NO_UPDATE  truthy → do not update baseline
-//
-// Threshold comes from package.json `coverage.threshold` (default 0).
 
 import { readFileSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
@@ -30,9 +7,6 @@ import { dirname, resolve } from "node:path";
 import { diffCoverage } from "./coverage-diff.mjs";
 import { readBaseline, writeBaseline } from "./coverage-baseline.mjs";
 
-// Resolve the real .git directory. In worktrees, ".git" at the repo root is a
-// pointer file (e.g. "gitdir: /path/to/.git/worktrees/<name>"); writing under
-// that path requires resolving to the actual directory.
 function resolveGitDir(cwd) {
   try {
     const out = execSync("git rev-parse --git-dir", {
@@ -45,17 +19,12 @@ function resolveGitDir(cwd) {
   }
 }
 
-// Drop the synthetic "total" entry — we diff per file.
 function stripTotal(s) {
   if (!s) return s;
   const { total, ...rest } = s;
   return rest;
 }
 
-// Pure-ish orchestration. Side effects (read summary, read/write baseline,
-// log) are all parameterised so this function is unit-testable.
-//
-// Returns { exitCode, regressions, informational }. Does not call process.exit.
 export function runVerify({
   summaryPath,
   baselinePath,
@@ -111,7 +80,6 @@ export function runVerify({
   };
 }
 
-// Parse CLI args: --baseline=<path>, --tier=<name>, --no-update.
 function parseArgs(argv) {
   const out = {};
   for (const a of argv) {
@@ -123,7 +91,6 @@ function parseArgs(argv) {
   return out;
 }
 
-// Only run the CLI when invoked directly (not when imported by tests).
 const isMain = (() => {
   try {
     const me = fileURLToPath(import.meta.url);
@@ -149,8 +116,6 @@ if (isMain) {
   const summaryPath = resolve(repoRoot, "coverage", "coverage-summary.json");
   const baselineOverride =
     args.baselineOverride ?? process.env.COVERAGE_BASELINE;
-  // Tier-aware default filename: --tier=full → last-good-coverage.full.json.
-  // Path override (CI) wins; tier flag picks the local-cache filename.
   const baselineFile = args.tier
     ? `last-good-coverage.${args.tier}.json`
     : "last-good-coverage.json";
@@ -162,8 +127,6 @@ if (isMain) {
     process.env.COVERAGE_NO_UPDATE &&
     process.env.COVERAGE_NO_UPDATE !== "0" &&
     process.env.COVERAGE_NO_UPDATE !== "false";
-  // CI mode (baseline override or explicit --no-update) does not write the
-  // baseline back. The local pre-push / verify path does.
   const updateBaseline =
     args.updateBaseline === false
       ? false

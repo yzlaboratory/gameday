@@ -8,7 +8,6 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-// @ts-expect-error - .mjs has no types
 import { runVerify } from "../../scripts/verify-coverage.mjs";
 
 let dir: string;
@@ -106,7 +105,7 @@ describe("runVerify — informational first run", () => {
     );
     const result = runVerify({
       summaryPath,
-      baselinePath, // does not exist
+      baselinePath,
       threshold: 0,
       updateBaseline: false,
       log: noopLog,
@@ -114,7 +113,6 @@ describe("runVerify — informational first run", () => {
     });
     expect(result.informational).toBe(true);
     expect(result.exitCode).toBe(0);
-    // updateBaseline=false → no cache write even on first run
     expect(existsSync(baselinePath)).toBe(false);
   });
 
@@ -149,7 +147,6 @@ describe("runVerify — updateBaseline policy", () => {
       error: noopLog,
     });
     const after = JSON.parse(readFileSync(baselinePath, "utf8"));
-    // Same data — but more importantly, the file was not rewritten with `current`.
     expect(after).toEqual(before);
   });
 
@@ -184,7 +181,7 @@ describe("runVerify — updateBaseline policy", () => {
       error: noopLog,
     });
     const after = JSON.parse(readFileSync(baselinePath, "utf8"));
-    expect(after).toEqual(baselineContent); // unchanged
+    expect(after).toEqual(baselineContent);
   });
 });
 
@@ -192,7 +189,7 @@ describe("runVerify — missing summary", () => {
   it("returns exit code 2 with a clear error when the summary file is missing", () => {
     let errMsg = "";
     const result = runVerify({
-      summaryPath, // not written
+      summaryPath,
       baselinePath,
       threshold: 0,
       updateBaseline: false,

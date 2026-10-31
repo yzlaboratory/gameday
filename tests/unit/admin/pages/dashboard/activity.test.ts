@@ -121,7 +121,6 @@ describe("mergeActivity", () => {
       [s(3, "c", t)],
       [v(4, "d", t)],
     );
-    // Sort is stable per spec, so original concat order (news, sponsors, vorstand) is preserved.
     expect(items.map((i) => i.title)).toEqual(["a", "b", "c", "d"]);
   });
 });

@@ -4,13 +4,9 @@ import cookieParser from "cookie-parser";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-// @ts-expect-error — .mjs with no types
 import authRoutes from "../../server/routes/auth.mjs";
-// @ts-expect-error — .mjs with no types
 import trainingRoutes from "../../server/routes/training.mjs";
-// @ts-expect-error — .mjs with no types
 import { sessionMiddleware } from "../../server/middleware.mjs";
-// @ts-expect-error — .mjs with no types
 import { hashPassword } from "../../server/auth.mjs";
 
 function app(db: any) {
@@ -90,7 +86,6 @@ describe("training routes", () => {
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.slots)).toBe(true);
     expect(res.body.slots.length).toBeGreaterThan(0);
-    // Per migration seed, AH must be visible to guests.
     const ah = res.body.slots.find((s: any) => /alte herren/i.test(s.group));
     expect(ah?.visibility).toBe("offen für Gäste");
     expect(res.body).toHaveProperty("banner");
@@ -130,8 +125,6 @@ describe("training routes", () => {
     expect(patched.status).toBe(200);
     expect(patched.body.trainer).toBe("Erika Beispiel");
 
-    // Delete works directly on an active slot — the previous archive-first
-    // requirement was dropped together with the Archivieren UI affordance.
     const removed = await request(srv)
       .delete(`/api/training/${id}`)
       .set("Cookie", auth.cookie)
@@ -173,8 +166,6 @@ describe("training routes", () => {
       .set("x-csrf-token", auth.csrf)
       .send(VALID_SLOT);
     const id = created.body.id;
-    // Existing slot has timeFrom=16:30, timeTo=18:00. Patching only timeFrom
-    // to 19:00 must fail because the resulting (19:00, 18:00) is invalid.
     const res = await request(srv)
       .patch(`/api/training/${id}`)
       .set("Cookie", auth.cookie)

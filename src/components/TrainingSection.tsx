@@ -98,7 +98,6 @@ function SlotCard({ slot }: { slot: TrainingSlot }) {
 }
 
 interface Props {
-  /** When true the section omits its own heading (used by the /training page that has its own). */
   hideHeading?: boolean;
 }
 
@@ -116,8 +115,6 @@ export default function TrainingSection({ hideHeading = false }: Props) {
         setBanner(data.banner ?? { message: null });
       })
       .catch(() => {
-        // Silent fail keeps the section's empty state instead of crashing
-        // the homepage if the API blips. Same convention as Instagram.
       });
     return () => {
       cancelled = true;

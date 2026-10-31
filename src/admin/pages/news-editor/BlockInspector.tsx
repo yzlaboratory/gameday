@@ -5,10 +5,6 @@ interface Props {
   onUpdate: (patch: Partial<NewsBlock>) => void;
 }
 
-/**
- * Right-rail panel showing kind-specific controls for the active block
- * (heading level, callout tone). Neutral when nothing is selected.
- */
 export default function BlockInspector({ block, onUpdate }: Props) {
   if (!block) {
     return (

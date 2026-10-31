@@ -8,9 +8,6 @@ export const KIND_LABEL: Record<MediaKind, string> = {
   vorstand: "Vorstand",
 };
 
-// Every upload path stores at least one variant, but which keys exist depends
-// on kind (news: 400/800/1600 + fallbackJpg, sponsor: 200/400 or svg, vorstand:
-// 160/320/640). Prefer the smallest for grid thumbnails to keep the page light.
 const THUMB_PRIORITY = [
   "160w",
   "200w",
@@ -61,12 +58,10 @@ export function previewUrl(m: Media): string | null {
   return firstMatch(m.variants, PREVIEW_PRIORITY);
 }
 
-/** Largest available — what "Link kopieren" should hand to the clipboard. */
 export function bestUrl(m: Media): string | null {
   return firstMatch(m.variants, COPY_PRIORITY);
 }
 
-/** Human-readable short label for the mime type. */
 export function mimeLabel(mime: string): string {
   if (mime === "image/svg+xml") return "SVG";
   if (mime === "image/webp") return "WebP";
@@ -75,7 +70,6 @@ export function mimeLabel(mime: string): string {
   return mime.replace(/^image\//, "").toUpperCase();
 }
 
-/** Filename for display. Falls back to `Medium #<id>` when missing. */
 export function displayName(m: Media): string {
   return m.filename?.trim() || `Medium #${m.id}`;
 }
@@ -99,10 +93,6 @@ export function kpis(list: readonly Media[]): MediaKpis {
   return { total: list.length, news, sponsor, vorstand };
 }
 
-/**
- * Client-side filter used by the Mediathek. Case-insensitive, matches against
- * filename and mime label so "svg" finds sponsor logos even without a filename.
- */
 export function filterMedia(
   list: readonly Media[],
   kind: KindFilter,

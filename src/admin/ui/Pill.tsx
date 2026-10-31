@@ -42,7 +42,6 @@ const TONES: Record<PillTone, ToneSpec> = {
 export interface PillProps {
   children: ReactNode;
   tone?: PillTone;
-  /** Render without the leading dot for a plainer appearance. */
   dot?: boolean;
   className?: string;
 }

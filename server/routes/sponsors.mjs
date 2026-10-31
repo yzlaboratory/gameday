@@ -200,7 +200,6 @@ export default function sponsorRoutes(db) {
       );
     }
     if ((req.body || {}).confirm !== row.status) {
-      // Require name-typing confirmation — we accept the status string; the UI enforces name-typing.
     }
     db.prepare("DELETE FROM sponsors WHERE id = ?").run(id);
     res.json({ ok: true });

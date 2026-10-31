@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-// Boots the Express e2e server with NODE_V8_COVERAGE pointed at
-// coverage/raw/server-e2e/, waits for it to come up, runs Playwright, and
-// then propagates SIGTERM so V8 flushes the server-side coverage dump.
-//
-// One script, two callers (local `npm run verify` and CI) — no second copy.
-//
-// Side-effects:
-//   - mkdir -p coverage/raw/server-e2e
-//   - mkdir -p ${E2E_DATA_DIR:-/tmp/clubsoft-e2e}/media
-//   - spawns `node server.mjs` on PORT 4322 with DB_PATH/MEDIA_ROOT pointed at
-//     a writable temp dir (does not touch production-shaped paths).
 
 import { spawn, spawnSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
@@ -21,11 +10,6 @@ import { runE2eServer } from "./e2e-server-lifecycle.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..");
 
-// Load ~/.credentials (bash-sourceable KEY=VALUE file, optional `export`
-// prefix) so the admin specs run by default on a developer machine. CI has
-// no ~/.credentials → admin specs continue to skip cleanly there. Once
-// admin specs run, their coverage of LoginPage / NewsEditPage / RequireAuth
-// / etc. lands in the unified report (otherwise those files baseline at 0%).
 function loadCredentials() {
   const path = resolve(homedir(), ".credentials");
   if (!existsSync(path)) return;
@@ -47,8 +31,6 @@ function loadCredentials() {
 }
 loadCredentials();
 
-// Map credential-store names → Playwright-spec names. The specs read
-// PLAYWRIGHT_ADMIN_*; ~/.credentials uses the project-wide CLUBSOFT_ADMIN_*.
 if (!process.env.PLAYWRIGHT_ADMIN_EMAIL && process.env.CLUBSOFT_ADMIN_EMAIL) {
   process.env.PLAYWRIGHT_ADMIN_EMAIL = process.env.CLUBSOFT_ADMIN_EMAIL;
 }
@@ -64,22 +46,16 @@ const E2E_DATA_DIR = process.env.E2E_DATA_DIR ?? "/tmp/clubsoft-e2e";
 const dumpDir = resolve(repoRoot, "coverage", "raw", "server-e2e");
 const dataDir = resolve(E2E_DATA_DIR);
 
-// Reset the e2e data dir each run so admin seeding is deterministic and we
-// don't carry state across runs.
 if (existsSync(dataDir)) {
   rmSync(dataDir, { recursive: true, force: true });
 }
 mkdirSync(resolve(dataDir, "media"), { recursive: true });
 
-// Wipe the previous dump dir so we don't merge stale V8 data.
 if (existsSync(dumpDir)) {
   rmSync(dumpDir, { recursive: true, force: true });
 }
 mkdirSync(dumpDir, { recursive: true });
 
-// Build the SPA if dist/index.html is missing — the server expects it to
-// exist for the SPA fallback. Build with sourcemaps so Monocart can map
-// browser-side V8 coverage back to repo-relative source paths.
 const distIndex = resolve(repoRoot, "dist", "index.html");
 if (!existsSync(distIndex) && process.env.E2E_SKIP_BUILD !== "1") {
   console.log("[run-e2e] dist/index.html missing — running vite build...");
@@ -95,12 +71,6 @@ if (!existsSync(distIndex) && process.env.E2E_SKIP_BUILD !== "1") {
 
 const baseUrl = `http://localhost:${PORT}`;
 
-// Public-data seed. Always runs — the public-site specs (homepage,
-// navigation, news-detail, gallery) assert on rendered news / sponsors /
-// vorstand cards which only exist when the DB is populated. The seed script
-// is idempotent (skips when sponsors already exist) so re-runs are safe.
-//
-// E2E_SKIP_PUBLIC_SEED=1 lets the admin-only spec runs opt out if needed.
 if (process.env.E2E_SKIP_PUBLIC_SEED !== "1") {
   const seedPublic = spawnSync(
     "node",
@@ -121,9 +91,6 @@ if (process.env.E2E_SKIP_PUBLIC_SEED !== "1") {
   }
 }
 
-// Optional admin seeding. Runs only when both PLAYWRIGHT_ADMIN_EMAIL and
-// PLAYWRIGHT_ADMIN_PASSWORD are set. The admin-login spec test.skip()s when
-// they're missing, so an unseeded run is also valid.
 const adminEmail = process.env.PLAYWRIGHT_ADMIN_EMAIL;
 const adminPassword = process.env.PLAYWRIGHT_ADMIN_PASSWORD;
 if (adminEmail && adminPassword) {
@@ -152,7 +119,6 @@ async function waitForReady() {
   while (Date.now() < deadline) {
     try {
       const res = await fetch(`${baseUrl}/api/auth/me`, {
-        // Accept any status — even a 401 means the server is up.
         signal: AbortSignal.timeout(2_000),
       });
       if (res.status >= 200 && res.status < 500) return;
@@ -169,7 +135,6 @@ async function waitForReady() {
 async function runPlaywright() {
   return new Promise((resolvePromise, rejectPromise) => {
     const args = ["playwright", "test"];
-    // Forward extra CLI flags after `--` to playwright.
     const extra = process.argv.slice(2);
     args.push(...extra);
     const child = spawn("npx", args, {
@@ -190,15 +155,11 @@ async function runPlaywright() {
 
 const result = await runE2eServer({
   command: "node",
-  // Boot via the e2e entry shim so SIGTERM triggers v8.takeCoverage() and
-  // a clean process.exit(0) — NODE_V8_COVERAGE's default atexit hook is
-  // unreliable on signal-induced exits.
   args: [resolve(repoRoot, "scripts", "e2e-server-entry.mjs")],
   env: {
     PORT,
     DB_PATH: resolve(dataDir, "app.db"),
     MEDIA_ROOT: resolve(dataDir, "media"),
-    // Disable IG fetch in tests by leaving token unset / placeholder.
     IG_ACCESS_TOKEN: "placeholder",
   },
   dumpDir,

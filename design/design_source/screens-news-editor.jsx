@@ -1,4 +1,3 @@
-// Block-based news editor
 
 function NewsEditor({ item, onBack, onToast }) {
   const [title, setTitle] = React.useState(item?.title || "Kreisligaderby: später Siegtreffer gegen FC Waldau");
@@ -74,7 +73,6 @@ function NewsEditor({ item, onBack, onToast }) {
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-8">
             <Card padded={false}>
-              {/* Title + teaser */}
               <div className="p-8 pb-6">
                 <input value={title} onChange={e => setTitle(e.target.value)} className="font-display text-[38px] w-full bg-transparent outline-none leading-[1.08]" style={{ letterSpacing: "-0.02em" }} />
                 <input value={short} onChange={e => setShort(e.target.value)} placeholder="Teaser…" className="mt-3 w-full bg-transparent outline-none text-[15px]" style={{ color: "var(--ink-2)" }} />
@@ -91,7 +89,6 @@ function NewsEditor({ item, onBack, onToast }) {
             </Card>
           </div>
 
-          {/* Right panel */}
           <div className="col-span-4 space-y-5">
             <Card padded={false}>
               <div className="px-5 py-3 rule-b caps text-[10.5px]" style={{ color: "var(--ink-3)" }}>Block-Inspektor</div>
@@ -156,7 +153,6 @@ function NewsEditor({ item, onBack, onToast }) {
 function BlockRow({ b, active, onActivate, onUpdate, onRemove, onMove }) {
   return (
     <div onClick={onActivate} className="group relative py-2 -mx-3 px-3 rounded-md cursor-text" style={{ background: active ? "oklch(0.62 0.22 290 / 0.05)" : "transparent" }}>
-      {/* Block chrome */}
       <div className="absolute left-[-42px] top-2 flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition">
         <button onClick={(e) => { e.stopPropagation(); onMove(-1); }} className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: "var(--paper-3)", border: "1px solid var(--rule-2)" }}><span style={{ fontSize: 10, color: "var(--ink-2)" }}>▲</span></button>
         <button onClick={(e) => { e.stopPropagation(); onMove(1); }} className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: "var(--paper-3)", border: "1px solid var(--rule-2)" }}><span style={{ fontSize: 10, color: "var(--ink-2)" }}>▼</span></button>

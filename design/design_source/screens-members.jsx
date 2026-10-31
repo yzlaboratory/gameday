@@ -1,4 +1,3 @@
-// Members screen
 
 function MembersScreen({ onToast }) {
   const [q, setQ] = React.useState("");
@@ -42,7 +41,6 @@ function MembersScreen({ onToast }) {
       />
 
       <div className="px-10">
-        {/* Stats strip */}
         <div className="grid grid-cols-4 gap-4 mb-6">
           {[
             { k: "Mitglieder gesamt", v: stats.total, s: "inkl. passiv & ehren" },
@@ -58,7 +56,6 @@ function MembersScreen({ onToast }) {
           ))}
         </div>
 
-        {/* Filters */}
         <div className="flex items-center gap-3 mb-4">
           <div className="flex items-center gap-2 flex-1 h-10 px-3 rounded-md" style={{ background: "var(--paper-2)", border: "1px solid var(--rule)" }}>
             <Icons.Search size={14} stroke="var(--ink-3)" />
@@ -77,7 +74,6 @@ function MembersScreen({ onToast }) {
           </select>
         </div>
 
-        {/* Table */}
         <div className="grid grid-cols-[1fr_340px] gap-6 pb-10">
           <Card padded={false}>
             <div className="grid grid-cols-[44px_160px_1fr_1fr_110px_80px_36px] gap-3 px-4 py-2.5 caps text-[10px]" style={{ color: "var(--ink-3)", borderBottom: "1px solid var(--rule)", background: "var(--paper-3)" }}>

@@ -74,7 +74,6 @@ describe("MediaListPage — happy path", () => {
   it("shows kind-breakdown KPIs", async () => {
     renderPage();
     await waitFor(() => screen.getByTestId("media-cell-1"));
-    // Total, News, Sponsor, Vorstand columns — order from the DOM.
     const values = screen.getAllByText(/^\d+$/).map((el) => el.textContent);
     expect(values).toEqual(["3", "1", "1", "1"]);
   });
@@ -163,11 +162,10 @@ describe("MediaListPage — selection and detail panel", () => {
   it("clears the selection when a kind filter hides the selected row", async () => {
     renderPage();
     await waitFor(() => screen.getByTestId("media-cell-1"));
-    fireEvent.click(screen.getByTestId("media-cell-1")); // news
+    fireEvent.click(screen.getByTestId("media-cell-1"));
     expect(screen.getByTestId("media-detail")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("kind-sponsor"));
-    // The news row is gone from the list, and the panel falls back to empty.
     expect(screen.queryByTestId("media-cell-1")).toBeNull();
     expect(screen.getByTestId("media-detail-empty")).toBeInTheDocument();
   });
@@ -175,7 +173,7 @@ describe("MediaListPage — selection and detail panel", () => {
   it("keeps the selection if the selected row is still visible after filtering", async () => {
     renderPage();
     await waitFor(() => screen.getByTestId("media-cell-2"));
-    fireEvent.click(screen.getByTestId("media-cell-2")); // sponsor
+    fireEvent.click(screen.getByTestId("media-cell-2"));
 
     fireEvent.click(screen.getByTestId("kind-sponsor"));
     expect(screen.getByTestId("media-detail-name")).toHaveTextContent(
@@ -195,7 +193,6 @@ describe("MediaListPage — delete", () => {
     fireEvent.click(screen.getByTestId("media-cell-1"));
 
     fireEvent.click(screen.getByTestId("media-detail-delete"));
-    // Inline confirmation buttons appear.
     expect(
       screen.getByTestId("media-detail-delete-confirm"),
     ).toBeInTheDocument();
@@ -225,7 +222,6 @@ describe("MediaListPage — delete", () => {
 
     const refs = await screen.findByTestId("media-detail-refs");
     expect(refs).toHaveTextContent("Jugendturnier");
-    // Row is still in the list — delete never happened.
     expect(screen.getByTestId("media-cell-1")).toBeInTheDocument();
   });
 
@@ -246,13 +242,11 @@ describe("MediaListPage — upload", () => {
     renderPage();
     await waitFor(() => screen.getByTestId("media-cell-1"));
 
-    // Toolbar button
     fireEvent.click(screen.getByTestId("media-upload-open"));
     expect(screen.getByTestId("media-upload-dialog")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("upload-cancel"));
     expect(screen.queryByTestId("media-upload-dialog")).toBeNull();
 
-    // Dashed dropzone tile (grid view only)
     fireEvent.click(screen.getByTestId("media-upload-tile"));
     expect(screen.getByTestId("media-upload-dialog")).toBeInTheDocument();
   });
@@ -287,7 +281,6 @@ describe("MediaListPage — upload", () => {
     expect((form as FormData).get("kind")).toBe("news");
     expect((form as FormData).get("file")).toBeInstanceOf(File);
 
-    // New row shows up, dialog closes, new row is auto-selected in the panel.
     await waitFor(() => screen.getByTestId("media-cell-99"));
     expect(screen.queryByTestId("media-upload-dialog")).toBeNull();
     expect(screen.getByTestId("media-detail-name")).toHaveTextContent(
@@ -352,7 +345,6 @@ describe("MediaListPage — upload", () => {
     renderPage();
     await waitFor(() => screen.getByTestId("media-cell-1"));
     fireEvent.click(screen.getByTestId("media-upload-open"));
-    // Submit button is disabled when no file is picked.
     const submit = screen.getByTestId("upload-submit") as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
     expect(spy).not.toHaveBeenCalled();
@@ -362,7 +354,6 @@ describe("MediaListPage — upload", () => {
 describe("MediaListPage — copy link", () => {
   it("copies the largest variant URL to the clipboard", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
-    // `navigator.clipboard` is undefined in jsdom; define a minimal stub.
     Object.defineProperty(window.navigator, "clipboard", {
       configurable: true,
       value: { writeText },
@@ -388,7 +379,6 @@ describe("MediaListPage — unhappy paths", () => {
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent(/Boom/);
     });
-    // Empty state should render since no items loaded.
     expect(screen.getByText("Leer")).toBeInTheDocument();
   });
 

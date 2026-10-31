@@ -71,9 +71,7 @@ describe("TodoCard — empty", () => {
   it("shows the empty-state copy when items is []", () => {
     const { getByText, queryByText } = renderCard([]);
     expect(getByText("Alles erledigt")).toBeTruthy();
-    // Empty-state text fragment.
     expect(getByText(/Keine Entwürfe/)).toBeTruthy();
-    // No "Alle anzeigen" button when empty.
     expect(queryByText("Alle anzeigen")).toBeNull();
   });
 

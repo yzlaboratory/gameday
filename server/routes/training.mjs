@@ -45,9 +45,6 @@ function toBanner(row) {
 export default function trainingRoutes(db) {
   const router = express.Router();
 
-  // Schema is intentionally unrefined: the timeFrom < timeTo invariant is
-  // checked manually after merge so PATCH (partial) and POST (full) both
-  // validate the *resulting* row, not the request payload in isolation.
   const slotSchema = z.object({
     group: z.string().min(1).max(120),
     day: z.enum(DAYS),
@@ -134,8 +131,6 @@ export default function trainingRoutes(db) {
     res.status(201).json(toPublic(row));
   });
 
-  // Banner routes are registered BEFORE /:id so PATCH /banner doesn't fall
-  // into the slot-by-id matcher (`Number("banner")` would 404 noisily).
   router.get("/banner", requireAuth, (_req, res) => {
     const row = db
       .prepare(
@@ -159,8 +154,6 @@ export default function trainingRoutes(db) {
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
-    // Treat empty/whitespace as cleared so the public banner toggles off
-    // without the admin having to remember the literal `null` distinction.
     const trimmed = parsed.data.message?.trim();
     const message = trimmed ? trimmed : null;
     const now = new Date().toISOString();

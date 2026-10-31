@@ -1,12 +1,5 @@
 import { Card } from "../../ui";
 
-/**
- * Termine card. The Event entity doesn't exist yet (see Phase 5 in
- * design/IMPLEMENTATION_PLAN.md), so the card surfaces the empty state with
- * the "Bald verfügbar" footnote that matches every other not-yet-built
- * dashboard surface. The chrome is intentionally complete so the card slot
- * is reserved in the layout and there's no visual jolt when Events ship.
- */
 export function TermineCard() {
   return (
     <Card padded={false}>

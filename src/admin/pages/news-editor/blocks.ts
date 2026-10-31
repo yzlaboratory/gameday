@@ -1,11 +1,6 @@
 import type { NewsBlock, NewsBlockKind } from "../../types";
 
 let seq = 0;
-/**
- * Stable client-only key for React list reconciliation. Blocks don't need
- * identifiers on the wire — ordering is positional in the array — so this
- * key never leaves the editor.
- */
 export function makeBlockKey(): string {
   seq += 1;
   return `b${seq}-${Math.random().toString(36).slice(2, 7)}`;
@@ -38,10 +33,6 @@ export function newBlock(kind: NewsBlockKind): NewsBlock {
   }
 }
 
-/**
- * Insert a new block directly after the one with `afterKey`. If the list is
- * empty or the key isn't found, append to the end.
- */
 export function insertAfter(
   blocks: KeyedBlock[],
   afterKey: string | null,
@@ -100,10 +91,6 @@ export function blockIsEmpty(b: NewsBlock): boolean {
   }
 }
 
-/**
- * Word counter used in the editor status bar. Paragraph/heading/lead/quote/
- * callout contribute their text; image blocks count caption + credit.
- */
 export function wordCount(blocks: NewsBlock[]): number {
   let total = 0;
   for (const b of blocks) {

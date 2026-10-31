@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-// @ts-expect-error — .mjs with no types
 import { buildPrComment } from "../../scripts/coverage-pr-comment.mjs";
 
 describe("buildPrComment", () => {

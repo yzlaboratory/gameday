@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 
 export interface PageHeaderProps {
-  /** Small caps label above the title (often the section or status). */
   eyebrow?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
-  /** Right-aligned slot, typically a row of Buttons. */
   right?: ReactNode;
   className?: string;
 }

@@ -4,7 +4,6 @@ import Topbar from "./shell/Topbar";
 import "../styles/admin.css";
 
 export default function AdminLayout() {
-  // Rekey the outlet on pathname so .page-enter fires once per navigation.
   const { pathname } = useLocation();
 
   return (

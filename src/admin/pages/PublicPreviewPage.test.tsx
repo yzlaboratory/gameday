@@ -77,7 +77,6 @@ describe("PublicPreviewPage", () => {
 
     it("uses the latest published news slug for the news tab", async () => {
       renderPage();
-      // Wait for the news tab to enable (it's disabled until the fetch resolves).
       await waitFor(() => {
         const tab = screen.getByRole("tab", {
           name: "Meldung",
@@ -110,7 +109,6 @@ describe("PublicPreviewPage", () => {
     it("shows the URL bar with the active path appended to the club domain", async () => {
       renderPage();
       const bar = await screen.findByTestId("preview-url-bar");
-      // home → no path appended
       expect(bar.textContent).toBe("https://svthalexweiler.de");
 
       fireEvent.click(screen.getByRole("tab", { name: "Training" }));
@@ -131,8 +129,6 @@ describe("PublicPreviewPage", () => {
 
     it("disables the news tab and shows an explanatory empty state when selected", async () => {
       renderPage();
-      // Wait for the fetch to resolve so the disabled-reason flips from
-      // "Lade neueste Meldung …" to the no-published-news message.
       await waitFor(() => {
         const tab = screen.getByRole("tab", {
           name: "Meldung",
@@ -143,7 +139,6 @@ describe("PublicPreviewPage", () => {
         );
       });
 
-      // Other tabs still work.
       expect(
         (
           screen.getByTestId("preview-iframe") as HTMLIFrameElement

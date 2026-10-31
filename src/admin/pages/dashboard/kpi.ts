@@ -49,7 +49,6 @@ export function vorstandKpi(vorstand: Vorstand[]): VorstandKpi {
   return k;
 }
 
-/** Formatted subline for the News KPI card. */
 export function newsSubline(k: NewsKpi): string {
   const bits: string[] = [];
   if (k.scheduled > 0) bits.push(`+${k.scheduled} geplant`);

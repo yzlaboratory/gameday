@@ -1,22 +1,3 @@
-// Route-mock helpers for the Playwright public-page ports of the former
-// Cypress responsive / layout specs.
-//
-// The e2e Express server is booted with an empty SQLite DB (only admin is
-// optionally seeded by scripts/run-e2e.mjs). The legacy Cypress public-site
-// specs assumed a static src/data/news.json plus a hardcoded sponsor list, so
-// without seeding the public API endpoints the home / news-detail /
-// Impressum / Datenschutz views render skeletons and the legacy assertions
-// (e.g. ".newscardcontainer", ".allsponsors", ".vorstandcard") fail.
-//
-// These helpers intercept the public read endpoints and return fixture data
-// shaped like the production server payloads, keeping the ported specs
-// like-for-like with the Cypress originals while not coupling them to the
-// e2e DB seeder. Hook with `await mockPublicData(page)` before page.goto().
-//
-// All mock payloads are intentionally minimal: just enough for the public
-// components (NewsSection, VorstandSection, Footer.allsponsors, Sponsorcard
-// in the news gallery) to render the structural elements the ported specs
-// assert on.
 
 import type { Page } from "@playwright/test";
 
@@ -58,8 +39,6 @@ interface ServerVorstand {
   portrait: MediaPayload | null;
 }
 
-// 1x1 transparent PNG so <img> tags resolve a real network response under the
-// e2e server (and aren't flagged as "broken" by the browser).
 const PNG_1x1 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
@@ -83,9 +62,6 @@ function pngMedia(id: number): MediaPayload {
 }
 
 function makeNews(): ServerNews[] {
-  // Six items so the news gallery exercises both the mobile (post-index-0)
-  // and desktop (pre-index-3) sponsor slots, matching the legacy
-  // src/data/news.json fixture used by the Cypress specs.
   const baseDate = "2026-02-14T10:00:00.000Z";
   const slugs = [
     { slug: "dreikampf2026-02-14", title: "Dreikampf 2026" },
@@ -112,7 +88,6 @@ function makeNews(): ServerNews[] {
 }
 
 function makeSponsors(): ServerSponsor[] {
-  // Eight sponsors so shuffleTopSponsors(8) yields a non-empty Sponsorcard.
   return Array.from({ length: 8 }).map((_, i) => ({
     id: i + 1,
     name: `Sponsor ${i + 1}`,
@@ -137,18 +112,11 @@ function makeVorstand(): ServerVorstand[] {
 }
 
 interface PublicMocksOpts {
-  /** Override the news payload (e.g. to omit a slug for the 404 case). */
   news?: ServerNews[];
-  /** Override the sponsor payload. */
   sponsors?: ServerSponsor[];
-  /** Override the vorstand payload. */
   vorstand?: ServerVorstand[];
 }
 
-/**
- * Stub the public-data endpoints used by the home / news-detail pages so
- * the ported specs see deterministic content regardless of the e2e DB state.
- */
 export async function mockPublicData(
   page: Page,
   opts: PublicMocksOpts = {},
@@ -196,8 +164,6 @@ export async function mockPublicData(
     });
   });
 
-  // Ancillary endpoints the home page also fetches. Empty payloads keep the
-  // skeleton states in their "no data" branch without 404 noise.
   await page.route("**/api/training/public", async (route) => {
     await route.fulfill({
       status: 200,

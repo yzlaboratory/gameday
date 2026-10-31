@@ -1,4 +1,3 @@
-// Fake data for prototype — SV Grün-Weiß Birkenstett (invented, non-branded)
 
 const CLUB = {
   name: "SV Grün-Weiß Birkenstett",

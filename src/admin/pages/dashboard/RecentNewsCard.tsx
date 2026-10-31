@@ -33,15 +33,9 @@ const STATUS_TONES: Record<NewsStatus, PillTone> = {
 
 export interface RecentNewsCardProps {
   news: News[];
-  /** Max rows after filtering. Defaults to 5 like the prototype. */
   limit?: number;
 }
 
-/**
- * Top-N news rows by updatedAt (newest first), with status-bucket filter pills.
- * "Papierkorb" entries are always hidden — the dashboard surfaces working
- * material, not the trash.
- */
 export function RecentNewsCard({ news, limit = 5 }: RecentNewsCardProps) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
 

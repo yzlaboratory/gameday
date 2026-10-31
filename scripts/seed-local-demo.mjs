@@ -1,9 +1,3 @@
-// One-shot local seed: copies a handful of asset images into MEDIA_ROOT and
-// inserts sponsor / vorstand / news rows so the public site renders with
-// content during local dev.
-//
-// Run: DB_PATH=/tmp/clubsoft-local/app.db MEDIA_ROOT=/tmp/clubsoft-local/media \
-//        node scripts/seed-local-demo.mjs
 
 import fs from "node:fs";
 import path from "node:path";
@@ -14,17 +8,9 @@ const DB_PATH = process.env.DB_PATH ?? "/tmp/clubsoft-local/app.db";
 const MEDIA_ROOT = process.env.MEDIA_ROOT ?? "/tmp/clubsoft-local/media";
 const REPO = path.resolve(import.meta.dirname, "..");
 
-// openDb() is migration-aware and creates the file/dir if missing — that
-// makes this script usable both for local dev (after the server has booted)
-// and for the e2e wrapper (which drops the data dir per-run and needs the
-// schema to exist before INSERTs). Falling through to better-sqlite3
-// directly would skip migrations and crash on the INSERT.
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = openDb(DB_PATH);
 
-// Idempotency: if seed has already run (sponsors present), don't duplicate.
-// Re-running this script on a populated DB used to multiply rows because the
-// INSERTs are unconditional. Cheap to gate on a single COUNT.
 const existingSponsors = db
   .prepare("SELECT COUNT(*) AS n FROM sponsors")
   .get();
@@ -49,8 +35,6 @@ function copyImage(srcRel, kind, ext) {
 function insertMedia({ uuid, ext, kind }, mime) {
   const variants = {};
   const base = `/media/${kind === "vorstand" ? "vorstand" : kind === "sponsor" ? "sponsors" : "news"}/${uuid}`;
-  // The publicData lookups try several keys; we point the most-likely-used
-  // ones at the same single original.
   if (ext === "svg") {
     variants.svg = `${base}/original.svg`;
   } else {
@@ -83,7 +67,6 @@ function insertMedia({ uuid, ext, kind }, mime) {
 
 const now = new Date().toISOString();
 
-// ---- Sponsors ----
 const sponsorAssets = [
   { rel: "src/assets/logos/allianz.png", ext: "png", mime: "image/png", name: "Allianz", url: "https://www.allianz.de", palette: "transparent", weight: 80, ownBg: false },
   { rel: "src/assets/logos/bestattungengiebel.png", ext: "png", mime: "image/png", name: "Bestattungen Giebel", url: "https://www.giebel-bestattungen.de", palette: "warm-neutral", weight: 40, ownBg: true },
@@ -108,7 +91,6 @@ for (const s of sponsorAssets) {
   console.log(`sponsor: ${s.name}`);
 }
 
-// ---- Vorstand ----
 const portraitCandidates = [
   "src/assets/annetreib.jpeg",
   "src/assets/bruno.png",
@@ -139,7 +121,6 @@ for (let i = 0; i < vorstandPeople.length; i++) {
   console.log(`vorstand: ${p.name}`);
 }
 
-// ---- News ----
 const newsImages = [
   "src/assets/background.svg",
   "src/assets/annetreib.jpeg",

@@ -1,9 +1,3 @@
-// Playwright port of the former cypress/e2e/mobile-layout.cy.ts.
-//
-// Triage (ADR 0014 §6): the legacy spec navigates between four routes (/,
-// /Impressum, /Datenschutzerklaerung, /news/dreikampf2026-02-14) and asserts
-// on multi-section structure that only renders when the public API is
-// reachable → Playwright.
 
 import { test, expect } from "./support/fixtures";
 import { mockPublicData } from "./support/public-mocks";
@@ -35,9 +29,6 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
 
     test("login button is hidden on mobile", async ({ page }) => {
       await page.goto("/");
-      // Cypress: cy.contains("LOGIN").should("not.be.visible") — i.e. element
-      // exists but is not currently rendered. The Header hides LOGIN on
-      // smaller viewports; assert no visible "LOGIN" text.
       const visibleCount = await page
         .getByText("LOGIN", { exact: true })
         .filter({ visible: true })
@@ -47,10 +38,6 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
 
     test("instagram link is visible on mobile", async ({ page }) => {
       await page.goto("/");
-      // The header renders an aria-labelled icon link; the footer renders a
-      // text link to the same URL. Cypress' `should("be.visible")` fired on
-      // the first match in DOM order — pick the header icon explicitly to
-      // avoid Playwright strict-mode ambiguity.
       await expect(
         page
           .locator(

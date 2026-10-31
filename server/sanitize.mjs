@@ -75,15 +75,12 @@ export const SVGO_CONFIG = {
 };
 
 export function sanitizeSvg(svgString) {
-  // Pre-pass: strip @import in <style> and <foreignObject> blocks entirely; svgo's plugins
-  // don't reliably drop either. Done as raw regex before parsing.
   const prepass = svgString
     .replace(/@import[^;]+;?/gi, "")
     .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, "")
     .replace(/<script[\s\S]*?<\/script>/gi, "");
   const result = optimize(prepass, SVGO_CONFIG);
   if (!("data" in result)) throw new Error("SVG sanitization failed");
-  // Post-pass: make doubly sure xlink:href and event handlers are gone.
   return result.data
     .replace(/\s(xlink:[a-z-]+)="[^"]*"/gi, "")
     .replace(/\s(on[a-z]+)="[^"]*"/gi, "");

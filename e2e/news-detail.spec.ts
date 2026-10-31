@@ -1,18 +1,6 @@
-// Playwright port of the former cypress/e2e/news-detail.cy.ts. Like-for-like
-// assertions per the ADR 0014 §6 triage rule — visits the dynamic
-// /news/:path route, asserts on rendered article content (title, tag, image,
-// body) plus the Layout's Header and Footer. Crosses route + server
-// boundaries (/api/news/public/:slug fetch). Default Playwright.
-//
-// Slugs come from scripts/seed-local-demo.mjs — the per-run e2e DB is
-// repopulated by run-e2e.mjs before each Playwright invocation, so these
-// fixtures are deterministic.
 
 import { test, expect } from "./support/fixtures";
 
-// `sommerfest-rueckblick` is the entry whose tag is FESTLICHKEIT in the
-// public-data seed — keeping the tag-assertion equivalence with the
-// original Cypress spec (which used `dreikampf2026-02-14`, also FESTLICHKEIT).
 const testPath = "sommerfest-rueckblick";
 
 const allSeededPaths = [
@@ -48,7 +36,6 @@ test.describe("News Detail Page", () => {
   });
 
   test("displays the long-form article text", async ({ page }) => {
-    // The seed inserts a fixed long_html that includes "Demo-Artikel".
     const body = page.getByText("Demo-Artikel").first();
     await body.scrollIntoViewIfNeeded();
     await expect(body).toBeVisible();

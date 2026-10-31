@@ -1,9 +1,5 @@
-// Auto-fixture that hooks Chromium's CDP coverage API and feeds it into
-// monocart-reporter via addCoverageReport(). One per-test entry → merge
-// orchestrator pulls the raw V8 dumps from coverage/raw/playwright/.
 
 import { test as base, expect } from "@playwright/test";
-// @ts-expect-error - monocart-reporter ships untyped runtime helpers
 import { addCoverageReport } from "monocart-reporter";
 
 const test = base.extend({
@@ -24,8 +20,6 @@ const test = base.extend({
           page.coverage.stopJSCoverage(),
           page.coverage.stopCSSCoverage(),
         ]);
-        // Skip CSS — Tailwind output isn't actionable in the unified
-        // signal, and CSS entries bypass Monocart's entryFilter.
         void cssCoverage;
         const coverageList = [...jsCoverage];
         await addCoverageReport(coverageList, test.info());

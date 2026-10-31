@@ -1,11 +1,3 @@
-// Pure coverage diff comparator. No I/O.
-//
-// Inputs:
-//   current  — coverage-summary.json shape: { [filePath]: { lines: { pct }, branches: { pct }, functions: { pct } } }
-//   baseline — same shape (or null/empty for first run)
-//   threshold — non-negative number; a per-file lines.pct drop strictly greater than this counts as a regression
-//
-// Output: { regressions: Array<{ file, metric, baseline, current, delta }>, exitCode: 0|1, informational: boolean }
 
 export function diffCoverage({ current, baseline, threshold = 0 }) {
   const informational = baseline == null || Object.keys(baseline).length === 0;

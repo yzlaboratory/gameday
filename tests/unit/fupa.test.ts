@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-// @ts-expect-error — .mjs with no types, ok for these tests
 import { handler } from "../../infrastructure/lambda/fupa.mjs";
 
 function jsonResponse(body: unknown, status = 200) {
@@ -122,7 +121,6 @@ describe("FuPa lambda — standings", () => {
   });
 
   it("falls back to last-known-good snapshot when upstream fails", async () => {
-    // First call succeeds and populates the cache
     vi.stubGlobal(
       "fetch",
       vi.fn((url: string) => {
@@ -133,7 +131,7 @@ describe("FuPa lambda — standings", () => {
     );
     const first = JSON.parse((await handler({ rawPath: "/api/fupa/standings" })).body);
     expect(first.standings.length).toBe(2);
-    vi.advanceTimersByTime(2 * 60 * 60 * 1000); // past TTL
+    vi.advanceTimersByTime(2 * 60 * 60 * 1000);
     vi.stubGlobal(
       "fetch",
       vi.fn(() => Promise.resolve(jsonResponse({}, 500))),
@@ -156,11 +154,11 @@ describe("FuPa lambda — fixtures", () => {
 
   it("only returns non-past, non-cancelled matches, sorted ascending", async () => {
     const raw = [
-      matchAt("2026-04-10T13:00:00+02:00", null, "POST"), // past
-      matchAt("2026-05-03T15:00:00+02:00", null, "PRE"), // future
-      matchAt("2026-04-26T15:00:00+02:00", null, "PRE"), // future
-      matchAt("2026-04-19T15:00:00+02:00", ["cancelled"], "PRE"), // cancelled
-      matchAt("2026-04-20T15:00:00+02:00", { postponed: true }, "PRE"), // postponed
+      matchAt("2026-04-10T13:00:00+02:00", null, "POST"),
+      matchAt("2026-05-03T15:00:00+02:00", null, "PRE"),
+      matchAt("2026-04-26T15:00:00+02:00", null, "PRE"),
+      matchAt("2026-04-19T15:00:00+02:00", ["cancelled"], "PRE"),
+      matchAt("2026-04-20T15:00:00+02:00", { postponed: true }, "PRE"),
     ];
     vi.stubGlobal(
       "fetch",
@@ -181,7 +179,7 @@ describe("FuPa lambda — fixtures", () => {
   });
 
   it("marks a kickoff-in-progress match as live", async () => {
-    const now = new Date("2026-04-19T13:30:00Z").toISOString(); // during a 15:00+02 kickoff
+    const now = new Date("2026-04-19T13:30:00Z").toISOString();
     vi.setSystemTime(new Date(now));
     const raw = [matchAt("2026-04-19T15:00:00+02:00", null, "PRE")];
     vi.stubGlobal(

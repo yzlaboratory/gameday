@@ -54,7 +54,6 @@ function initials(name: string): string {
 }
 
 function nameHue(name: string): number {
-  // Stable hue per name so the gradient tile stays consistent across reloads.
   let h = 0;
   for (let i = 0; i < name.length; i++) {
     h = (h * 31 + name.charCodeAt(i)) & 0xffffff;
@@ -116,7 +115,6 @@ function SortableCard(props: {
             </div>
           </div>
         )}
-        {/* Drag handle (top-left, hover-revealed) */}
         <button
           type="button"
           {...attributes}
@@ -131,7 +129,6 @@ function SortableCard(props: {
         >
           <Icons.Drag size={14} />
         </button>
-        {/* Status pill (top-right) */}
         <div className="absolute top-2 right-2">
           <Pill tone={STATUS_TONES[member.status]}>
             {STATUS_LABELS[member.status]}

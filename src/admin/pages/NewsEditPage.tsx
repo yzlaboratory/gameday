@@ -97,8 +97,6 @@ export default function NewsEditPage() {
   const [publishAt, setPublishAt] = useState("");
   const [status, setStatus] = useState<NewsStatus | null>(null);
 
-  // Resolved Media rows for every image block that has a mediaId. Keyed by
-  // numeric id so we can look up previews without refetching.
   const [mediaById, setMediaById] = useState<Map<number, Media>>(new Map());
 
   useEffect(() => {
@@ -219,9 +217,6 @@ export default function NewsEditPage() {
     delay: 800,
     enabled: editing && !loading,
     save: async () => {
-      // Autosave syncs body + metadata but never flips publication state —
-      // that's what the explicit "Veröffentlichen" / "Entwurf speichern"
-      // buttons are for.
       const payload = buildPayload({
         mode: scheduleMode,
         explicitStatus: status ?? "draft",

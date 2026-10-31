@@ -79,9 +79,6 @@ export default function newsRoutes(db) {
     publishAt: z.string().datetime().nullable().optional(),
   });
 
-  // On patch, every field is optional. Importantly, `blocks` stays
-  // `undefined` when the client didn't send it — we use that as a signal to
-  // leave stored blocks/long_html untouched.
   const patchSchema = z.object({
     title: z.string().min(1).max(240).optional(),
     tag: z.string().min(1).max(80).optional(),
@@ -249,8 +246,6 @@ export default function newsRoutes(db) {
     const nextBlocksJson = hasBlocks
       ? JSON.stringify(d.blocks)
       : row.blocks_json;
-    // Always recompile when blocks change; otherwise preserve stored html so
-    // content is never silently altered by a metadata-only update.
     const nextLongHtml = hasBlocks
       ? compileFromBlocks(nextBlocks)
       : row.long_html;
@@ -281,7 +276,6 @@ export default function newsRoutes(db) {
     res.json(toPublic(updated, mediaMap));
   });
 
-  // Soft delete -> status='deleted'. Hard delete only from that state.
   router.delete("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
     const row = db.prepare("SELECT status FROM news WHERE id = ?").get(id);

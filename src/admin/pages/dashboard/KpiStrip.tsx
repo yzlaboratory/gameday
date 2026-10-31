@@ -9,7 +9,6 @@ interface KpiCardProps {
   value: string | number;
   sub: string;
   tone: Tone;
-  /** When true, render a muted "Bald verfügbar" footnote instead of `sub`. */
   muted?: boolean;
 }
 

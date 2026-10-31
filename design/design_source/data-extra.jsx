@@ -1,4 +1,3 @@
-// Additional data for Events, Members, Media, and public website
 
 const EVENTS = [
   { id: 1, date: "2026-04-25", time: "19:30", dur: 120, title: "Jahreshauptversammlung", location: "Vereinsheim · Saal", kind: "verein", status: "published", attendees: 64, capacity: 120, lead: "M. Keller", desc: "Tagesordnung, Kassenbericht, Wahl des Kassenwarts." },
@@ -42,7 +41,6 @@ const MEDIA = [
   { id: 12, name: "festplatz-aufbau.jpg", kind: "image", size: "2.9 MB", dims: "3200×2000", tags: ["Sommerfest"], uploader: "PD", at: "vor 1 Wo." },
 ];
 
-// Default block-based news draft
 const ARTICLE_BLOCKS = [
   { id: "b1", kind: "heading", level: 1, text: "Kreisligaderby: später Siegtreffer gegen FC Waldau" },
   { id: "b2", kind: "lead", text: "Nach 0:1-Rückstand in der 74. Minute zeigt die Erste Moral — ein Doppelschlag in den Schlussminuten dreht die Partie vor 412 Zuschauern am Sportplatz Birkenstett." },

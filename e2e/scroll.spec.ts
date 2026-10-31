@@ -1,10 +1,3 @@
-// Playwright port of the former cypress/e2e/scroll.cy.ts.
-//
-// Triage (ADR 0014 §6): legacy spec navigates five routes (/, /Impressum,
-// /Datenschutzerklaerung, /news/dreikampf2026-02-14, plus the home
-// scroll-container variant) and asserts each is scrollable down to the
-// .allsponsors footer block. Multi-route + full-app + needs the public
-// API for the news gallery and sponsor list to render → Playwright.
 
 import { test, expect } from "./support/fixtures";
 import { mockPublicData } from "./support/public-mocks";
@@ -18,8 +11,6 @@ test.describe("Page Scrolling", () => {
     page,
   }) => {
     await page.goto("/");
-    // The overflow-auto container must have a constrained height
-    // and scrollHeight > clientHeight to be user-scrollable.
     const overflow = page.locator("[class*='overflow-auto']").first();
     const { scrollHeight, clientHeight } = await overflow.evaluate((el) => ({
       scrollHeight: el.scrollHeight,

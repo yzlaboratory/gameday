@@ -3,10 +3,8 @@ import { mkdtempSync, rmSync, writeFileSync, existsSync, mkdirSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { EventEmitter } from "node:events";
-// @ts-expect-error - .mjs has no types
 import { runE2eServer } from "../../scripts/e2e-server-lifecycle.mjs";
 
-// Fake child process — emits 'exit' on demand. Records signal it was sent.
 class FakeChild extends EventEmitter {
   killed: NodeJS.Signals | null = null;
   pid = 9999;
@@ -40,19 +38,13 @@ describe("runE2eServer", () => {
       dumpDir,
       timeoutMs: 1000,
       readyTimeoutMs: 1000,
-      // Inject the spawn so we control the child lifecycle.
       spawn: () => child as any,
-      // Skip the readiness wait — the test isn't about it here.
       waitForReady: async () => {},
-      // The "task" the wrapper runs after the server is ready.
       task: async () => {
-        // Simulate the e2e workload completing.
         return { ok: true };
       },
     });
 
-    // After the task resolves, the wrapper sends SIGTERM. We simulate the
-    // child writing the dump file then exiting.
     setTimeout(() => {
       writeFileSync(join(dumpDir, "coverage-abc.json"), "{}");
       child.emit("exit", 0, null);
@@ -81,7 +73,6 @@ describe("runE2eServer", () => {
       task: async () => ({ ok: true }),
     });
 
-    // Child exits cleanly but never wrote a dump.
     setTimeout(() => {
       child.emit("exit", 0, null);
     }, 10);
@@ -109,7 +100,6 @@ describe("runE2eServer", () => {
       task: async () => ({ ok: true }),
     });
 
-    // Simulate external SIGKILL: child exits with null exit code, signal SIGKILL.
     setTimeout(() => {
       child.emit("exit", null, "SIGKILL");
     }, 10);
@@ -139,8 +129,6 @@ describe("runE2eServer", () => {
       },
     });
 
-    // Child cooperates: writes dump and exits cleanly so we know the wrapper
-    // still tears down the server even on task failure.
     setTimeout(() => {
       writeFileSync(join(dumpDir, "coverage-xyz.json"), "{}");
       child.emit("exit", 0, null);
@@ -149,7 +137,6 @@ describe("runE2eServer", () => {
     const result = await promise;
     expect(result.exitCode).not.toBe(0);
     expect(result.error).toMatch(/playwright failed/);
-    // Server was still SIGTERM'd to flush coverage.
     expect(child.killed).toBe("SIGTERM");
   });
 
@@ -167,14 +154,12 @@ describe("runE2eServer", () => {
       timeoutMs: 1000,
       readyTimeoutMs: 50,
       spawn: () => child as any,
-      // waitForReady throws → server never came up
       waitForReady: async () => {
         throw new Error("readiness probe timed out");
       },
       task: async () => ({ ok: true }),
     });
 
-    // Server child still gets SIGTERM after the readiness failure.
     setTimeout(() => {
       child.emit("exit", 0, null);
     }, 20);

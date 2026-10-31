@@ -4,9 +4,6 @@ import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 import Topbar from "./Topbar";
 
-// A minimal stub of the auth context. The topbar only reads .admin and .logout.
-// vi.hoisted lets the mock factory reach the loggedOut spy without TDZ issues
-// — browser mode is strict about hoist-vs-let ordering where jsdom was lax.
 const { loggedOut } = vi.hoisted(() => ({
   loggedOut: vi.fn().mockResolvedValue(undefined),
 }));
@@ -80,7 +77,6 @@ describe("Topbar", () => {
         <Topbar />
       </Wrapper>,
     );
-    // "eva.schmidt" → ES
     expect(container.textContent).toContain("ES");
   });
 

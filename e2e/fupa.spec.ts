@@ -1,9 +1,3 @@
-// Playwright port of the former cypress/e2e/fupa.cy.ts. Like-for-like
-// assertion equivalence per ADR 0014 triage rule.
-//
-// Cross-route + API boundary (the FuPa proxy at /api/fupa/*) → Playwright
-// per the triage rule. The FuPa upstream is mocked in-browser via
-// page.route() so the suite is deterministic and offline-friendly.
 
 import { test, expect } from "./support/fixtures";
 
@@ -143,8 +137,6 @@ test.describe("FuPa standings + fixtures", () => {
       await mockFupa(page);
       await page.goto("/");
 
-      // Wait for both FuPa-driven sections to have settled so the headings
-      // they render are present.
       await expect(page.locator(".fixturecard").first()).toBeVisible();
       await expect(page.locator(".leaguetable")).toBeVisible();
 

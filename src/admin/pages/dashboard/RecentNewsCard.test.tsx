@@ -194,7 +194,6 @@ describe("RecentNewsCard — row content", () => {
       n({ id: 1, status: "scheduled", updatedAt: "2026-04-23T10:00:00Z" }),
       n({ id: 2, status: "withdrawn", updatedAt: "2026-04-22T10:00:00Z" }),
     ]);
-    // Status pills live inside the row links; filter pills live outside.
     const rowPills = Array.from(container.querySelectorAll("a .chip"));
     const labels = rowPills.map((p) => p.textContent?.trim());
     expect(labels).toEqual(["Geplant", "Zurückgezogen"]);

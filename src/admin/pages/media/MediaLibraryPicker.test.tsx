@@ -128,7 +128,6 @@ describe("MediaLibraryPicker — happy path", () => {
     );
 
     const apply = await screen.findByTestId("media-picker-apply");
-    // Apply is enabled because `current` pre-selects a row.
     expect((apply as HTMLButtonElement).disabled).toBe(false);
     const cell = await screen.findByTestId("media-picker-cell-2");
     expect(cell.getAttribute("aria-pressed")).toBe("true");
@@ -246,10 +245,8 @@ describe("MediaLibraryPicker — unhappy + edge paths", () => {
       />,
     );
     await waitFor(() => screen.getByTestId("media-picker-cell-1"));
-    // Click on the inner dialog — onClose should NOT fire.
     fireEvent.click(screen.getByTestId("media-picker-cell-1"));
     expect(onClose).not.toHaveBeenCalled();
-    // Click the backdrop (the outer container).
     fireEvent.click(screen.getByTestId("media-picker"));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

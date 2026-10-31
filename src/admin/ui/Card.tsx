@@ -4,9 +4,7 @@ export interface CardProps {
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
-  /** HTML element tag to render. Defaults to <div>. */
   as?: ElementType;
-  /** When false, no padding is applied — useful when the card wraps a table. */
   padded?: boolean;
   "data-testid"?: string;
 }

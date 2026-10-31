@@ -1,4 +1,3 @@
-// Baseline cache manager. Read/write/reset over a JSON file (typically .git/last-good-coverage.json).
 
 import {
   readFileSync,

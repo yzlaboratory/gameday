@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
-// Path to the CLI script in this worktree.
 const cli = resolve(__dirname, "../../scripts/coverage-pr-comment-cli.mjs");
 
 let dir: string;

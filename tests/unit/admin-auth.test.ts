@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from "vitest";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-// @ts-expect-error — .mjs with no types
 import { validatePassword, hashPassword, attemptLogin, loadSession, destroySession, TIMINGS } from "../../server/auth.mjs";
 
 function bootstrap() {
@@ -63,7 +62,6 @@ describe("attemptLogin", () => {
 
   it("locks after the threshold and rejects further attempts with 'locked'", async () => {
     for (let i = 0; i < TIMINGS.LOCKOUT_THRESHOLD; i++) {
-      // eslint-disable-next-line no-await-in-loop
       await attemptLogin(db, "geschaeftsfuehrer@example.org", "wrong-guess-1234");
     }
     const r = await attemptLogin(db, "geschaeftsfuehrer@example.org", "correct horse battery staple !!");
@@ -77,7 +75,6 @@ describe("session lifecycle", () => {
     const db = bootstrap();
     await seedAdmin(db, "a@example.org", "correct horse battery staple !!");
     const login = await attemptLogin(db, "a@example.org", "correct horse battery staple !!");
-    // Force absolute expiry into the past.
     const past = new Date(Date.now() - TIMINGS.ABSOLUTE_MS - 1000).toISOString();
     db.prepare("UPDATE sessions SET created_at = ?, last_seen = ? WHERE id = ?").run(
       past,

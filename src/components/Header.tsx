@@ -26,7 +26,6 @@ export default function Header() {
       }}
     >
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-4 px-4 md:px-8 lg:gap-8">
-        {/* Wordmark */}
         <Link
           to="/"
           className="cs-focus flex items-center gap-3 select-none"
@@ -56,7 +55,6 @@ export default function Header() {
           </div>
         </Link>
 
-        {/* Desktop nav */}
         <nav
           className="hidden flex-1 items-center gap-1 md:flex"
           aria-label="Hauptnavigation"
@@ -98,7 +96,6 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile nav row */}
       <nav
         className="flex w-full items-center gap-1 overflow-x-auto px-3 pb-2 md:hidden"
         aria-label="Hauptnavigation"

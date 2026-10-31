@@ -10,7 +10,6 @@ interface NavEntry {
   icon: IconName;
   to?: string;
   count?: number;
-  /** Feature not yet shipped. Renders at half opacity with a "bald" chip. */
   soon?: boolean;
 }
 
@@ -64,9 +63,6 @@ function NavItem({
   activePath: string;
 }) {
   const IconComponent = Icons[entry.icon];
-  // `/admin` is the dashboard root — it must match strictly so it doesn't
-  // light up for every nested admin route. Any other entry uses prefix match
-  // so deep paths (e.g. /admin/news/42) keep the parent crumb active.
   const active =
     entry.to !== undefined &&
     (entry.to === "/admin"
@@ -122,7 +118,6 @@ export default function Sidebar() {
         backdropFilter: "blur(20px)",
       }}
     >
-      {/* Club wordmark */}
       <div className="rule-b px-5 py-5">
         <div className="flex items-center gap-3 select-none">
           <img
@@ -175,7 +170,6 @@ export default function Sidebar() {
         </div>
       </nav>
 
-      {/* Season card */}
       <div className="rule-t p-3">
         <div
           className="relative overflow-hidden rounded-lg p-3"

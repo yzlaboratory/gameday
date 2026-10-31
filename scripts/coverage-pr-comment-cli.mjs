@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-// CLI wrapper around buildPrComment: reads current/baseline summary JSON files
-// and prints the markdown comment to stdout. Used by the CI workflow that
-// posts the delta on the PR.
-//
-// Usage:
-//   node scripts/coverage-pr-comment-cli.mjs --current=<path> [--baseline=<path>]
-//
-// If --baseline is omitted or the file is missing, the comment renders the
-// "no baseline available" informational notice.
 
 import { readFileSync, existsSync } from "node:fs";
 import { buildPrComment } from "./coverage-pr-comment.mjs";
@@ -47,7 +38,6 @@ if (current == null) {
 }
 const baseline = readJsonOrNull(args.baseline);
 
-// Drop synthetic "total" entry — same convention as runVerify.
 function stripTotal(s) {
   if (!s) return s;
   const { total, ...rest } = s;

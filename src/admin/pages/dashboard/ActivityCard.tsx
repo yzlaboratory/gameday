@@ -11,7 +11,6 @@ const KIND_DOT: Record<ActivityKind, string> = {
 
 export interface ActivityCardProps {
   items: ActivityItem[];
-  /** Inject a fixed clock for tests; otherwise relativeTime uses Date.now(). */
   now?: Date;
 }
 

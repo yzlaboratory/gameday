@@ -255,9 +255,6 @@ export default function MediaListPage() {
     [items, kind, query],
   );
 
-  // Keep selection stable across list refreshes, but drop it when the user
-  // changes filters such that the selected row is no longer visible — the
-  // panel pointing at a hidden row is disorienting.
   useEffect(() => {
     if (!selected) return;
     if (!visible.some((m) => m.id === selected.id)) {
@@ -271,9 +268,6 @@ export default function MediaListPage() {
   }, []);
 
   const onUploaded = useCallback((m: Media) => {
-    // Prepend so the freshly-uploaded row sits at the top of the list even
-    // when the user has scrolled away, and auto-select it so the detail panel
-    // confirms the upload visually.
     setItems((prev) => [m, ...prev]);
     setSelected(m);
   }, []);

@@ -3,7 +3,6 @@ interface Props {
   onTagChange: (t: string) => void;
   slug: string;
   onSlugChange: (s: string) => void;
-  /** Presets offered as pill buttons. Authors can still type any value. */
   tagPresets?: string[];
 }
 
@@ -15,10 +14,6 @@ const DEFAULT_PRESETS = [
   "Sponsoring",
 ];
 
-/**
- * Tag chips + slug input, shown below the publication panel. Tag presets are
- * a shortcut — authors can still free-type anything in the input below.
- */
 export default function MetadataPanel({
   tag,
   onTagChange,

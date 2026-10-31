@@ -1,8 +1,7 @@
-// Events screen — calendar + agenda
 
 function EventsScreen({ onToast }) {
-  const [view, setView] = React.useState("month"); // month, week, agenda
-  const [cursor, setCursor] = React.useState(new Date(2026, 3, 25)); // April 25
+  const [view, setView] = React.useState("month");
+  const [cursor, setCursor] = React.useState(new Date(2026, 3, 25));
   const [selected, setSelected] = React.useState(null);
   const [kindFilter, setKindFilter] = React.useState("all");
 
@@ -33,7 +32,6 @@ function EventsScreen({ onToast }) {
       />
 
       <div className="px-10">
-        {/* View toggle + filters */}
         <div className="flex items-center gap-4 mb-5 rule-b pb-4">
           <div className="flex items-center rounded-md p-0.5" style={{ background: "var(--paper-2)", border: "1px solid var(--rule)" }}>
             {[["month","Monat"],["week","Woche"],["agenda","Agenda"]].map(([k, l]) => (
@@ -78,7 +76,7 @@ function MonthGrid({ cursor, eventsByDate, kinds, kindFilter, onSelect, selected
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
   const first = new Date(year, month, 1);
-  const startOffset = (first.getDay() + 6) % 7; // Mon = 0
+  const startOffset = (first.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const prevDays = new Date(year, month, 0).getDate();
 
@@ -90,7 +88,7 @@ function MonthGrid({ cursor, eventsByDate, kinds, kindFilter, onSelect, selected
   }
   while (cells.length % 7 !== 0) cells.push({ d: cells.length - (startOffset + daysInMonth) + 1, out: true, date: null });
 
-  const today = "2026-04-16"; // demo
+  const today = "2026-04-16";
 
   return (
     <div className="rounded-lg overflow-hidden" style={{ border: "1px solid var(--rule)", background: "var(--paper-2)" }}>
@@ -191,7 +189,6 @@ function EventSidePanel({ selected, filtered, kinds, onToast }) {
 }
 
 function WeekView({ cursor, events, kinds }) {
-  // Week of April 20–26, 2026 (demo fixed)
   const weekDates = ["2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-25","2026-04-26"];
   const hours = [8,10,12,14,16,18,20];
 

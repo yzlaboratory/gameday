@@ -26,7 +26,6 @@ function SponsorsScreen({ onToast }) {
       />
 
       <div className="px-10 pb-14">
-        {/* Weight distribution bar */}
         <Card padded={false} className="mb-8">
           <div className="px-5 py-4 rule-b flex items-center justify-between">
             <div>
@@ -56,7 +55,6 @@ function SponsorsScreen({ onToast }) {
           </div>
         </Card>
 
-        {/* Table + editor split */}
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-8">
             <Card padded={false}>
@@ -117,7 +115,6 @@ function SponsorsScreen({ onToast }) {
             </Card>
           </div>
 
-          {/* Detail panel */}
           <div className="col-span-4">
             {editing ? (
               <Card padded={false} className="sticky top-[80px]">

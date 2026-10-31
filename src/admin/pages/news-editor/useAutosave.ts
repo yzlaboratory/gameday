@@ -4,32 +4,18 @@ export type AutosaveStatus = "idle" | "pending" | "saving" | "saved" | "error";
 
 interface Options<T> {
   value: T;
-  /** Called after the debounce window. Must throw to signal error. */
   save: (value: T) => Promise<void>;
-  /** Debounce window in ms. 800ms matches the prototype. */
   delay?: number;
-  /** When false, the hook is inert — useful while the form is still loading. */
   enabled?: boolean;
 }
 
 interface Result {
   status: AutosaveStatus;
-  /** Absolute ms timestamp of the last successful save, or null. */
   savedAt: number | null;
-  /** Last save error message if status === "error". */
   error: string | null;
-  /** Fire the save immediately (skipping the debounce window). */
   flush: () => Promise<void>;
 }
 
-/**
- * Debounced autosave hook.
- *
- * The current `value` is captured in a ref so the save callback always sees
- * the latest state — even if it was edited again during the in-flight save.
- * When that happens the hook schedules a follow-up save right after the
- * current one resolves.
- */
 export function useAutosave<T>({
   value,
   save,
@@ -46,7 +32,6 @@ export function useAutosave<T>({
   const inflightRef = useRef(false);
   const pendingAfterFlightRef = useRef(false);
 
-  // Keep valueRef current so flush() and chained saves see the latest state.
   useEffect(() => {
     valueRef.current = value;
   }, [value]);
@@ -58,7 +43,6 @@ export function useAutosave<T>({
       return;
     }
     if (Object.is(snapshot, lastSavedRef.current)) {
-      // Nothing changed since last save.
       setStatus("saved");
       return;
     }
@@ -75,7 +59,6 @@ export function useAutosave<T>({
       setStatus("error");
     } finally {
       inflightRef.current = false;
-      // If edits landed while we were saving, schedule one more pass.
       if (pendingAfterFlightRef.current) {
         pendingAfterFlightRef.current = false;
         void doSave();
@@ -100,7 +83,6 @@ export function useAutosave<T>({
         timerRef.current = null;
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, enabled, delay]);
 
   async function flush() {

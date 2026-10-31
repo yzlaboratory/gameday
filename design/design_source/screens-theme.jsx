@@ -19,7 +19,6 @@ function ThemeScreen({ themeKey, setThemeKey, density, setDensity, onToast }) {
       />
 
       <div className="px-10 pb-14 grid grid-cols-12 gap-6">
-        {/* Settings column */}
         <div className="col-span-5 space-y-5">
           <Card padded={false}>
             <div className="px-5 py-3 rule-b caps text-[10.5px]" style={{ color: "var(--ink-3)" }}>Farbwelt</div>
@@ -112,7 +111,6 @@ function ThemeScreen({ themeKey, setThemeKey, density, setDensity, onToast }) {
           </Card>
         </div>
 
-        {/* Live preview */}
         <div className="col-span-7">
           <div className="sticky top-[80px]">
             <div className="flex items-center justify-between mb-3">
@@ -144,7 +142,6 @@ function ThemePreview({ themeKey, density }) {
 
   return (
     <div className="rounded-sm overflow-hidden" style={{ background: t.paper, color: t.ink, border: "1px solid var(--rule-2)", boxShadow: "0 20px 60px -30px rgba(0,0,0,.25)" }}>
-      {/* Site header */}
       <div style={{ background: t.nav === "dark" ? t.ink : t.paper, color: t.nav === "dark" ? t.paper : t.ink, padding: `18px ${pad}`, borderBottom: `1px solid ${t.nav === "dark" ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.08)"}` }}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -157,7 +154,6 @@ function ThemePreview({ themeKey, density }) {
         </div>
       </div>
 
-      {/* Hero */}
       <div style={{ padding: pad }}>
         <div className="caps text-[10px] mb-2" style={{ color: t.accent }}>Meldung vom 18. April</div>
         <div className="font-display text-[34px] leading-[1.05]" style={{ letterSpacing: "-0.015em", textWrap: "balance", maxWidth: 520 }}>Kreisligaderby: später Siegtreffer gegen FC Waldau.</div>
@@ -170,7 +166,6 @@ function ThemePreview({ themeKey, density }) {
 
       <div style={{ height: 1, background: `${t.ink}15` }} />
 
-      {/* News grid */}
       <div style={{ padding: pad }}>
         <div className="caps text-[10px] mb-3" style={{ opacity: .6 }}>Weitere Meldungen</div>
         <div className="grid grid-cols-3 gap-3">
@@ -190,7 +185,6 @@ function ThemePreview({ themeKey, density }) {
         </div>
       </div>
 
-      {/* Sponsor strip */}
       <div style={{ padding: `${pad} ${pad} 4px`, borderTop: `1px solid ${t.ink}10` }}>
         <div className="caps text-[9.5px] mb-3" style={{ opacity: .55 }}>Unsere Sponsoren</div>
         <div className="grid grid-cols-6 gap-2">

@@ -4,17 +4,11 @@ import cookieParser from "cookie-parser";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-// @ts-expect-error — .mjs with no types
 import authRoutes from "../../server/routes/auth.mjs";
-// @ts-expect-error — .mjs with no types
 import newsRoutes from "../../server/routes/news.mjs";
-// @ts-expect-error — .mjs with no types
 import sponsorRoutes from "../../server/routes/sponsors.mjs";
-// @ts-expect-error — .mjs with no types
 import vorstandRoutes from "../../server/routes/vorstand.mjs";
-// @ts-expect-error — .mjs with no types
 import { sessionMiddleware } from "../../server/middleware.mjs";
-// @ts-expect-error — .mjs with no types
 import { hashPassword } from "../../server/auth.mjs";
 
 function app(db: any) {
@@ -32,7 +26,6 @@ function app(db: any) {
 function bootstrap() {
   const db = new Database(":memory:");
   db.pragma("foreign_keys = ON");
-  // Apply every migration in lexical order so the schema here matches prod.
   const schemaDir = path.resolve(__dirname, "../../server/schema");
   for (const file of fs.readdirSync(schemaDir).sort()) {
     if (!file.endsWith(".sql")) continue;
@@ -121,7 +114,6 @@ describe("news crud", () => {
     expect(patched.body.title).toMatch(/Update/);
     expect(patched.body.status).toBe("withdrawn");
 
-    // Withdrawn should be hidden from public.
     const pub2 = await request(srv).get("/api/news/public");
     expect(pub2.body).toHaveLength(0);
 
@@ -214,7 +206,6 @@ describe("news crud", () => {
         status: "draft",
       });
     expect(created.status).toBe(201);
-    // No live script or img tags — just escaped text.
     expect(created.body.longHtml).not.toMatch(/<script/i);
     expect(created.body.longHtml).not.toMatch(/<img\b/i);
     expect(created.body.longHtml).toContain("&lt;script&gt;");
@@ -298,7 +289,6 @@ describe("sponsor crud", () => {
       .set("x-csrf-token", auth.csrf);
     expect(refuseDel.status).toBe(409);
 
-    // Archive, then hard-delete.
     await request(srv)
       .patch(`/api/sponsors/${created.body.id}`)
       .set("Cookie", auth.cookie)

@@ -52,7 +52,6 @@ export default function SocialsSection() {
       .catch(() => setItems([]));
   }, []);
 
-  // Auto-scroll IG carousel galleries
   useEffect(() => {
     if (!items) return;
     const timer = setInterval(() => {

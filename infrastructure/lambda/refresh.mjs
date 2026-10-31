@@ -8,7 +8,6 @@ const sm = new SecretsManagerClient();
 const SECRET_ID = process.env.SECRET_ID;
 
 export async function handler() {
-  // 1. Read current token from Secrets Manager
   const { SecretString: currentToken } = await sm.send(
     new GetSecretValueCommand({ SecretId: SECRET_ID }),
   );
@@ -17,7 +16,6 @@ export async function handler() {
     throw new Error("No token found in Secrets Manager");
   }
 
-  // 2. Refresh via Instagram API
   const url = `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${currentToken}`;
   const res = await fetch(url);
   const data = await res.json();
@@ -28,7 +26,6 @@ export async function handler() {
     throw new Error(msg);
   }
 
-  // 3. Store new token in Secrets Manager
   await sm.send(
     new PutSecretValueCommand({
       SecretId: SECRET_ID,

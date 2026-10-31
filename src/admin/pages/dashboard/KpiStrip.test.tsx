@@ -13,7 +13,6 @@ describe("KpiStrip", () => {
     const { container } = render(<KpiStrip {...baseProps} />);
     const grid = container.querySelector(".grid.grid-cols-4");
     expect(grid).not.toBeNull();
-    // Each child is a Card.
     expect(grid!.childElementCount).toBe(4);
   });
 
@@ -42,7 +41,6 @@ describe("KpiStrip", () => {
     const { getByText } = render(<KpiStrip {...baseProps} />);
     expect(getByText("Seitenaufrufe / 7 T.")).toBeTruthy();
     expect(getByText("Bald verfügbar")).toBeTruthy();
-    // The "—" is the muted value glyph.
     expect(getByText("—")).toBeTruthy();
   });
 
@@ -54,7 +52,6 @@ describe("KpiStrip", () => {
         vorstand={{ active: 0, withoutPortrait: 0 }}
       />,
     );
-    // Three real KPI cards all show 0 as their headline value.
     expect(getAllByText("0")).toHaveLength(3);
   });
 });

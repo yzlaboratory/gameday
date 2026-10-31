@@ -9,7 +9,6 @@ const USER_ID = "17841429201354204";
 const FIELDS =
   "caption,comments_count,id,like_count,media_url,permalink,thumbnail_url,timestamp,username,media_type,media_product_type,children{media_url,media_type}";
 
-// Cache token in memory across warm invocations (5 min TTL)
 let cachedToken = null;
 let cacheTime = 0;
 const CACHE_TTL = 5 * 60 * 1000;

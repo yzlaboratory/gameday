@@ -148,7 +148,6 @@ function TeamRow({
 interface Props {
   hideHeading?: boolean;
   limit?: number;
-  /** When true, show a "Alle Spiele" link under the cards. */
   showAllLink?: boolean;
 }
 

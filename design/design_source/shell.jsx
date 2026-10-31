@@ -1,4 +1,3 @@
-// Shell: sidebar, topbar, breadcrumb, page frame.
 
 const NAV = [
   { id: "dashboard", label: "Übersicht", icon: "Dashboard" },
@@ -20,7 +19,6 @@ function Sidebar({ current, onNav }) {
         <Wordmark />
       </div>
 
-      {/* Club switcher */}
       <div className="px-4 pt-4 pb-3">
         <div className="caps text-[10px]" style={{ color: "var(--ink-3)" }}>Verein</div>
         <button className="mt-1.5 w-full flex items-center gap-2.5 p-2 -mx-2 rounded-md cs-focus hover:bg-[color:var(--paper-3)] transition" style={{ color: "var(--ink)" }}>
@@ -33,7 +31,6 @@ function Sidebar({ current, onNav }) {
         </button>
       </div>
 
-      {/* Nav */}
       <nav className="px-3 flex-1 overflow-auto">
         <div className="caps text-[10px] px-3 pt-2 pb-2" style={{ color: "var(--ink-3)" }}>Inhalte</div>
         <div className="flex flex-col gap-0.5">
@@ -59,7 +56,6 @@ function Sidebar({ current, onNav }) {
         </div>
       </nav>
 
-      {/* Footer card: seasonal / status */}
       <div className="p-3 rule-t">
         <div className="rounded-lg p-3 relative overflow-hidden" style={{ background: "var(--paper-3)", border: "1px solid var(--rule-2)" }}>
           <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 100% 0%, var(--glow), transparent 60%)" }} />
@@ -82,7 +78,6 @@ function Sidebar({ current, onNav }) {
 function Topbar({ crumbs, onSearch }) {
   return (
     <header className="h-[60px] sticky top-0 z-20 flex items-center px-8 gap-6 rule-b" style={{ background: "color-mix(in oklab, var(--paper) 70%, transparent)", backdropFilter: "blur(16px)" }}>
-      {/* Breadcrumbs */}
       <div className="flex items-center gap-2 text-[13px]" style={{ color: "var(--ink-3)" }}>
         {crumbs.map((c, i) => (
           <React.Fragment key={i}>
@@ -94,14 +89,12 @@ function Topbar({ crumbs, onSearch }) {
 
       <div className="flex-1" />
 
-      {/* Search */}
       <div className="flex items-center gap-2 w-[280px] h-9 px-3 rounded-md" style={{ background: "var(--paper-2)", border: "1px solid var(--rule)" }}>
         <Icons.Search size={14} stroke="var(--ink-3)" />
         <input placeholder="Suchen — Meldungen, Personen…" className="flex-1 bg-transparent outline-none text-[12.5px] placeholder:text-[color:var(--ink-4)]" />
         <kbd>⌘K</kbd>
       </div>
 
-      {/* View site */}
       <a href="#" className="flex items-center gap-1.5 text-[12.5px] cs-focus" style={{ color: "var(--ink-2)" }}>
         <Icons.External size={13} />
         Website ansehen
@@ -114,7 +107,6 @@ function Topbar({ crumbs, onSearch }) {
         <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full" style={{ background: "var(--rust)" }} />
       </button>
 
-      {/* User */}
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 rounded-full flex items-center justify-center font-medium text-[11px]" style={{ background: "linear-gradient(135deg, var(--rust), var(--plum))", color: "#fff" }}>MK</div>
         <div className="leading-tight">

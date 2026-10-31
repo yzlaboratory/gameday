@@ -2,11 +2,6 @@ import { Link, useLocation } from "react-router-dom";
 import { Button, Card, PageHeader } from "../ui";
 import * as Icons from "../ui/Icons";
 
-/**
- * Catch-all for unknown `/admin/*` paths. Sits inside AdminLayout so the
- * sidebar/topbar still render — a stale bookmark or a typo lands on a
- * friendly screen rather than a blank body.
- */
 export default function NotFoundPage() {
   const { pathname } = useLocation();
 

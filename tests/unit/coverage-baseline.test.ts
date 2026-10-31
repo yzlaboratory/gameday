@@ -9,7 +9,6 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-// @ts-expect-error - .mjs has no types
 import {
   readBaseline,
   writeBaseline,
@@ -66,16 +65,11 @@ describe("writeBaseline + readBaseline round-trip", () => {
 
 describe("writeBaseline atomicity", () => {
   it("never leaves a half-written file at the destination path (uses rename)", () => {
-    // Write succeeds: only the final file should exist at the cache path.
-    // No tmp file should remain at cachePath after the operation.
     const data = { foo: "bar" };
     writeBaseline(cachePath, data);
     expect(existsSync(cachePath)).toBe(true);
-    // Tmp files share the destination dir but with a different name; the
-    // final path itself is always either absent or fully-formed JSON.
     const parsed = JSON.parse(readFileSync(cachePath, "utf8"));
     expect(parsed).toEqual(data);
-    // No leftover .tmp files for this path
     const leftovers = readdirSync(dir).filter(
       (n) => n.startsWith("last-good-coverage.json.") && n.endsWith(".tmp"),
     );

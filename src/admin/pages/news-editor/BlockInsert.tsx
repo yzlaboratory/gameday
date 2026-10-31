@@ -16,10 +16,6 @@ const options: { kind: NewsBlockKind; label: string; icon: keyof typeof Icons }[
   { kind: "lead", label: "Einleitung", icon: "Bold" },
 ];
 
-/**
- * The floating "+" that appears between blocks on hover. On click it pops up
- * a small picker listing every insertable block kind.
- */
 export default function BlockInsert({ visible, onToggle, onInsert }: Props) {
   return (
     <div className="group relative flex h-3 items-center justify-center">

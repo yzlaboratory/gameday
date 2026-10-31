@@ -152,7 +152,6 @@ describe("DashboardPage", () => {
   it("shows the KPI strip with derived counts after data loads", async () => {
     const { getByText, container } = renderPage();
     await waitFor(() => expect(getByText("Aktive Sponsoren")).toBeTruthy());
-    // 4 KPI cards: News=2 published, Sponsoren=2 active, Vorstand=2 active, Page-views=—.
     const values = Array.from(
       container.querySelectorAll(".grid-cols-4 .font-display"),
     ).map((el) => el.textContent);
@@ -163,7 +162,6 @@ describe("DashboardPage", () => {
     const { getByText, container } = renderPage();
     await waitFor(() => {
       expect(getByText("Zuletzt geändert")).toBeTruthy();
-      // Newest news is 'Live a'.
       expect(container.textContent).toContain("Live a");
     });
   });
@@ -171,9 +169,7 @@ describe("DashboardPage", () => {
   it("shows the to-do section with derived items", async () => {
     const { getByText, getAllByText } = renderPage();
     await waitFor(() => {
-      // Three todos: 1 stale draft, 1 expiring sponsor, 1 vorstand without portrait.
       expect(getByText("3 Dinge warten auf dich")).toBeTruthy();
-      // 'Stale draft' label appears in both the todo card and the recent-news card.
       expect(getAllByText("Stale draft").length).toBeGreaterThanOrEqual(1);
       expect(getByText("Expiring")).toBeTruthy();
       expect(getByText(/Portrait für Ohne Foto fehlt/)).toBeTruthy();

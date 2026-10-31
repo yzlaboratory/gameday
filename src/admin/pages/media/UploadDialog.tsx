@@ -8,13 +8,7 @@ interface Props {
   open: boolean;
   onClose: () => void;
   onUploaded: (m: Media) => void;
-  /**
-   * Kind pre-selected when the dialog opens. When undefined, the dialog
-   * defaults to "news" and lets the user change it. The News/Sponsor/Vorstand
-   * picker in 3e will pre-fill this and hide the selector.
-   */
   initialKind?: MediaKind;
-  /** When true, the kind radio group is hidden (kind is fixed). */
   lockKind?: boolean;
 }
 
@@ -51,8 +45,6 @@ export function UploadDialog({
   const [error, setError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  // Reset the dialog state whenever it opens so stale selections from a
-  // previous session don't bleed into the next upload.
   useEffect(() => {
     if (!open) return;
     setKind(initialKind ?? "news");

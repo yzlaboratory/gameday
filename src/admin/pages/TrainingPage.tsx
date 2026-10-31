@@ -28,8 +28,6 @@ const VISIBILITIES: TrainingVisibility[] = [
   "nur Mitglieder",
 ];
 
-// "archived" still exists in the DB enum so legacy rows don't break, but it is
-// not exposed in the admin UI any more — Löschen is offered directly instead.
 type EditableStatus = Exclude<TrainingStatus, "archived">;
 
 interface FilterSpec {
@@ -137,7 +135,6 @@ function BannerEditor(props: {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Keep the textarea in sync if the parent reloads after another action.
   useEffect(() => {
     setMessage(banner.message ?? "");
   }, [banner.message]);
@@ -261,8 +258,6 @@ export default function TrainingPage() {
     [all],
   );
 
-  // Legacy archived rows are still hidden from both filter tabs; admin can
-  // delete them via the API directly if needed.
   const visible = all.filter((s) => s.status === filter);
 
   const byDay: Record<TrainingDay, TrainingSlot[]> = useMemo(() => {
@@ -277,8 +272,6 @@ export default function TrainingPage() {
   }, [visible]);
 
   async function changeStatus(slot: TrainingSlot, status: EditableStatus) {
-    // Optimistic local update — full reload here makes the entire grid flash
-    // through its "Lade…" placeholder while the PATCH round-trips.
     const updated = await api.patch<TrainingSlot>(`/api/training/${slot.id}`, {
       status,
     });
@@ -436,14 +429,10 @@ function SlotDialog(props: {
   const [visibility, setVisibility] = useState<TrainingVisibility>(
     initial?.visibility ?? "offen für Gäste",
   );
-  // Editing a legacy archived row: keep its status so saving doesn't silently
-  // re-activate it. New rows are always active; the dialog no longer exposes
-  // a status picker.
   const [status] = useState<TrainingStatus>(initial?.status ?? "active");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Lock the page behind the modal from scrolling while it's open.
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -452,7 +441,6 @@ function SlotDialog(props: {
     };
   }, []);
 
-  // Close on Escape — matches the click-outside affordance.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
@@ -492,11 +480,6 @@ function SlotDialog(props: {
     }
   }
 
-  // Render to <body> so the modal escapes <main>'s `overflow-y-auto` and the
-  // admin-shell wrapper's `position: relative` (the latter sits in an
-  // unlayered stylesheet and would otherwise win over Tailwind's `.fixed`
-  // utility, which is why an earlier in-place version of this dialog rendered
-  // in flow below the table instead of overlaying it).
   return createPortal(
     <div
       className="admin-shell"

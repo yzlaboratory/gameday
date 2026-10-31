@@ -8,19 +8,11 @@ import { KIND_LABEL, displayName, mimeLabel, thumbUrl } from "./helpers";
 interface Props {
   open: boolean;
   kind: MediaKind;
-  /** Currently-attached media, so we can mark it as already selected. */
   current?: Media | null;
   onClose: () => void;
   onPick: (m: Media) => void;
 }
 
-/**
- * Picker used by the News hero / Sponsor logo / Vorstand portrait uploaders
- * so editors can re-use an existing Media row instead of uploading a fresh
- * copy each time. Always filters to the caller's kind — the backend does the
- * same via ?kind=... so we never hand back an SVG where a News hero needs a
- * raster + fallback JPEG.
- */
 export function MediaLibraryPicker({
   open,
   kind,

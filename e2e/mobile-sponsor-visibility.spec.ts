@@ -1,16 +1,3 @@
-// Playwright port of the former cypress/e2e/mobile-sponsor-visibility.cy.ts.
-//
-// Triage (ADR 0014 §6): asserts on the news gallery's mobile-vs-desktop
-// sponsor-slot composition. The render path needs the full mounted app
-// (NewsSection composes Newscards + a Sponsorcard whose visibility flips
-// on Tailwind's `lg:` breakpoint) plus the public sponsor / news APIs.
-// Crosses the server boundary → Playwright.
-//
-// In principle the NewsSection alone could run in Vitest browser if its
-// data fetching were stubbable in-process — but stubbing useEffect-driven
-// fetch + relying on real `lg:` viewport behaviour brings most of the
-// Playwright surface anyway. Default (per the rule's last bullet) ⇒
-// Playwright.
 
 import { test, expect } from "./support/fixtures";
 import { mockPublicData } from "./support/public-mocks";
@@ -44,9 +31,6 @@ test.describe("Mobile sponsor visibility", () => {
     }) => {
       const gallery = page.locator(".galleryContainer").first();
       await expect(gallery).toBeVisible();
-      // For each <img alt="Sponsor"> inside the first gallery: if its
-      // .shrink-0 ancestor is the desktop-only one (carries `hidden`), it
-      // must compute to display:none.
       const violations = await gallery.evaluate((el) => {
         const imgs = Array.from(
           el.querySelectorAll("img[alt='Sponsor']"),
@@ -102,7 +86,6 @@ test.describe("Mobile sponsor visibility", () => {
         for (const img of imgs) {
           const root = img.closest(".shrink-0") as HTMLElement | null;
           if (!root) continue;
-          // Mobile-only slot uses `lg:hidden`; at lg+ it must compute display:none.
           if (
             root.classList.contains("lg:hidden") &&
             getComputedStyle(root).display !== "none"

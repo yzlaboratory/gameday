@@ -9,12 +9,10 @@ import {
 
 describe("formatLongDate", () => {
   it("formats a Thursday in April", () => {
-    // 2026-04-23 is a Thursday.
     expect(formatLongDate(new Date(2026, 3, 23))).toBe("Donnerstag, 23. April");
   });
 
   it("formats a Sunday in December", () => {
-    // 2025-12-21 is a Sunday.
     expect(formatLongDate(new Date(2025, 11, 21))).toBe(
       "Sonntag, 21. Dezember",
     );

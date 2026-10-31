@@ -230,8 +230,8 @@ describe("deriveTodos — sorting and limit", () => {
     const items = deriveTodos(
       [],
       [
-        s({ id: 1, name: "soon", activeUntil: "2026-05-15T00:00:00Z" }), // ~22 days out
-        s({ id: 2, name: "expired", activeUntil: "2026-04-10T00:00:00Z" }), // already past
+        s({ id: 1, name: "soon", activeUntil: "2026-05-15T00:00:00Z" }),
+        s({ id: 2, name: "expired", activeUntil: "2026-04-10T00:00:00Z" }),
       ],
       [],
       NOW,

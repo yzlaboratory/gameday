@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-// @ts-expect-error — .mjs with no types
 import {
   compileBlocksToHtml,
   htmlToBlocks,
@@ -139,7 +138,6 @@ describe("compileBlocksToHtml — edge cases", () => {
   });
 
   it("empty paragraph renders as empty <p>", () => {
-    // Editor allows empty paragraphs mid-authoring; sanitizer keeps the tag.
     const html = compileBlocksToHtml([{ kind: "paragraph", text: "" }]);
     expect(html).toBe("<p></p>");
   });

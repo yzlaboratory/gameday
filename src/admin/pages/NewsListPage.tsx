@@ -96,7 +96,6 @@ export default function NewsListPage() {
       }
       setCounts(bucket);
     } catch {
-      /* nice-to-have */
     }
   }
 

@@ -1,7 +1,3 @@
-/**
- * Admin icon set. Stroke-based, 24×24 viewBox, 1.5px stroke.
- * Ported verbatim from design/design_source/icons.jsx so visuals match the mockup.
- */
 import type { ReactNode, SVGProps } from "react";
 
 export interface IconProps
@@ -9,7 +5,6 @@ export interface IconProps
   size?: number | string;
   fill?: string;
   stroke?: string;
-  /** Stroke width override; defaults to 1.5. */
   sw?: number;
 }
 
@@ -266,8 +261,6 @@ export const Menu = (p: IconProps) => (
   </Icon>
 );
 
-/** Clubsoft-style wordmark ported from design prototype. Club name is passed in
- *  so the shell can render the real tenant name instead of "clubsoft". */
 export interface WordmarkProps {
   size?: number;
   label?: string;
@@ -314,7 +307,6 @@ export function Wordmark({ size = 22, label = "club·soft", accent }: WordmarkPr
   );
 }
 
-/** Map of icon name → component, used by the sidebar config for dynamic lookup. */
 export const Icons = {
   Dashboard,
   News,

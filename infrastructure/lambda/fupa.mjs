@@ -1,18 +1,8 @@
-// FuPa ingest Lambda.
-// Two routes, selected by the API Gateway rawPath:
-//   GET /api/fupa/standings → league table (array of rows, highlighted club)
-//   GET /api/fupa/fixtures  → upcoming first-team fixtures (cancelled hidden)
-//
-// Strategy: fetch FuPa's public JSON API, reshape to a small contract the
-// frontend consumes. On any upstream failure return an empty payload + the
-// previous "last known good" snapshot held in Lambda memory — matches the
-// Instagram proxy pattern. Warm-instance memory is enough at this scale
-// (Saarland amateur football, handful of requests per day).
 
 const TEAM_SLUG = process.env.FUPA_TEAM_SLUG || "sv-thalexweiler-m1";
 const CLUB_SLUG = process.env.FUPA_CLUB_SLUG || "sv-thalexweiler";
 const UA = "svthalexweiler-website/1.0 (+https://svthalexweiler.de)";
-const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour — daily cadence in spec + grace.
+const CACHE_TTL_MS = 60 * 60 * 1000;
 
 const memCache = {
   standings: { payload: null, fetchedAt: 0 },
@@ -130,7 +120,6 @@ function reshapeFixtures(raw) {
 }
 
 async function fetchTeamSeason() {
-  // /v1/teams/{slug-without-season-suffix} returns the current-season record.
   return fupaGet(`/v1/teams/${TEAM_SLUG}`);
 }
 
@@ -159,7 +148,6 @@ async function fetchStandings() {
     return payload;
   } catch (err) {
     console.error("FuPa standings ingest failed:", err);
-    // Last-known-good — old snapshot's fetchedAt tells the visitor about staleness.
     return cached.payload ?? null;
   }
 }

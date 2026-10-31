@@ -1,13 +1,3 @@
-// Pure PR-comment builder for coverage deltas. No I/O.
-//
-// Inputs:
-//   current  — coverage-summary.json shape: { [filePath]: { lines: { pct } } }
-//   baseline — same shape (or null/empty for first run)
-//
-// Output: a markdown string suitable for posting as a PR comment. Lists files
-// whose lines.pct improved or regressed vs the baseline. The diff comparator
-// (scripts/coverage-diff.mjs) remains the regression gate; this module only
-// renders human-readable signal for the PR conversation.
 
 const HEADER = "## Coverage";
 

@@ -1,14 +1,8 @@
-// Thin fetch wrapper for the admin SPA. Attaches credentials and the CSRF token
-// required by every state-changing endpoint (double-submit cookie per ADR 0009).
 
 export class ApiError extends Error {
   status: number;
   code: string;
   fields?: Record<string, string[]>;
-  /**
-   * Full parsed response body. Callers that need non-standard envelope fields
-   * (e.g. `references` on a 409 from DELETE /api/media/:id) read them here.
-   */
   data: Record<string, unknown>;
   constructor(
     status: number,

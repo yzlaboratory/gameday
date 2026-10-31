@@ -24,7 +24,6 @@ function NewsScreen({ onOpen }) {
       />
 
       <div className="px-10 pb-14">
-        {/* Filter tabs */}
         <div className="flex items-center gap-1 mb-4 rule-b pb-0">
           {FILTERS.map(f => (
             <button key={f.k} onClick={() => setFilter(f.k)} className="relative px-3 h-10 text-[13px] flex items-center gap-2" style={{ color: filter === f.k ? "var(--ink)" : "var(--ink-3)" }}>
@@ -40,7 +39,6 @@ function NewsScreen({ onOpen }) {
           </div>
         </div>
 
-        {/* Table */}
         <Card padded={false}>
           <div className="grid grid-cols-[80px_1fr_140px_120px_140px_90px] gap-4 px-5 py-3 caps text-[10px] rule-b" style={{ color: "var(--ink-3)" }}>
             <div></div>
@@ -80,6 +78,5 @@ function NewsScreen({ onOpen }) {
 }
 
 
-// NewsEditor moved to screens-news-editor.jsx
 
 window.NewsScreen = NewsScreen;

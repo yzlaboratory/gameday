@@ -86,8 +86,6 @@ export default function Gallery({
     prevBtn.addEventListener("click", handlePrev);
     scrollContainer.addEventListener("scroll", handleScroll, { passive: true });
 
-    // Re-check when child content (re)flows — children load async from APIs,
-    // so initial mount has 0 width and we need to recompute later.
     const ro = new ResizeObserver(() => {
       sizeButtons();
       checkButtons();

@@ -1,7 +1,3 @@
-/**
- * Dashboard date helpers. All formatting is German-locale and timezone-naive
- * (the backend already serves ISO strings; we display as-is).
- */
 
 const MONTHS_DE_LONG = [
   "Januar",
@@ -43,7 +39,6 @@ const WEEKDAYS_DE = [
   "Samstag",
 ];
 
-/** "Donnerstag, 23. April" */
 export function formatLongDate(date: Date): string {
   const wd = WEEKDAYS_DE[date.getDay()];
   const day = date.getDate();
@@ -51,7 +46,6 @@ export function formatLongDate(date: Date): string {
   return `${wd}, ${day}. ${month}`;
 }
 
-/** "23 · APR" — for the calendar tile in Termine card. */
 export function formatDayMonthShort(date: Date): {
   day: string;
   month: string;
@@ -62,10 +56,6 @@ export function formatDayMonthShort(date: Date): {
   };
 }
 
-/**
- * "Guten Morgen" before 11, "Guten Tag" before 18, otherwise "Guten Abend".
- * Keeps the dashboard greeting time-of-day appropriate.
- */
 export function greetingFor(date: Date): string {
   const h = date.getHours();
   if (h < 11) return "Guten Morgen";
@@ -73,10 +63,6 @@ export function greetingFor(date: Date): string {
   return "Guten Abend";
 }
 
-/**
- * Relative German time string: "gerade eben", "vor 5 Min.", "vor 2 Std.",
- * "vor 3 T.", or the date for anything older than a week.
- */
 export function relativeTime(iso: string, now: Date = new Date()): string {
   const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return "—";
@@ -91,7 +77,6 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
   return new Date(iso).toISOString().slice(0, 10);
 }
 
-/** "23.04." compact day.month for table date columns. */
 export function formatShortDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   const d = new Date(iso);

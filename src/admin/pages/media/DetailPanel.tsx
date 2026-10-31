@@ -58,7 +58,6 @@ export function DetailPanel({ selected, onDeleted }: Props) {
   const [refs, setRefs] = useState<Reference[] | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Reset any transient UI state whenever the user picks a different row.
   useEffect(() => {
     setConfirming(false);
     setBusy(false);
@@ -85,8 +84,6 @@ export function DetailPanel({ selected, onDeleted }: Props) {
   async function onCopy() {
     const url = bestUrl(selected!);
     if (!url) return;
-    // `navigator.clipboard` is not available in jsdom by default; tests stub
-    // it. Be defensive so the UI never throws when the API is missing.
     try {
       const absolute =
         typeof window !== "undefined" && window.location

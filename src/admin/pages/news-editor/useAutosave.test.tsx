@@ -2,10 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useAutosave } from "./useAutosave";
 
-/**
- * Flush pending microtasks. Fake timers advance the event loop but leave
- * resolved promises queued — a handful of awaits clears them.
- */
 async function flushMicrotasks() {
   await act(async () => {
     for (let i = 0; i < 5; i += 1) {
@@ -103,12 +99,10 @@ describe("useAutosave", () => {
       await vi.advanceTimersByTimeAsync(10);
     });
     expect(save).toHaveBeenCalledTimes(1);
-    // Edit arrives while first save is still pending.
     rerender({ v: "ab" });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10);
     });
-    // Still one in-flight; no new save until first resolves.
     expect(save).toHaveBeenCalledTimes(1);
     await act(async () => {
       resolveFirst!();

@@ -70,7 +70,6 @@ export default function authRoutes(db) {
     });
   });
 
-  // An authenticated admin issues a one-time reset link for another admin.
   const issueResetSchema = z.object({ email: z.string().email() });
   router.post("/reset-link", requireAuth, requireCsrf, (req, res) => {
     const parsed = issueResetSchema.safeParse(req.body);
@@ -101,7 +100,6 @@ export default function authRoutes(db) {
       "UPDATE admins SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?",
     ).run(hash, new Date().toISOString(), result.adminId);
     markResetUsed(db, parsed.data.token);
-    // Log out all existing sessions for that admin — they must re-auth.
     db.prepare("DELETE FROM sessions WHERE admin_id = ?").run(result.adminId);
     res.json({ ok: true });
   });
