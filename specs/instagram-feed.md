@@ -2,7 +2,7 @@
 
 ## The section is live, not static
 
-Between TABELLE and TRAINING sits **INSTAGRAM** — the club's recent Instagram posts, fetched at runtime. Instagram is the channel the club updates all the time, so this is the freshest editorial content on the homepage without anyone touching the website.
+On the **News** tab, below the news grid, sits **INSTAGRAM** — the club's recent Instagram posts, fetched at runtime. Instagram is the channel the club updates all the time, so this is the freshest editorial content on the site without anyone touching the website.
 
 ## When posts arrive
 

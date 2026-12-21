@@ -54,13 +54,16 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
       await page.goto("/");
     });
 
-    test("news section title is visible", async ({ page }) => {
-      await expect(page.locator(".news h2")).toHaveText(/alemannia news/i);
+    test("news tab title and cards are visible", async ({ page }) => {
+      await page.goto("/news");
+      await expect(page.locator("h1")).toHaveText("News");
+      await expect(page.locator(".newscardcontainer").first()).toBeVisible();
     });
 
     test("news cards are at least 75% viewport width on mobile", async ({
       page,
     }) => {
+      await page.goto("/news");
       const card = page.locator(".newscardcontainer").first();
       await expect(card).toBeVisible();
       const box = await card.boundingBox();
@@ -71,6 +74,7 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
     test("news card images render with correct aspect ratio", async ({
       page,
     }) => {
+      await page.goto("/news");
       const img = page.locator(".newscardcontainer img").first();
       await expect(img).toBeVisible();
       const box = await img.boundingBox();
@@ -211,7 +215,7 @@ test.describe("Small tablet layout (768x1024 - iPad)", () => {
   });
 
   test("news cards are visible and properly sized", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/news");
     await expect(page.locator(".newscardcontainer").first()).toBeVisible();
   });
 

@@ -84,7 +84,7 @@ const standingsPayload = {
 };
 
 test.describe("Homepage layout", () => {
-  test("renders a dedicated Partner & Förderer section before Instagram with named cards", async ({
+  test("renders a dedicated Partner & Förderer section on the homepage with named cards", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -113,13 +113,7 @@ test.describe("Homepage layout", () => {
     expect(Math.abs(second!.y - first!.y)).toBeLessThan(2);
     expect(third!.y).toBeGreaterThan(first!.y + 50);
     expect(first!.width).toBeGreaterThan(150);
-    const order = await page.evaluate(() => {
-      const sections = [
-        ...document.querySelectorAll("section.partners, section.socials"),
-      ];
-      return sections.map((s) => s.className.split(" ")[0]);
-    });
-    expect(order).toEqual(["partners", "socials"]);
+    await expect(page.locator(".socials")).toHaveCount(0);
   });
 
   test("partner grid expands to four columns on desktop", async ({ page }) => {
@@ -139,7 +133,7 @@ test.describe("Homepage layout", () => {
     page,
   }) => {
     await mockPublicData(page);
-    await page.goto("/");
+    await page.goto("/news");
     const follow = page.locator(
       ".socials a[href='https://www.instagram.com/sgthalexweileraschbach/']",
     );
@@ -177,7 +171,7 @@ test.describe("Homepage layout", () => {
         ]),
       });
     });
-    await page.goto("/");
+    await page.goto("/news");
     const cards = page.locator(".socials .socialcard");
     await cards.first().scrollIntoViewIfNeeded();
     await expect(cards).toHaveCount(2);
@@ -190,7 +184,7 @@ test.describe("Homepage layout", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockPublicData(page);
-    await page.goto("/");
+    await page.goto("/news");
     const cards = page.locator(".news .newscardcontainer");
     await cards.first().scrollIntoViewIfNeeded();
     await expect(cards).toHaveCount(6);
@@ -210,7 +204,7 @@ test.describe("Homepage layout", () => {
     page,
   }) => {
     await mockPublicData(page);
-    await page.goto("/");
+    await page.goto("/news");
     const img = page.locator(".news .newscardcontainer img").first();
     await expect(img).toHaveAttribute("srcset", / 400w, .* 800w, .* 1600w$/);
     await expect(img).toHaveAttribute("sizes", /33vw/);
@@ -221,7 +215,7 @@ test.describe("Homepage layout", () => {
   }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await mockPublicData(page);
-    await page.goto("/");
+    await page.goto("/news");
     const card = page.locator(".news .newscardcontainer").first();
     await card.scrollIntoViewIfNeeded();
     const box = await card.boundingBox();

@@ -27,7 +27,7 @@ export default function Footer() {
           <span className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
             Partner &amp; Förderer
           </span>
-          <div className="allsponsors grid w-full grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 md:gap-3 lg:grid-cols-5">
+          <div className="allsponsors grid w-full grid-cols-2 gap-2 min-[380px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 md:gap-3 lg:grid-cols-7">
             {visibleSponsors.map((sponsor) => (
               <a
                 key={sponsor.Name}
@@ -36,7 +36,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 aria-label={`Website von ${sponsor.Name}`}
                 title={sponsor.Name}
-                className="cs-focus flex h-20 w-full items-center justify-center overflow-hidden rounded-md px-3 py-2 transition-opacity duration-200 hover:opacity-85 lg:h-24 lg:px-4"
+                className="cs-focus relative aspect-[3/2] w-full overflow-hidden rounded-md transition-opacity duration-200 hover:opacity-85"
                 style={{ background: "#f2f1ee" }}
               >
                 <img
@@ -44,7 +44,7 @@ export default function Footer() {
                   alt={`Logo ${sponsor.Name}`}
                   loading="lazy"
                   decoding="async"
-                  className="max-h-10 w-auto max-w-full object-contain lg:max-h-12"
+                  className="absolute inset-0 h-full w-full object-contain p-1.5 md:p-2"
                 />
               </a>
             ))}
@@ -128,6 +128,13 @@ export default function Footer() {
               style={{ color: "var(--ink-2)" }}
             >
               Training
+            </Link>
+            <Link
+              to="/news"
+              className="cs-focus hover:underline"
+              style={{ color: "var(--ink-2)" }}
+            >
+              News
             </Link>
             <a
               className="cs-focus hover:underline"

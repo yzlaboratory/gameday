@@ -35,11 +35,11 @@ export default function NewsDetailPage() {
       >
         <p className="text-[14px]">Artikel nicht gefunden</p>
         <Link
-          to="/"
+          to="/news"
           className="cs-focus text-[13px] font-medium"
           style={{ color: "var(--primary-2)" }}
         >
-          Zur Startseite
+          Zurück zu News
         </Link>
       </div>
     );

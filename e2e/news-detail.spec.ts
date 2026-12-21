@@ -40,10 +40,10 @@ test.describe("News Detail Page", () => {
     expect(box!.width / box!.height).toBeLessThan(1.9);
   });
 
-  test("has a back link to the start page", async ({ page }) => {
-    const back = page.getByRole("link", { name: /zur startseite/i }).first();
+  test("has a back link to the news tab", async ({ page }) => {
+    const back = page.getByRole("link", { name: /zurück zu news/i }).first();
     await expect(back).toBeVisible();
-    await expect(back).toHaveAttribute("href", "/");
+    await expect(back).toHaveAttribute("href", "/news");
   });
 
   test("uses one h1 for the title and no h1 headings in the body", async ({

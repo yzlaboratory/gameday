@@ -23,6 +23,12 @@ const STATIC_PAGES = {
     description:
       "Trainingszeiten und Ansprechpartner der Mannschaften des SV Alemannia Thalexweiler.",
   },
+  "/news": {
+    path: "/news",
+    title: "News – SV Alemannia Thalexweiler",
+    description:
+      "Neuigkeiten, Berichte und Instagram-Beiträge des SV Alemannia Thalexweiler.",
+  },
   "/impressum": {
     path: "/Impressum",
     title: "Impressum – SV Alemannia Thalexweiler",

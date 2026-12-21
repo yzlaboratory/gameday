@@ -4,6 +4,7 @@ import HomePage from "./pages/HomePage";
 import ImpressumPage from "./pages/ImpressumPage";
 import DatenschutzPage from "./pages/DatenschutzPage";
 import NewsDetailPage from "./pages/NewsDetailPage";
+import NewsPage from "./pages/NewsPage";
 import SchedulePage from "./pages/SchedulePage";
 import TrainingPage from "./pages/TrainingPage";
 import { AuthProvider } from "./admin/AuthContext";
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/Impressum" element={<ImpressumPage />} />
           <Route path="/Datenschutzerklaerung" element={<DatenschutzPage />} />
+          <Route path="/news" element={<NewsPage />} />
           <Route path="/news/:path" element={<NewsDetailPage />} />
           <Route path="/training" element={<TrainingPage />} />
           <Route path="/spiele" element={<SchedulePage />} />

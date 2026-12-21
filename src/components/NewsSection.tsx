@@ -1,4 +1,3 @@
-import Frontpageheader from "./Frontpageheader";
 import Newscard from "./Newscard";
 import type { PublicNewsImage } from "../utilities/publicData";
 
@@ -19,7 +18,6 @@ export default function NewsSection({ newsItems }: Props) {
   const items = (newsItems ?? []).slice(0, 6);
   return (
     <section className="news flex w-full flex-col">
-      <Frontpageheader text="Alemannia News" />
       {newsItems !== null && items.length === 0 && (
         <p className="px-4 text-sm md:px-20" style={{ color: "var(--ink-3)" }}>
           Noch keine Neuigkeiten.

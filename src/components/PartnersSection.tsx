@@ -25,7 +25,7 @@ export default function PartnersSection() {
             style={{ color: "var(--ink)" }}
           >
             <div
-              className="flex h-24 w-full items-center justify-center px-4 py-3 md:h-28"
+              className="relative aspect-[3/2] w-full overflow-hidden"
               style={{ background: "#f2f1ee" }}
             >
               <img
@@ -33,7 +33,7 @@ export default function PartnersSection() {
                 alt={`Logo ${sponsor.Name}`}
                 loading="lazy"
                 decoding="async"
-                className="max-h-full w-auto max-w-full object-contain"
+                className="absolute inset-0 h-full w-full object-contain p-2 md:p-3"
               />
             </div>
             <div className="flex flex-1 flex-col gap-1 p-3 md:p-4">

@@ -14,8 +14,9 @@ The homepage is a low-maintenance overview of the important, at-a-glance informa
 
 - what is happening / when the next matches are (auto-updated from fupa),
 - where the club sits in the table (auto-updated from fupa),
-- what the club is posting right now (auto-updated from Instagram),
 - training times, sponsors and the board directory (entered in the admin when they change).
+
+News and the Instagram feed live on their own **News** tab (`/news`), so the homepage stays a compact overview and editorial content does not need to look fresh on the first screen.
 
 Because the site is updated rarely, the homepage works with **small texts and links**: short teasers, dates, contact lines, and overviews. The bigger texts live behind paths and links — a news card on the homepage links to the full article at `/news/:slug`.
 
@@ -23,7 +24,7 @@ Because the site is updated rarely, the homepage works with **small texts and li
 
 - **No editorial hero.** There is no one to write or refresh a hero campaign, and nothing belongs there that is not already handled better by the automated sources (fixtures, table, Instagram) or by the small section overviews. Content on the homepage must come from an automatic source or static/rarely-entered data.
 - **No content the club has to keep fresh.** Do not add featured posts, hand-picked highlights, rotating campaigns, or "latest" spotlights that need manual maintenance. If a module has no data (empty fixtures, empty table, empty Instagram feed, empty training), it must degrade gracefully with a calm message or a static link, not skeletons or broken placeholders.
-- **Instagram is the fresh editorial channel.** The Socials section surfaces the feed automatically when the token works; if it is empty it says so with a single link to Instagram instead of pretending to load.
+- **Instagram is the fresh editorial channel.** The Instagram section on the News tab surfaces the feed automatically when the token works; if it is empty it says so with a single link to Instagram instead of pretending to load.
 - **News stays small on the homepage.** News cards keep tag, date, title, and a short excerpt linking to the detail page. No full articles on the homepage, no separate news index page required.
 - **Prefers static, self-maintaining layouts.** Responsive grids and wrap layouts over carousels, auto-rotation, and timers — fewer moving parts to break and nothing to maintain.
 - **Data that updates itself is what leads the page.** Fixtures, table, and Instagram can be allowed above slower-moving news and board content.

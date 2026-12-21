@@ -12,6 +12,7 @@ const NAV: NavItem[] = [
   { to: "/", label: "Start", end: true },
   { to: "/spiele", label: "Spiele" },
   { to: "/training", label: "Training" },
+  { to: "/news", label: "News" },
 ];
 
 export default function Header() {

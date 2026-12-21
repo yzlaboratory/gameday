@@ -3,21 +3,30 @@ import { test, expect } from "./support/fixtures";
 
 test.describe("Training times", () => {
   test.describe("homepage", () => {
-    test("renders the Training section between Instagram and Alemannia News", async ({
+    test("renders the Training section between Partner & Förderer and Vorstand", async ({
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/");
+      await expect(page.locator(".partners h2")).toBeVisible();
 
       const headings = await page
         .locator("h2")
         .evaluateAll((nodes) => nodes.map((n) => (n.textContent ?? "").trim()));
-      const socials = headings.indexOf("Instagram");
+      const partners = headings.indexOf("Partner & Förderer");
       const training = headings.indexOf("Training");
-      const news = headings.indexOf("Alemannia News");
-      expect(socials).toBeGreaterThan(-1);
-      expect(training).toBeGreaterThan(socials);
-      expect(news).toBeGreaterThan(training);
+      const vorstand = headings.indexOf("Vorstand");
+      expect(partners).toBeGreaterThan(-1);
+      expect(training).toBeGreaterThan(partners);
+      expect(vorstand).toBeGreaterThan(training);
+    });
+
+    test("does not render news or Instagram on the homepage anymore", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await expect(page.locator(".news")).toHaveCount(0);
+      await expect(page.locator(".socials")).toHaveCount(0);
     });
 
     test("shows a calm message instead of placeholder boxes when no slots exist", async ({

@@ -28,8 +28,9 @@ for (const [name, width, height] of viewports) {
       await expect(page.getByText("SVALEMANNIA").first()).toBeVisible();
     });
 
-    test("news section is visible", async ({ page }) => {
-      await expect(page.locator(".news h2")).toHaveText(/alemannia news/i);
+    test("news tab is reachable and shows news cards", async ({ page }) => {
+      await page.goto("/news");
+      await expect(page.locator("h1")).toHaveText("News");
       await expect(page.locator(".newscardcontainer").first()).toBeVisible();
     });
 

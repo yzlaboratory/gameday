@@ -21,17 +21,18 @@ test.describe("Homepage", () => {
     await expect(logo).toHaveAttribute("alt", "");
   });
 
-  test("displays the Alemannia News section", async ({ page }) => {
-    await expect(page.locator(".news h2")).toHaveText(/alemannia news/i);
+  test("has a News tab in the header", async ({ page }) => {
+    const link = page.locator("header a[href='/news']").first();
+    await expect(link).toBeVisible();
+    await expect(link).toHaveText("News");
   });
 
-  test("displays news cards", async ({ page }) => {
-    const cards = page.locator(".newscardcontainer");
-    await expect(cards.first()).toBeVisible();
-    expect(await cards.count()).toBeGreaterThanOrEqual(1);
-  });
-
-  test("displays the Instagram section", async ({ page }) => {
+  test("News tab shows the news grid and the Instagram section", async ({
+    page,
+  }) => {
+    await page.goto("/news");
+    await expect(page.locator("h1")).toHaveText("News");
+    await expect(page.locator(".news .newscardcontainer").first()).toBeVisible();
     const socials = page.locator(".socials h2");
     await socials.scrollIntoViewIfNeeded();
     await expect(socials).toBeVisible();
@@ -90,9 +91,7 @@ test.describe("Homepage", () => {
       "Nächste Spiele",
       "Tabelle",
       "Partner & Förderer",
-      "Instagram",
       "Training",
-      "Alemannia News",
       "Vorstand",
     ]);
   });

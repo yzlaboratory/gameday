@@ -40,6 +40,7 @@ test.describe("SEO and delivery", () => {
       "/",
       "/spiele",
       "/training",
+      "/news",
       "/Impressum",
       "/Datenschutzerklaerung",
     ]) {
@@ -68,6 +69,12 @@ test.describe("SEO and delivery", () => {
     );
     expect(spiele).toContain(
       '<meta property="og:url" content="https://svthalexweiler.de/spiele" />',
+    );
+
+    const news = await (await request.get("/news")).text();
+    expect(news).toContain("<title>News – SV Alemannia Thalexweiler</title>");
+    expect(news).toContain(
+      '<meta property="og:url" content="https://svthalexweiler.de/news" />',
     );
 
     const admin = await (await request.get("/admin")).text();
@@ -110,6 +117,8 @@ test.describe("SEO and delivery", () => {
     await expect(page).toHaveTitle("Spiele – SV Alemannia Thalexweiler");
     await page.locator("header a[href='/training']").first().click();
     await expect(page).toHaveTitle("Training – SV Alemannia Thalexweiler");
+    await page.locator("header a[href='/news']").first().click();
+    await expect(page).toHaveTitle("News – SV Alemannia Thalexweiler");
     await page.locator("footer a[href='/Impressum']").click();
     await expect(page).toHaveTitle("Impressum – SV Alemannia Thalexweiler");
     await page.locator("footer a[href='/Datenschutzerklaerung']").click();

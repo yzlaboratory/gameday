@@ -10,12 +10,12 @@ Below the header the visitor scrolls through fixed sections, **live data first a
 
 1. **NÄCHSTE SPIELE** — the next fixtures from the league data. The first upcoming match is marked **Nächstes Spiel**; each card shows weekday and full date, kickoff time, both teams, `Heim`/`Auswärts`, and the competition. A link leads to `/spiele`.
 2. **TABELLE** — the current league table, with the club's own row highlighted and a "zuletzt aktualisiert" note. On phones the table keeps only `#`, Team, Sp, Diff. and P visible; wider screens show S, U, N and Tore too.
-3. **PARTNER & FÖRDERER** — every active sponsor as a card in a responsive grid (two columns on phones, three on small tablets, four on desktop), with a large logo panel, the sponsor's name, optional tagline, and a link to their website. Fixed order from the admin; the section is hidden when no sponsors are available.
-4. **INSTAGRAM** — the club's latest Instagram posts as a small grid, or a single "Folge uns auf Instagram" card when the feed is empty or unreachable.
-5. **TRAINING** — the weekly training times entered in the admin. On wide screens as a seven-day column grid, on phones as a stacked list of days that have times. When no times are entered a single note says the times are being updated.
-6. **ALEMANNIA NEWS** — the most recent news items as short teaser cards, newest first, each linking to the full article.
-7. **VORSTAND** — the board of directors as a contact card grid.
-8. **Footer** — a larger partner logo wall, club address, navigation, and the copyright line.
+3. **PARTNER & FÖRDERER** — every active sponsor as a card in a responsive grid (two columns on phones, three on small tablets, four on desktop), with a compact 3:2 light logo panel, the sponsor's name, optional tagline, and a link to their website. Fixed order from the admin; the section is hidden when no sponsors are available.
+4. **TRAINING** — the weekly training times entered in the admin. On wide screens as a seven-day column grid, on phones as a stacked list of days that have times. When no times are entered a single note says the times are being updated.
+5. **VORSTAND** — the board of directors as a contact card grid.
+6. **Footer** — a larger partner logo wall, club address, navigation, and the copyright line.
+
+News and Instagram have their own **News** tab at `/news` (see `news-browsing.md` and `instagram-feed.md`).
 
 The site is maintained rarely and should look intentional while content is stale. See `AGENTS.md` for the reasoning, and the other specs for each section.
 
@@ -29,7 +29,7 @@ A relative visiting from out of town opens the site on a laptop to find a contac
 
 ## Section ordering is fixed
 
-The order above is canonical: auto-updating information first (`Nächste Spiele`, `Tabelle`, `Instagram`), the partner section in front of Instagram, then the rarely-entered `Training`, `Alemannia News` and `Vorstand`, then the Footer. New sections must not claim homepage space unless they are fed automatically or are one of the listed modules.
+The order above is canonical: auto-updating information first (`Nächste Spiele`, `Tabelle`), then the partner section, then the rarely-entered `Training` and `Vorstand`, then the Footer. News and Instagram live on the News tab. New sections must not claim homepage space unless they are fed automatically or are one of the listed modules.
 
 ## What the homepage does not do
 
@@ -37,5 +37,6 @@ The order above is canonical: auto-updating information first (`Nächste Spiele`
 - No login, cart or search chrome.
 - No newsletter signup.
 - No contact form — contact is always a `mailto:`, `tel:`, or Instagram DM.
-- No full articles inline — teasers link to `/news/:slug`.
+- No news or Instagram rows on the homepage — they live on the News tab.
+- No full articles inline — teasers on the News tab link to `/news/:slug`.
 - No carousels, auto-rotation or sponsor ads inside editorial rows.

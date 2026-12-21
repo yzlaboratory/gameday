@@ -8,7 +8,7 @@ Each file describes what a person using the site experiences. Implementation det
 
 ## Current behavior
 
-- `homepage.md` — Landing page flow: fixtures, table, Instagram, training, news, board members, footer sponsors.
+- `homepage.md` — Landing page flow: fixtures, table, partners, training, board members, footer sponsors.
 - `news-browsing.md` — The news teaser grid and reading a single article.
 - `instagram-feed.md` — The Instagram grid and its follow-card fallback, fetched live.
 - `vorstand.md` — Viewing the board of directors and their contact details.

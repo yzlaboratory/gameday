@@ -4,8 +4,8 @@ Sponsors underwrite the club's facilities, youth teams and festivities, so every
 
 ## Where sponsors appear
 
-1. **Homepage — PARTNER & FÖRDERER** (after TABELLE, before INSTAGRAM): every active sponsor as a card in a responsive grid — two columns on phones, three on small tablets, four on desktop. Each card has a large light logo panel, the sponsor's name, its optional tagline, and links to the sponsor's website. The section is static and hidden entirely when no sponsors exist.
-2. **Footer** — a larger logo wall on every page: two columns on phones, three on small tablets, four on medium screens, five on wide screens, each logo on a light tile with the sponsor's name as link/tooltip text.
+1. **Homepage — PARTNER & FÖRDERER** (after TABELLE, before TRAINING): every active sponsor as a card in a responsive grid — two columns on phones, three on small tablets, four on desktop. Each card has a compact 3:2 light logo panel, the sponsor's name, its optional tagline, and links to the sponsor's website. The section is static and hidden entirely when no sponsors exist.
+2. **Footer** — a logo wall on every page: two columns on small phones, three on phones, four/five/seven on wider screens, each logo on a compact 3:2 light tile with the sponsor's name as link/tooltip text.
 
 There are no ad cards inside the news or Instagram rows, no auto-rotating panels and no timers. Editorial rows stay uninterrupted and nothing needs manual rotation or upkeep.
 

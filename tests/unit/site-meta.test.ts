@@ -40,6 +40,10 @@ describe("resolvePageMeta", () => {
     expect(resolvePageMeta({ pathname: "/TRAINING" })).toMatchObject({
       path: "/training",
     });
+    expect(resolvePageMeta({ pathname: "/news" })).toMatchObject({
+      path: "/news",
+      title: "News – SV Alemannia Thalexweiler",
+    });
     expect(
       resolvePageMeta({ pathname: "/Datenschutzerklaerung" }),
     ).toMatchObject({ path: "/Datenschutzerklaerung" });
@@ -190,6 +194,7 @@ describe("sitemapXml", () => {
     expect(xml).toContain("<loc>https://example.test/</loc>");
     expect(xml).toContain("<loc>https://example.test/spiele</loc>");
     expect(xml).toContain("<loc>https://example.test/training</loc>");
+    expect(xml).toContain("<loc>https://example.test/news</loc>");
     expect(xml).toContain("<loc>https://example.test/Impressum</loc>");
     expect(xml).toContain("<loc>https://example.test/Datenschutzerklaerung</loc>");
     expect(xml).toContain(
