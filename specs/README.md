@@ -8,17 +8,17 @@ Each file describes what a person using the site experiences. Implementation det
 
 ## Current behavior
 
-- `homepage.md` — Landing page flow: news reel, socials, board members, sponsors.
-- `news-browsing.md` — How a visitor discovers and reads a news article.
-- `instagram-feed.md` — The socials section, fetched live.
+- `homepage.md` — Landing page flow: fixtures, table, Instagram, training, news, board members, footer sponsors.
+- `news-browsing.md` — The news teaser grid and reading a single article.
+- `instagram-feed.md` — The Instagram grid and its follow-card fallback, fetched live.
 - `vorstand.md` — Viewing the board of directors and their contact details.
-- `sponsor-display.md` — Sponsor placement and rotation rhythm across the site.
+- `sponsor-display.md` — Sponsor wall in the footer: fixed order, uniform tiles.
 - `legal-pages.md` — Impressum and Datenschutzerklärung static pages.
 - `navigation-and-chrome.md` — Header, footer, and site-wide navigation.
 - `planned/league-standings.md` — Tabelle on the homepage (shipped; file still in planned-format).
 - `planned/game-schedule.md` — Next-fixtures section and `/spiele` route (shipped; file still in planned-format).
 - `planned/training-times.md` — Weekly training grid and `/training` route (shipped; file still in planned-format).
-- `planned/mobile-sponsor-visibility.md` — Phone-width rotator move (shipped remediation).
+- `planned/mobile-sponsor-visibility.md` — Superseded: sponsor rotators removed in favour of the footer wall.
 - `planned/admin-auth.md` — Admin login for a small set of trusted board members (shipped; file still in planned-format).
 - `planned/admin-news-editor.md` — Browser-based news CRUD (shipped; file still in planned-format).
 - `planned/admin-sponsor-editor.md` — Sponsor CRUD with weight and status (shipped; file still in planned-format).

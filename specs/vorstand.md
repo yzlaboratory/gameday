@@ -2,13 +2,19 @@
 
 ## The section's job
 
-The Vorstand section is the club's phone book. Any reader — a potential sponsor, a parent looking to register their child, a former player returning to help — can find *the right person* for their concern and contact them in one click.
+The Vorstand section is the club's phone book. Anyone — a potential sponsor, a parent looking to register their child, a former player returning to help — can find the right person and contact them in one tap.
 
 ## The card grid
 
-Below SOCIALS, the third horizontal gallery renders **VORSTAND**. A grid of cards covering the current board, with several visible at a time on desktop and the rest reachable by horizontal scroll. Each card is a square portrait above the person's name (bold), their role/title (smaller), and a hover-reveal contact strip.
+Below ALEMANNIA NEWS, **VORSTAND** renders the board as a responsive grid: one column on phones, two on small screens, three to four on wide screens. Every card is visible without horizontal scrolling.
 
-The roster currently covers roughly a dozen members across the standard committees:
+Each card shows:
+
+- A square portrait when the admin has uploaded one, or a neutral initials tile (for example **BP** for Björn Perius) when there is no photo.
+- The person's name as the card heading, and their role/committee in small caps.
+- Email and phone as direct `mailto:` and `tel:` links, always visible — no hover reveal, so the same contact surface works on phones and desktops.
+
+The roster covers the club's committees:
 
 - **Präsidenten** — top-level club leadership (the club traditionally has more than one).
 - **Geschäftsführer** — day-to-day operations and external correspondence.
@@ -20,35 +26,24 @@ The roster currently covers roughly a dozen members across the standard committe
 - **Bau- & Betriebsausschuss** — pitch, clubhouse, and grounds.
 - **AH Abteilung** — Alte-Herren team leadership.
 
-Some members have a portrait photo; the rest fall back to the club crest in the same card frame.
-
-## The hover-reveal contact
-
-Each card has a thin invisible sliver on its right edge. When the visitor hovers it, the sliver expands across the card to reveal the person's email and phone number with mail and phone icons. On phones (no hover) the strip never opens — phone visitors instead use the Instagram glyph in the header or the footer email links to reach the club.
-
 ### Example: the sponsorship inquiry
 
-A local business owner wants to discuss sponsoring the club. They scroll to VORSTAND, hover the Geschäftsführer's card, see the email and phone, and decide to call.
+A local business owner wants to discuss sponsoring the club. They scroll to VORSTAND, find the Geschäftsführer's card on their phone, tap the email, and write.
 
 ### Example: the youth registration
 
-A parent wants to enroll their ten-year-old in the youth team. They hover the Jugendausschuss card and use the email there.
-
-## Roles drive navigation
-
-The implicit expectation: the reader maps their concern to a committee (`Ausschuss`) and that committee's chair is their contact. Finance → Schatzmeister. Events → Festausschuss. Matches → Spielausschuss. Youth → Jugendausschuss. Building/grounds → Bau- & Betriebsausschuss. Senior/Alte-Herren team → AH Abteilung.
+A parent wants to enroll their ten-year-old in the youth team. They find the Jugendausschuss card and call the number listed there.
 
 ## Dual Präsidenten
 
-The club is led by more than one Präsident, treated as peers. Either is a valid top-level contact — the visitor does not have to pick the "right" one.
+The club is led by more than one Präsident, treated as peers. Either is a valid top-level contact.
 
 ## Data staleness
 
-The roster currently lives as a hardcoded list in the source. If a member resigns or a role changes hands, someone has to edit code and redeploy. There is no admin interface yet — see `planned/admin-vorstand-editor.md`.
+The roster is entered in the admin and rarely changes. If a member resigns or a role changes hands, an admin updates it there. When the list cannot be loaded, the section says it is being updated instead of rendering empty cards.
 
 ## What the section does not offer
 
 - No biographies or "meet the team" pages.
-- No photos on click — the image is decorative only.
 - No sorting or filtering.
 - No org-chart visualization of the committee hierarchy.

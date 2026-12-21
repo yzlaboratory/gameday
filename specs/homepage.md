@@ -2,51 +2,39 @@
 
 ## The visitor arrives at svthalexweiler.de
 
-A villager in Thalexweiler hears at the bakery that the Fasend-Dreikampf registration deadline is approaching. They pull out their phone and type `svthalexweiler.de` into Chrome.
+A villager in Thalexweiler hears at the bakery that the next home match is coming up. They pull out their phone and open `svthalexweiler.de` in Chrome.
 
-The page opens with a dark header band: the club crest sits beside the stacked wordmark **SVALEMANNIA / THALEXWEILER**, and an Instagram glyph on the right links out to the club's account. On larger screens the visitor may notice menu, login, cart, and search affordances rendered in a disabled style — they signal "not yet" rather than offering a broken click.
+The page opens with a dark header band: the club crest sits beside the stacked wordmark **SVALEMANNIA / THALEXWEILER**, and an Instagram glyph on the right links out to the club's account.
 
-Below the header, the visitor scrolls through three thematic sections in fixed order, each preceded by a large italic headline:
+Below the header the visitor scrolls through fixed sections, **live data first and slowly-changing content last**:
 
-1. **ALEMANNIA NEWS** — the most recent news items as cards, newest first.
-2. **SOCIALS** — the club's recent Instagram posts.
-3. **VORSTAND** — the board of directors with name, role, and contact-on-hover.
+1. **NÄCHSTE SPIELE** — the next fixtures from the league data. The first upcoming match is marked **Nächstes Spiel**; each card shows weekday and full date, kickoff time, both teams, `Heim`/`Auswärts`, and the competition. A link leads to `/spiele`.
+2. **TABELLE** — the current league table, with the club's own row highlighted and a "zuletzt aktualisiert" note. On phones the table keeps only `#`, Team, Sp, Diff. and P visible; wider screens show S, U, N and Tore too.
+3. **INSTAGRAM** — the club's latest Instagram posts as a small grid, or a single "Folge uns auf Instagram" card when the feed is empty or unreachable.
+4. **TRAINING** — the weekly training times entered in the admin. On wide screens as a seven-day column grid, on phones as a stacked list of days that have times. When no times are entered a single note says the times are being updated.
+5. **ALEMANNIA NEWS** — the most recent news items as short teaser cards, newest first, each linking to the full article.
+6. **VORSTAND** — the board of directors as a contact card grid.
+7. **Footer** — partner logos, club address, navigation, and the copyright line.
 
-A footer closes the page with the remaining sponsor logos, the club's postal address, the copyright line, and links to Impressum and Datenschutzerklärung.
+The site is maintained rarely and should look intentional while content is stale. See `AGENTS.md` for the reasoning, and the other specs for each section.
 
-### Example: the Dreikampf-hunter
+### Example: the match-goer
 
-A Thalexweiler resident lands on the homepage and the freshest news card is the upcoming Dreikampf event with a photo of the hall. They tap it and read the registration details in the long description.
+A visitor on a phone opens the homepage during the winter break. The first card says **Nächstes Spiel** for the first Sunday in February, shows both crests and "Auswärts" in blue, with the league table just below it. No article has been written for weeks — the page still shows what matters first.
 
-### Example: the first-time supporter (on a laptop)
+### Example: the first-time supporter
 
-A relative visiting from out of town opens the site on a laptop to find a contact for joining. They scroll past news and socials, reach VORSTAND, hover the Präsident's card — the right edge slides open revealing email and phone. They have a direct line without needing a contact form. (On a phone the hover-reveal does not open; see `vorstand.md`.)
+A relative visiting from out of town opens the site on a laptop to find a contact for joining. They scroll past fixtures, table, Instagram and training to VORSTAND, where every board member's email and phone number is always visible.
 
 ## Section ordering is fixed
 
-News always comes before Socials, which always comes before Vorstand. This reflects the club's priority: event-driven announcements outrank social-media activity, which outranks the static people directory. The Footer is last.
-
-## Planned section order (canonical, once new sections land)
-
-As planned features land, they slot into a single agreed order so no planned spec has to claim homepage real estate on its own:
-
-1. **ALEMANNIA NEWS** (current)
-2. **NÄCHSTE SPIELE** (`planned/game-schedule.md`)
-3. **TABELLE** (`planned/league-standings.md`)
-4. **TRAINING** (`planned/training-times.md`)
-5. **SOCIALS** (current)
-6. **VORSTAND** (current)
-7. Footer
-
-The shape is match-first: news, then the weekend's fixtures, then where the club sits in the table, then the weekly training grid — the "what's happening this week" block — followed by the existing social and people sections. Each planned spec references this order rather than redeclaring it.
-
-## Section rhythm
-
-Sections breathe with consistent vertical spacing, and the first news card is never clipped by the header on initial load — even on a small phone. The visitor feels a deliberate cadence rather than a wall of content.
+The order above is canonical: auto-updating information first (`Nächste Spiele`, `Tabelle`, `Instagram`), then the rarely-entered `Training`, `Alemannia News` and `Vorstand`, then the Footer. New sections must not claim homepage space unless they are fed automatically or are one of the listed modules.
 
 ## What the homepage does not do
 
-- No login, no cart, no search — the affordances render as disabled visual placeholders.
+- No editorial hero or campaign banner — there is nobody to keep one fresh.
+- No login, cart or search chrome.
 - No newsletter signup.
 - No contact form — contact is always a `mailto:`, `tel:`, or Instagram DM.
-- No game schedule, no league table, no squad list — those are tracked in `planned/game-schedule.md` and `planned/league-standings.md`.
+- No full articles inline — teasers link to `/news/:slug`.
+- No carousels, auto-rotation or sponsor ads inside editorial rows.

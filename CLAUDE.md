@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+This file provides technical guidance for working in this repository. Read `AGENTS.md` first for the club's design reasoning and low-maintenance constraints on the public site.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview

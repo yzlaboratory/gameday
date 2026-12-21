@@ -1,47 +1,40 @@
 # News browsing
 
-## The news reel on the homepage
+## The news grid on the homepage
 
-The news section is a horizontal gallery titled **ALEMANNIA NEWS**. On a desktop viewport it shows several cards at once; on phones, a single card fills most of the screen and the visitor advances by swiping.
+The news section is titled **ALEMANNIA NEWS** and shows up to six cards in a responsive grid: one column on phones, two on small tablets, three on wider screens. Every card is a short teaser, not an article: category tag, date (`22.03.2026`), title, and a three-line excerpt. Cards with a real photo use it at 16:9; cards without one show a neutral tile with a small club crest.
 
-News is sorted newest first. Each card shows: an accent bar in the primary color, the localized date, the uppercase category tag (e.g. `FESTLICHKEIT`, `AUFRUF`, `DIGITAL`), the title, and a short, line-clamped description.
+News is sorted newest first. Dates are always visible so old posts never pretend to be fresh; there is no "latest" spotlight. There is no carousel, no swipe rail and no sponsor card mixed into the news row.
 
-### Example: Maria and the freshest news
+### Example: the freshest news
 
-On a given weekend, the top card is whatever the club announced most recently — a call-for-volunteers, a festivity, an event. Older cards trail behind in reverse-chronological order. The visitor's attention naturally lands on the freshest item.
-
-## The sponsor card breaks up the news flow
-
-Inside the news gallery, a sponsor rotator is inserted partway through so the visitor cannot scan all the freshest cards in an uninterrupted row. This is intentional: it gives the club's paying backers guaranteed eyeballs next to the most-read section. See `sponsor-display.md` for the rotation rules.
-
-## Desktop gallery navigation
-
-On wider screens, left and right chevron buttons overlay the gallery. Clicking *next* scrolls the gallery forward by a full batch of cards. The buttons hide when there's nothing more to scroll to in that direction. On phones the chevrons are absent — the visitor swipes.
+On the homepage the top-left card is whatever the club announced most recently. Tapping it opens the full article.
 
 ## Reading a single article
 
-Every news card links to a detail page at `/news/:slug`. Tapping a card navigates the SPA without a full reload.
+Every news card links to `/news/:slug`. Tapping a card navigates without a full reload.
 
 On the detail page the visitor sees:
 
-- A large uppercase title.
-- The accent bar with the localized date and tag.
-- A hero image alongside the long description on desktop, stacked on mobile. The image is sized to feel substantial without dominating the viewport.
+- A back link **Zur Startseite**.
+- Category tag and date, then one large title.
+- A 16:9 hero image only when the article has a real photo. A missing photo or the placeholder crest is not rendered as a giant hero.
+- The article text in a readable single column: roughly 65–70 characters per line, clear paragraph spacing, styled headings, lists, quotes, callouts and links.
 
 The footer appears beneath.
 
 ### Example: the deep-read
 
-A visitor taps the call-for-volunteers card from the homepage. The short preview expands into the full article — a candid explanation that the club needs help, with named contacts. The article is roughly twice the length of the homepage preview.
+A visitor taps the call-for-volunteers card from the homepage. The short preview opens into the full article — a candid explanation that the club needs help, with named contacts — laid out as comfortable prose instead of a wall of text.
 
 ## Missing-article fallback
 
-If the visitor manually types a slug that doesn't exist, the page renders an inline **"Artikel nicht gefunden"** message inside the standard layout. No redirect, no 404 chrome — header and footer still render.
+If the visitor types a slug that doesn't exist, the page shows **"Artikel nicht gefunden"** with a link back to the start page. Header and footer still render.
 
 ## What news browsing does not include
 
-- No pagination or "load more" — the full set fits in the horizontal scroll.
+- No separate news index page — the homepage grid is the overview.
+- No pagination or "load more".
 - No filtering by tag. The tag is decorative, not a facet.
-- No search.
-- No comments, likes, or shares.
+- No search, comments, likes or shares.
 - No RSS.
