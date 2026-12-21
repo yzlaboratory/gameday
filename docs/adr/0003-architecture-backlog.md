@@ -15,18 +15,18 @@ Each entry is a **reminder that something is unknown**, not a blueprint of what 
 ## Graduated or resolved
 
 - **B1 — Frontend data delivery, pooling, backup mechanics.** Resolved. Connection pooling is moot under ADR 0007 (SQLite is in-process). Backup is specified in ADR 0007 (weekly `.backup` to S3) and ADR 0008 (daily EBS snapshots as a secondary). First-paint strategy is skeleton-first across all public sections by default, matching the existing Instagram section — the site has no SSR, so there is no inline-at-request variant to choose.
-- **B2 — League-standings / fixtures data source.** Shipped. FuPa confirmed as the ingest source; implementation lives under `src/components/LeagueStandingsSection.tsx` and `src/components/NextFixturesSection.tsx`.
+- **B2 — League-standings / fixtures data source.** Shipped. FuPa confirmed as the ingest source; the server handler lives in `server/fupa.ts`, exposed through `/api/fupa/*` in `server.ts`, and rendered by `src/components/LeagueStandingsSection.tsx` and `src/components/NextFixturesSection.tsx`.
 - **B3 — Admin authentication mechanics.** Graduated to ADR 0009.
 - **B4 — News editor data model.** Graduated to ADR 0010.
 - **B5 — Sponsor data model and tracking.** Graduated to ADR 0011.
 - **B6 — Vorstand record and consent model.** Graduated to ADR 0012.
-- **B7 — Training schedule data shape.** Shipped. Implementation lives under `src/components/TrainingSection.tsx` and `src/pages/TrainingPage.tsx`.
+- **B7 — Training schedule data shape.** Shipped. Implementation lives under `server/routes/training.ts` (`training_slots`/`training_settings` tables), `src/components/TrainingSection.tsx`, and `src/pages/TrainingPage.tsx`.
 
 ## Backlog
 
 ### B8 — Contact form delivery (`contact-form.md`)
 
-Resolved at spec level: MTA is AWS SES; server-side retention is zero (validate → forward → forget); topic→recipient mapping is an admin-editable table in the admin area (the feature is blocked on the admin area landing first for that reason).
+Resolved at spec level: MTA is AWS SES; server-side retention is zero (validate → forward → forget); topic→recipient mapping is an admin-editable table in the admin area (the admin area now exists, so the feature is no longer blocked on it).
 
 Open architectural questions:
 

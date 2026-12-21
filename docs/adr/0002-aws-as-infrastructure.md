@@ -1,18 +1,18 @@
 # ADR 0002 — Use AWS as the primary cloud infrastructure
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by ADR 0007 and ADR 0008 for datastore and compute/media)
 - **Date:** 2026-04-15
 - **Deciders:** Yannik Zeyer (infrastructure owner), with Vorstand budget sign-off.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** ADR 0001 (database migration), ADR 0004 (Postgres on RDS), ADR 0005 (compute topology), ADR 0006 (API shape).
+- **Related:** ADR 0001 (database migration), ADR 0006 (API shape), ADR 0007 (SQLite on EBS), ADR 0008 (single EC2 with Traefik).
 
 ## Context
 
 The project already carries a partial AWS footprint in `infrastructure/`:
 
 - Terraform stack for **S3** (static asset storage), **CloudFront** (CDN/TLS), **API Gateway**, and a **Lambda** that refreshes the long-lived Instagram access token into **AWS Secrets Manager** on a schedule.
-- **GitHub Actions** CI/CD (Node.js 24) already wired to deploy into this account.
+- **GitHub Actions** CI/CD (Node.js 22) already wired to deploy into this account.
 - The production container (Express + built SPA) runs behind a **Traefik v3.3** reverse proxy with Let's Encrypt certificates; today this container lives on a self-managed host, not yet in AWS.
 
 Pressures that forced a decision now:
@@ -30,17 +30,17 @@ This ADR is an **umbrella decision**: it fixes the vendor, the region, and a sma
 
 1. **Region.** `eu-central-1` (Frankfurt) as the home region. All services pinned to EU regions; no cross-region replication outside the EU. Backups stay in `eu-central-1` or a second EU region if disaster recovery requires it.
 
-2. **Database.** Picked in **ADR 0004** (PostgreSQL on RDS).
+2. **Database.** Picked in **ADR 0007** (SQLite on the app host's EBS volume; originally ADR 0004, superseded).
 
-3. **Compute for the Express app and ingress.** Picked in **ADR 0005** (ECS Fargate behind an ALB, with CloudFront in front).
+3. **Compute for the Express app and ingress.** Picked in **ADR 0008** (single EC2 instance with Traefik; originally ADR 0005, superseded).
 
 4. **Internal API shape.** Picked in **ADR 0006** (REST/JSON).
 
-5. **Static assets and media.** **S3** for the built SPA and for user-uploaded media (news hero images, sponsor logos, Vorstand portraits). **CloudFront** in front of both, with cache invalidation issued by the backend on publish.
+5. **Static assets and media.** Amended by ADR 0008: the built SPA is served by Express from the EC2 host and user-uploaded media (news hero images, sponsor logos, Vorstand portraits) lives on the EBS data volume under `MEDIA_ROOT`. S3 is used for SQLite backups, not for serving assets; CloudFront is not in the MVP request path.
 
 6. **Secrets.** **AWS Secrets Manager** (already in use for `IG_ACCESS_TOKEN`) extended to hold the database URL, session signing secret, SES credentials, and any future admin integrations. Rotation enabled where services support it.
 
-7. **Email.** **Amazon SES** for the contact-form router (`specs/planned/contact-form.md`), admin auto-acks, password resets, and anomaly emails (`specs/planned/admin-auth.md`). Domain verified for `svthalexweiler.de` with SPF, DKIM, and DMARC records published.
+7. **Email.** **Amazon SES** planned for the contact-form router (`specs/planned/contact-form.md`) and any future notifications; password reset links are currently issued by the admin API and shown to the admin rather than emailed.
 
 8. **Scheduled jobs.** **EventBridge Scheduler → Lambda** for the IG token refresher, the SFV scrape (if that path is chosen — see `docs/adr/0003-architecture-backlog.md` B2), and housekeeping jobs (audit-log pruning, soft-delete purges).
 
@@ -67,13 +67,13 @@ This ADR is an **umbrella decision**: it fixes the vendor, the region, and a sma
 - Single pane of glass: one AWS account, one billing relationship, one IAM model, one Terraform state.
 - Reuses infrastructure already committed and working (S3, CloudFront, Lambda, Secrets Manager, GitHub Actions OIDC).
 - DSGVO posture is defensible: EU region, documented sub-processor (Amazon Web Services EMEA SARL), encryption in transit and at rest, auditable access.
-- All services needed by `specs/planned/*` (database, object storage, email, secrets, schedules, auth anchor) are available without onboarding a new provider.
-- Disaster recovery story is concrete: RDS snapshots + S3 versioning + Terraform in Git + GitHub Actions deploy = reproducible rebuild.
+- All services needed by the shipped admin surface and planned features (database, object storage for backups, email, secrets, schedules) are available without onboarding a new provider.
+- Disaster recovery story is concrete: SQLite weekly `.backup` to S3 + EBS snapshots (ADR 0007/0008) + Terraform in Git + GitHub Actions deploy = reproducible rebuild.
 
 ### Negative / Costs
 
 - Base monthly cost rises compared to a VPS. The service-level breakdown lives in ADR 0004 (DB) and ADR 0005 (compute + ingress); realistic baseline lands in the ~50 EUR/month range before traffic, versus ~5–10 EUR/month on a VPS. The Vorstand approves this as the cost of reliability and compliance.
-- One-vendor lock-in. Accepted trade-off. The abstraction boundary is kept at the application level (plain Postgres, plain HTTP, plain S3) so a future exit remains tractable.
+- One-vendor lock-in. Accepted trade-off. The abstraction boundary is kept at the application level (SQLite file, plain HTTP, S3 for backups) so a future exit remains tractable.
 - The infrastructure owner must maintain AWS literacy (IAM, KMS, VPC networking, CloudWatch). No team redundancy; handover documentation is a follow-up.
 - Cost guardrails are required from day one: AWS Budgets with an email alert at 75% of a 100 EUR/month threshold, so a misconfigured Lambda or a data-transfer spike does not produce a surprise invoice.
 

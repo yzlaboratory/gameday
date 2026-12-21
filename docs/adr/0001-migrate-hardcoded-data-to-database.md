@@ -5,7 +5,7 @@
 - **Deciders:** Yannik Zeyer (infrastructure owner), with Vorstand budget sign-off.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** ADR 0002 (AWS), ADR 0004 (Postgres on RDS), ADR 0005 (compute topology), ADR 0006 (API shape).
+- **Related:** ADR 0002 (AWS), ADR 0006 (API shape), ADR 0007 (SQLite), ADR 0008 (single EC2), ADR 0009 (admin auth), ADR 0010 (news/media), ADR 0011 (sponsors), ADR 0012 (Vorstand).
 
 ## Context
 
@@ -34,11 +34,11 @@ All hardcoded content data in this repository will be migrated to a database, ed
 
 Specifically:
 
-1. **Database** (per ADR 0004): a single managed relational datastore becomes the source of truth for news, sponsors, Vorstand members, training schedule, legal pages, and the admin/audit records that the admin area will add. Engine and instance choices live in ADR 0004.
+1. **Database** (per ADR 0007): a single relational datastore (SQLite on the app host's EBS volume) becomes the source of truth for news, sponsors, Vorstand members, training schedule, legal pages, and admin records. Engine and topology choices live in ADRs 0007 and 0008.
 
-2. **Backend (CRUD).** The existing Express app (`server.mjs`) grows a versioned API surface for news, sponsors, Vorstand, and legal text. API shape (REST/JSON) is fixed in ADR 0006. Public reads are cached at the CDN with short TTLs; writes are authenticated (per `specs/planned/admin-auth.md`) and audit-logged. Media (images) is stored in S3 and referenced by stable ids; uploads go through a signed-URL flow initiated by the backend.
+2. **Backend (CRUD).** The existing Express app (`server.ts`, typed TypeScript compiled to `dist-server/`) grows a versioned API surface for news, sponsors, Vorstand, training, and media. API shape (REST/JSON) is fixed in ADR 0006. Public reads are served from SQLite with no CDN (ADR 0008); writes are authenticated (per ADR 0009) and audit logging was explicitly deferred in ADR 0009. Media (images) is stored on the app host's EBS volume under `MEDIA_ROOT` (`/var/lib/clubsoft/media`) and referenced through stable ids; uploads go through the admin media API with server-side sanitization/variant generation (ADR 0010).
 
-3. **Admin UI.** A single-page admin area under `/admin` implements the editor flows already specified in `specs/planned/admin-{auth,news-editor,sponsor-editor,vorstand-editor}.md`. The UI consumes only the backend API — no direct DB access from the browser, no shared secrets in the client bundle.
+3. **Admin UI.** A single-page admin area under `/admin` implements the editor flows already specified in `specs/shipped/admin-{auth,news-editor,sponsor-editor,vorstand-editor}.md`. The UI consumes only the backend API — no direct DB access from the browser, no shared secrets in the client bundle.
 
 4. **Frontend.** The public site replaces its build-time JSON imports and hardcoded arrays with runtime fetches against the public read endpoints. The first-paint strategy (inlined at request time vs. skeleton-first fetch) is tracked in `docs/adr/0003-architecture-backlog.md` B1 — both patterns are already in the codebase and the choice per section can be made when each migration phase lands.
 
@@ -66,16 +66,15 @@ Specifically:
 
 - Operational surface grows: database backups, migrations, connection pooling, secrets rotation, log retention, and DSGVO data-lifecycle rules now live in this project.
 - Hosting cost increases by the price of a small managed database and slightly more compute/memory for the Express app. Concrete figures live in ADR 0004 and ADR 0005.
-- Authentication, authorization, and audit become non-optional before the admin UI can ship. `specs/planned/admin-auth.md` is a blocker, not a nice-to-have.
-- First-paint performance requires care: public reads must be either inlined in the Express response or cached at the CDN layer to avoid replacing a build-time import with a network round-trip on every page load.
-- A backfill and cutover window is needed to migrate the existing `news.json`, `sponsors.ts`, and `VorstandSection.tsx` data without losing slugs, image references, or display order.
-- All content changes now require an online path to the database; a prolonged DB outage makes content editable only via emergency DB access. Public reads remain available thanks to CDN caching but become stale.
+- Authentication and authorization become non-optional before the admin UI can ship. `specs/shipped/admin-auth.md` was a blocker, not a nice-to-have; audit logging was explicitly cut from the MVP in ADR 0009.
+- First-paint performance requires care: public reads use skeleton-first client fetches with reserved space to avoid layout shift (ADR 0003 B1).
+- A backfill and cutover window was needed to migrate the existing news, sponsors, and Vorstand data without losing slugs, image references, or display order; the one-time import now lives in `scripts/backfill.mjs`.
+- All content changes now require an online path to the database; a prolonged DB outage makes content editable only via emergency DB access.
 
 ### DSGVO / legal
 
-- The database stores personal data (Vorstand names, phones, emails, consent timestamps; admin account credentials and audit trails). Records of processing activity (Verzeichnis von Verarbeitungstätigkeiten) must be updated accordingly.
-- Database and backups must be hosted within the EU. Encryption at rest and in transit is required — mechanics in ADR 0004.
-- Admin actions on personal data must be audit-logged with actor, action, and timestamp (per `admin-auth.md`).
+- The database stores personal data (Vorstand names, phones, emails; admin account credentials; uploaded media metadata). Records of processing activity (Verzeichnis von Verarbeitungstätigkeiten) must be updated accordingly.
+- Database and backups must be hosted within the EU. Encryption at rest and in transit is required — mechanics in ADRs 0007 and 0008.
 
 ## Follow-ups
 

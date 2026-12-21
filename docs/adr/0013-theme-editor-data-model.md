@@ -5,13 +5,13 @@
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
 - **Superseded by:** removal commit on `public-redesign` (no replacement ADR — the feature is dropped, not redesigned).
-- **Related:** `design/IMPLEMENTATION_PLAN.md` (Phase 5, Decision 3 option (a)), ADR 0007 (SQLite), ADR 0009 (admin authentication mechanics).
+- **Related:** former `design/IMPLEMENTATION_PLAN.md` Phase 5, Decision 3 option (a) (design handoff files removed from the repo), ADR 0007 (SQLite), ADR 0009 (admin authentication mechanics).
 
 ## Context
 
 Phase 5 of the admin redesign introduces three net-new entity screens — Events, Members, Theme — each gated on its own data-model decision. This ADR resolves Theme.
 
-The theme editor in `design/design_source/screens-theme.jsx` looks like a CMS-style settings page: pick palette, pick fonts, pick density, click "Übernehmen & veröffentlichen". The button suggests there is something to publish *to*. There isn't — not yet. The public site (`src/styles/global.css`, the existing components) bakes a fixed dark palette and Inter/Material-Symbols typography directly into Tailwind v4 theme tokens. There is no token layer that reads from a server-supplied theme. Decision 4 in the implementation plan deliberately deferred the public-site visual rework to a separate effort after the admin lands.
+The theme editor in the former design prototype (`design/design_source/screens-theme.jsx`, removed from the repo) looked like a CMS-style settings page: pick palette, pick fonts, pick density, click "Übernehmen & veröffentlichen". The button suggests there is something to publish *to*. There isn't — not yet. The public site (`src/styles/global.css`, the existing components) bakes a fixed dark palette and Inter/Material-Symbols typography directly into Tailwind v4 theme tokens. There is no token layer that reads from a server-supplied theme. Decision 4 in the implementation plan deliberately deferred the public-site visual rework to a separate effort after the admin lands.
 
 This creates a sequencing question: do we
 
@@ -19,7 +19,7 @@ This creates a sequencing question: do we
 - **(B)** build the full server schema, migration, and API now, even though nothing reads from it; or
 - **(C)** defer the entire theme screen until the public-site rework is scheduled?
 
-`design/IMPLEMENTATION_PLAN.md` Decision 3 already picked **(A)** ("the preview is the whole point and fixture-backed theme tokens round-trip cleanly through localStorage until a backend exists"). This ADR ratifies that and pins down the schema sketch so future-us doesn't redesign it on the fly.
+The former `design/IMPLEMENTATION_PLAN.md` Decision 3 already picked **(A)** ("the preview is the whole point and fixture-backed theme tokens round-trip cleanly through localStorage until a backend exists"). This ADR ratifies that and pins down the schema sketch so future-us doesn't redesign it on the fly.
 
 ## Decision
 

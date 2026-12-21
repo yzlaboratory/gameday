@@ -1,15 +1,15 @@
 # ADR 0012 — Vorstand data model and portrait handling
 
-- **Status:** Accepted
+- **Status:** Accepted (shipped)
 - **Date:** 2026-04-17
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** `specs/planned/admin-vorstand-editor.md`, `specs/vorstand.md`, ADR 0007 (SQLite), ADR 0010 (shared media table).
+- **Related:** `specs/shipped/admin-vorstand-editor.md`, `specs/vorstand.md`, ADR 0007 (SQLite), ADR 0010 (shared media table).
 
 ## Context
 
-`specs/planned/admin-vorstand-editor.md` fixes the admin experience: a card-grid view that mirrors the public Vorstand section, create/edit dialog with portrait upload, drag-to-reorder, soft delete to an `Ehemalig` archive. Architecture — schema, reorder persistence, portrait crop, vCard generation, consent tracking — was deferred to this ADR. ADR 0003 tracked them in B6.
+`specs/shipped/admin-vorstand-editor.md` fixes the admin experience: a card-grid view that mirrors the public Vorstand section, create/edit dialog with portrait upload, drag-to-reorder, soft delete to an `Ehemalig` archive. Architecture — schema, reorder persistence, portrait crop, vCard generation, consent tracking — was deferred to this ADR. ADR 0003 tracked them in B6.
 
 Per-member DSGVO consent tracking and the hard-erase / audit-scrub flow are cut from the MVP. The public Vorstand roster ships on the legal basis of **legitimate interest** (Art. 6(1)(f) DSGVO): board members publish their official contact data as part of their representative role. This is a defensible basis for office-bearers acting in that capacity; it is weaker for purely private mobile numbers, which the Datenschutzerklärung should make clear. If the club later wants explicit consent tracking, add a `consent_given_at` column at that time.
 
@@ -38,7 +38,7 @@ vCard download is cut — it was already in "could ship later" territory and not
 3. **Portrait upload pipeline.**
    - **Accepted formats:** PNG, JPEG, WebP. No SVG for portraits — portraits are raster content.
    - **Max upload size:** 5 MB.
-   - **Crop.** Client-side square-crop step in the admin UI using a small crop component. The server receives an already-cropped image and is not responsible for guessing a crop.
+   - **Crop.** No crop step: the admin uploads the original image and the variants are generated server-side; cards render the portrait with CSS object-fit cropping. The planned client-side crop component was not built and its dependency was dropped.
    - **Variant generation.** `sharp` generates WebP variants at 160w (avatar), 320w (card), 640w (Retina card). Stored under `/var/lib/clubsoft/media/vorstand/<uuid>/<variant>.webp` via the shared `media` table from ADR 0010.
    - **Missing portrait.** A null `portrait_media_id` renders the club crest, matching current public behaviour. No per-member placeholder.
 4. **Status semantics.**
@@ -53,7 +53,7 @@ vCard download is cut — it was already in "could ship later" territory and not
 
 - **Fractional/float `display_order` for O(1) reorders.** Rejected: drift after many reorders requires renormalisation passes, and at ~10 members the integer-with-mass-update approach fits in a single transaction without any of that.
 - **Linked list (`prev_id`/`next_id`).** Rejected: simpler moves, painful reads. The public roster query would become a recursive CTE for no reason.
-- **Server-side auto-crop.** Rejected: a wrong auto-crop crops someone's forehead off. Client-side crop with a visible preview is the correct UX for a portrait.
+- **Server-side auto-crop / client-side crop.** Not built: portraits are displayed with CSS object-fit cropping, and admins can upload a pre-cropped image when needed. A visible client-side crop can be revisited if uploads show systematic framing problems.
 - **Accept SVG portraits.** Rejected. Portraits are photographs.
 - **Per-member DSGVO consent checkbox + flag for "consent missing."** Cut from the MVP. For office-bearers in their representative role, legitimate interest is a defensible basis. Re-add the column when the club wants to formalise consent tracking, not pre-emptively.
 - **Consent-revocation hard-erase + audit-log scrub within the 90-day window.** Cut from the MVP along with the audit log itself (ADR 0009). A `DELETE` is sufficient; there is no audit trail to scrub.
@@ -85,6 +85,5 @@ vCard download is cut — it was already in "could ship later" territory and not
 
 - Land the `vorstand` migration with the `status`/`display_order` columns and the portrait-media foreign key.
 - Update the Datenschutzerklärung to state the legitimate-interest basis for publishing Vorstand contact data, and to describe the process for lodging an Art. 21 objection with the club.
-- Write the client-side crop component as a small self-contained piece so it can be reused for other portrait-shaped uploads (e.g. trainer photos in `training-times`).
-- Data migration from `src/components/VorstandSection.tsx` at cutover: each hardcoded member becomes a row, the existing portrait assets copy through `sharp` into the media store.
+- Implemented: Vorstand schema/API live in `server/schema/001_init.sql` and `server/routes/vorstand.ts`; the admin editor is `src/admin/pages/VorstandPage.tsx`; legacy Vorstand data is imported by `scripts/backfill.mjs`. Revisit a client-side crop only if upload framing becomes a recurring problem.
 - Reopen the explicit-consent conversation only if the club decides to move off the legitimate-interest basis, or a specific member asks for it.

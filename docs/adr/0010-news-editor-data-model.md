@@ -1,26 +1,26 @@
 # ADR 0010 — News editor data model
 
-- **Status:** Accepted
+- **Status:** Accepted (shipped; block editor replaced TipTap)
 - **Date:** 2026-04-17
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** `specs/planned/admin-news-editor.md`, ADR 0007 (SQLite), ADR 0008 (single EC2).
+- **Related:** `specs/shipped/admin-news-editor.md`, ADR 0007 (SQLite), ADR 0008 (single EC2).
 
 ## Context
 
-`specs/planned/admin-news-editor.md` fixes the admin experience: browser-based CRUD, title + tag + date + short + long body + hero image, scheduled publish, soft delete. The spec pinned long-body storage as sanitized HTML and pinned a one-time image backfill at cutover. The concrete mechanics — editor library, sanitization library, image pipeline, versioning — were deferred to this ADR. ADR 0003 tracked them in B4.
+`specs/shipped/admin-news-editor.md` fixes the admin experience: browser-based CRUD, title + tag + date + short + long body + hero image, scheduled publish, soft delete. The spec pinned long-body storage as sanitized HTML and pinned a one-time image backfill at cutover. The concrete mechanics — editor library, sanitization library, image pipeline, versioning — were deferred to this ADR. ADR 0003 tracked them in B4.
 
 Versioning, originally listed in the spec MVP and in B4, is cut from the MVP. A board member's ability to undo is "write the post again, correctly." Add versioning back if edit-regret becomes a real complaint.
 
 ## Decision
 
-1. **Editor library.** TipTap (ProseMirror-based) on the admin SPA. Configured with extensions that produce only the tags in the server-side allowlist: `Document`, `Paragraph`, `Text`, `Bold`, `Italic`, `Heading` (levels 2, 3), `BulletList`, `OrderedList`, `ListItem`, `Link`, `Blockquote`, `Image`. No `HardBreak`, no `Code`, no third-party embed extensions. The toolbar exposes exactly those formats.
-2. **Server-side HTML sanitization.** `sanitize-html` (Node library) with an allowlist matching the editor: `p`, `h2`, `h3`, `strong`, `em`, `ul`, `ol`, `li`, `a`, `blockquote`, `img`. Allowed attributes: `href` on `<a>` (http/https/mailto schemes only), `src`/`alt`/`width`/`height` on `<img>` (src must resolve to the club's own image store). All other tags and attributes stripped silently. Sanitization runs on every write; the stored HTML is assumed safe to render without further escaping.
+1. **Editor library.** Structured block editor on the admin SPA (`src/admin/pages/news-editor/`), shipped in place of the originally planned TipTap rich-text editor. Authors compose a list of typed blocks (`heading`, `lead`, `paragraph`, `image`, `quote`, `callout`), stored as `blocks_json`; the server compiles and sanitizes them into `long_html` on every write. Block validation lives in `server/news-blocks.ts` (`blocksSchema`).
+2. **Server-side HTML sanitization.** `sanitize-html` (Node library) with an allowlist matching compiled blocks: `p`, `h1`–`h3`, `strong`, `em`, `ul`, `ol`, `li`, `a`, `blockquote`, `cite`, `img`, `figure`, `figcaption`, `aside`, `span`, `br`. Allowed attributes: `href`/`rel`/`target` on `<a>` (http/https/mailto schemes only), `src`/`alt`/`width`/`height` on `<img>`, and restricted classes (`lead`, `callout*`, `credit`). All other tags and attributes are stripped silently. Sanitization runs on every write; the stored HTML is assumed safe to render without further escaping.
 3. **Image upload pipeline.**
    - **Accepted formats:** PNG, JPEG, WebP. SVG rejected for news images (XSS vector; not needed in this context).
    - **Max upload size:** 10 MB. Rejected above that with a clear error.
-   - **Variant generation:** `sharp` generates three resized WebP variants (400w, 800w, 1600w) plus one fallback JPEG at the original's aspect ratio. Stored on the EBS volume under `/var/lib/clubsoft/media/news/<slug>/<uuid>/<variant>.webp`.
+   - **Variant generation:** `sharp` generates three resized WebP variants (400w, 800w, 1600w) plus one fallback JPEG at the original's aspect ratio. Stored on the EBS volume under `/var/lib/clubsoft/media/news/<uuid>/<variant>.webp`.
    - **Serving:** `<img srcset>` with the three WebP variants and `sizes` tuned for the news card + detail page breakpoints. The fallback JPEG is referenced as the `src` attribute for very old clients.
    - **Naming:** the stored path includes a UUID so two articles with the same slug (during slug editing) never collide; the public URL is derived from the stored path.
 4. **Data model (SQLite).**
@@ -31,7 +31,8 @@ Versioning, originally listed in the spec MVP and in B4, is cut from the MVP. A 
      title        TEXT NOT NULL,
      tag          TEXT NOT NULL,
      short        TEXT NOT NULL,
-     long_html    TEXT NOT NULL,         -- sanitized HTML
+     long_html    TEXT NOT NULL,         -- sanitized HTML compiled from blocks_json
+     blocks_json  TEXT,                  -- JSON array of editor blocks
      hero_media_id INTEGER REFERENCES media(id),
      status       TEXT NOT NULL CHECK (status IN ('draft','scheduled','published','withdrawn','deleted')),
      publish_at   TEXT,                  -- ISO-8601 UTC; null unless status='scheduled' or 'published'
@@ -43,14 +44,16 @@ Versioning, originally listed in the spec MVP and in B4, is cut from the MVP. A 
      kind         TEXT NOT NULL,         -- 'news' | 'sponsor' | 'vorstand'
      original_path TEXT NOT NULL,
      variants_json TEXT NOT NULL,        -- {"400w": "...", "800w": "...", ...}
+     mime_type    TEXT NOT NULL,
+     original_filename TEXT,
      uploaded_at  TEXT NOT NULL,
      uploaded_by  INTEGER REFERENCES admins(id)
    );
    ```
    Indexes: `news(status, publish_at)` for the publish-schedule sweep; `news(slug)` is already unique.
 5. **Scheduled publish.** A lightweight in-process tick (every 60 s) runs `UPDATE news SET status='published' WHERE status='scheduled' AND publish_at <= now`. No separate worker in the MVP.
-6. **Soft delete.** `status='deleted'` hides the row from list views except the `Papierkorb` filter. Hard delete from the Papierkorb removes the row and unlinks any media exclusively referenced by it (a `media_refcount` view handles the orphan check).
-7. **One-time backfill script.** At cutover, a migration reads `src/data/news.json`, copies each referenced image from `src/assets/` into the media store (running it through the `sharp` variant pipeline), and inserts rows into `news` and `media`. The `long` field is sanitized through the same pipeline during the copy. Old slugs survive because `news.slug` carries them forward.
+6. **Soft delete.** `status='deleted'` hides the row from list views except the `Papierkorb` filter. Hard delete from the Papierkorb removes the row; media blobs are deleted separately through the media API, which refuses to delete an asset while any news, sponsor, or Vorstand row still references it.
+7. **One-time backfill script.** `scripts/backfill.mjs` reads the legacy fixture at `scripts/fixtures/news.json`, copies each referenced image from `src/assets/` into the media store (running it through the `sharp` variant pipeline), and inserts rows into `news` and `media`. The `long` field is sanitized through the same pipeline during the copy, and `server/db.ts` backfills `blocks_json` for legacy rows via `htmlToBlocks`. Old slugs survive because `news.slug` carries them forward.
 
 ## Alternatives considered
 
@@ -84,7 +87,6 @@ Versioning, originally listed in the spec MVP and in B4, is cut from the MVP. A 
 ## Follow-ups
 
 - Land the first migration with the `news` and `media` tables and the unique-slug constraint.
-- Write the TipTap extension set as a single module so the allowlist is literally one source of truth.
-- Implement the backfill script and rehearse it against a copy of `src/data/news.json` before cutover.
+- Implemented: block schema, compiler, sanitizer, and backfill live in `server/news-blocks.ts`, `server/sanitize.ts`, and `scripts/backfill.mjs`. The admin editor lives in `src/admin/pages/news-editor/`.
 - Reconsider versioning if an admin complains about undo more than once. Keep the schema open to an `news_versions` table without migrating toward it pre-emptively.
 - Reconsider S3 + CDN for media only when bandwidth or disk pressure on the EBS volume becomes real.

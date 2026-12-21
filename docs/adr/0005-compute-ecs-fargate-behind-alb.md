@@ -11,7 +11,7 @@
 
 ## Context
 
-The production runtime today is the Express app in `server.mjs`, which serves the built SPA and proxies `/api/instagram`. It runs in Docker behind Traefik on a self-managed host. ADR 0002 moves the host into AWS; this ADR picks the concrete compute topology.
+The production runtime today is the Express app in `server.ts`, which serves the built SPA and proxies `/api/instagram`. It runs in Docker behind Traefik on a self-managed host. ADR 0002 moves the host into AWS; this ADR picks the concrete compute topology.
 
 Constraints:
 

@@ -1,15 +1,15 @@
 # ADR 0011 — Sponsor data model and logo handling
 
-- **Status:** Accepted
+- **Status:** Accepted (shipped)
 - **Date:** 2026-04-17
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** `specs/planned/admin-sponsor-editor.md`, `specs/sponsor-display.md`, ADR 0007 (SQLite), ADR 0010 (shared media table).
+- **Related:** `specs/shipped/admin-sponsor-editor.md`, `specs/sponsor-display.md`, ADR 0007 (SQLite), ADR 0010 (shared media table).
 
 ## Context
 
-`specs/planned/admin-sponsor-editor.md` fixes the admin experience: CRUD over the sponsor roster with status (Aktiv / Pausiert / Archiviert), weighted rotation, logo upload, fixed colour palette for card backgrounds, soft-archive pattern. Architecture — schema shape, logo upload safety, tracking, CSV, UTM — was deferred to this ADR. ADR 0003 tracked them in B5.
+`specs/shipped/admin-sponsor-editor.md` fixes the admin experience: CRUD over the sponsor roster with status (Aktiv / Pausiert / Archiviert), weighted rotation, logo upload, fixed colour palette for card backgrounds, soft-archive pattern. Architecture — schema shape, logo upload safety, tracking, CSV, UTM — was deferred to this ADR. ADR 0003 tracked them in B5.
 
 Impression/click tracking, UTM tagging, and CSV import/export are cut from the MVP: the first two are infrastructure for reporting the club has not asked for; the third is a convenience for a roster that fits on one screen. Add them when a concrete ask appears.
 
@@ -37,7 +37,7 @@ Impression/click tracking, UTM tagging, and CSV import/export are cut from the M
    ```
    Indexes: `sponsors(status, active_from, active_until)` for the public-roster query.
 2. **Card palette.** A fixed enum of four values, mirroring the palette in the spec. New palette entries require a code change — intentional, to keep a non-designer from introducing a colour that fails contrast.
-3. **Weighted rotation.** The current `shuffleSponsors` / `shuffleTopSponsors` helpers in `src/utilities/sponsors.ts` carry over unchanged; they consume the same `money` weight that the `weight` column will expose.
+3. **Weighted ordering.** Public ordering is computed server-side in `server/sponsor-order.ts` (`orderPublicSponsors`): an Efraimidis–Spirakis weighted key (`seededUnit ** (1 / weight)`) seeded from a 10-minute time bucket and the sponsor id/name, sorted descending with id as tie-break. Every caller within the same 10-minute bucket sees the same order; the client renders the API order as-is. `display_order` only orders the admin list.
 4. **Logo upload pipeline.**
    - **Accepted formats:** PNG, JPEG, SVG. (SVG is allowed here — unlike news images — because sponsor logos are the one place it genuinely shines for crispness and file size.)
    - **Max upload size:** 2 MB (logos are small; a larger upload is almost always a source file the sponsor should have pre-exported).
@@ -62,7 +62,7 @@ Impression/click tracking, UTM tagging, and CSV import/export are cut from the M
 ### Positive
 
 - Active/paused/archived is first-class instead of the current "commented-out in TypeScript" pattern. Reactivation becomes one click.
-- Weighted rotation behaviour is preserved end-to-end: the existing shuffle helpers do not need to change.
+- Weighted prominence is deterministic within a 10-minute bucket and rerolls across buckets, so the public roster stays varied without client-side randomness or hydration differences.
 - SVG logos keep their crispness without a separate raster-export workflow for the admin.
 - The palette enum is a single point of truth the UI can render preview swatches from.
 
@@ -78,8 +78,6 @@ Impression/click tracking, UTM tagging, and CSV import/export are cut from the M
 
 ## Follow-ups
 
-- Land the migration for `sponsors`. Write the `card_palette` values in a shared TS constant consumed by both the form and the renderer so adding a palette entry is a one-file change.
-- Write the `svgo` config as a dedicated module with unit tests covering: `<script>` stripping, external-ref stripping, event-handler stripping, and a "normal logo survives" test.
-- Data migration from `src/utilities/sponsors.ts` at cutover: each current entry becomes a row, `money` becomes `weight`, the existing logo files copy through `sharp` into the media store. Commented-out entries become `status='archived'`.
+- Implemented: sponsor schema/migration and API live in `server/schema/001_init.sql` and `server/routes/sponsors.ts`; palette constants are shared in `server/routes/sponsors.ts` and the admin UI; SVG sanitization lives in `server/sanitize.ts` with unit tests; legacy sponsor data is imported by `scripts/backfill.mjs`.
 - Reopen the tracking/UTM conversation only when a stakeholder asks for a specific report.
 - Consider CSV export only if the Schatzmeister's annual report ever becomes a repeat copy-paste exercise.
