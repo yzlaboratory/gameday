@@ -11,7 +11,7 @@ There are no ad cards inside the news or Instagram rows and no other rotating pa
 
 ## Order and visibility
 
-Both surfaces use the same order, computed once in the backend: higher contribution weight first, and sponsors with equal weight are randomized within their weight group. The random order is seeded by a 10-minute time bucket, so it is identical for every visitor and every page load within the window and rerolls automatically every 10 minutes; there is no per-user or per-request shuffling. Sponsors with different weights never mix.
+Both surfaces use the same weighted-random order, computed in the backend: each sponsor draws a random key biased by its contribution weight (Efraimidis-Spirakis), so higher-weight sponsors tend to appear earlier while lower-weight sponsors can still outrank them. The draw is seeded by a 10-minute time bucket, so the order is identical for every visitor and every page load within the window and rerolls automatically every 10 minutes; there is no per-user or per-request shuffling.
 
 Each logo preserves its original colours and proportions (contained, not cropped, not desaturated, not inverted) on a light tile. Every card and tile links to the sponsor's website and carries the sponsor's name for assistive technology.
 

@@ -34,32 +34,24 @@ describe("sponsorRerollBucket", () => {
 });
 
 describe("orderPublicSponsors", () => {
-  it("puts higher weights first and keeps weight groups separate", () => {
-    const rows = [
-      { id: 1, name: "Low", weight: 50 },
-      { id: 2, name: "Top", weight: 100 },
-      { id: 3, name: "Mid", weight: 80 },
-      { id: 4, name: "LowTwo", weight: 50 },
-      { id: 5, name: "MidTwo", weight: 80 },
+  it("favours higher weights without making their order deterministic", () => {
+    const rows: SponsorRow[] = [
+      { id: 1, name: "Top", weight: 100 },
+      { id: 2, name: "Low", weight: 10 },
     ];
-    const ordered = orderPublicSponsors(rows, T0);
-    expect(ordered.map((row) => row.name).slice(0, 1)).toEqual(["Top"]);
-    expect(
-      new Set(ordered.slice(1, 3).map((row) => row.name)),
-    ).toEqual(new Set(["Mid", "MidTwo"]));
-    expect(
-      new Set(ordered.slice(3).map((row) => row.name)),
-    ).toEqual(new Set(["Low", "LowTwo"]));
+    let topFirst = 0;
+    let lowFirst = 0;
+    for (let bucket = 0; bucket < 800; bucket++) {
+      const now = new Date(T0.getTime() + bucket * SPONSOR_REROLL_MS);
+      const ordered = orderPublicSponsors(rows, now);
+      if (ordered[0].name === "Top") topFirst++;
+      else lowFirst++;
+    }
+    expect(topFirst).toBeGreaterThan(lowFirst);
+    expect(lowFirst).toBeGreaterThan(0);
   });
 
-  it("returns the same order for all callers within the same 10-minute bucket", () => {
-    const rows = sponsors(12);
-    const first = orderPublicSponsors(rows, new Date("2026-12-21T12:00:01.000Z"));
-    const second = orderPublicSponsors(rows, new Date("2026-12-21T12:09:58.000Z"));
-    expect(second.map((row) => row.id)).toEqual(first.map((row) => row.id));
-  });
-
-  it("rerolls the equal-weight order in a later 10-minute bucket", () => {
+  it("keeps equal-weight sponsors random relative to each other", () => {
     const rows = sponsors(12);
     const signatures = new Set<string>();
     for (let minute = 0; minute < 6; minute++) {
@@ -71,6 +63,26 @@ describe("orderPublicSponsors", () => {
       );
     }
     expect(signatures.size).toBeGreaterThan(1);
+  });
+
+  it("returns the same order for all callers within the same 10-minute bucket", () => {
+    const rows = [
+      ...sponsors(8, 50),
+      ...sponsors(4, 100).map((row, index) => ({
+        ...row,
+        id: 100 + index,
+        name: `Top ${index + 1}`,
+      })),
+    ];
+    const first = orderPublicSponsors(
+      rows,
+      new Date("2026-12-21T12:00:01.000Z"),
+    );
+    const second = orderPublicSponsors(
+      rows,
+      new Date("2026-12-21T12:09:58.000Z"),
+    );
+    expect(second.map((row) => row.id)).toEqual(first.map((row) => row.id));
   });
 
   it("keeps every sponsor exactly once and does not mutate the input", () => {

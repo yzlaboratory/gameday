@@ -13,18 +13,22 @@ function fnv1a(input) {
   return hash >>> 0;
 }
 
-function shuffleKey(bucket, sponsor) {
-  return fnv1a(`${bucket}|${sponsor.id}|${sponsor.name}`);
+function seededUnit(bucket, sponsor) {
+  const hash = fnv1a(`${bucket}|${sponsor.id}|${sponsor.name}`);
+  return (hash + 1) / 4294967297;
+}
+
+function weightedKey(bucket, sponsor) {
+  const weight = Math.max(1, sponsor.weight ?? 1);
+  return seededUnit(bucket, sponsor) ** (1 / weight);
 }
 
 export function orderPublicSponsors(sponsors, now = new Date()) {
   const bucket = sponsorRerollBucket(now);
   return [...sponsors]
-    .map((sponsor) => ({ sponsor, key: shuffleKey(bucket, sponsor) }))
+    .map((sponsor) => ({ sponsor, key: weightedKey(bucket, sponsor) }))
     .sort((a, b) => {
-      const weightDiff = (b.sponsor.weight ?? 0) - (a.sponsor.weight ?? 0);
-      if (weightDiff !== 0) return weightDiff;
-      if (a.key !== b.key) return a.key - b.key;
+      if (b.key !== a.key) return b.key - a.key;
       return a.sponsor.id - b.sponsor.id;
     })
     .map(({ sponsor }) => sponsor);
