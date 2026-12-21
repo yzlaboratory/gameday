@@ -31,8 +31,15 @@ jobs:
 
       # Vitest browser project + Playwright e2e both run on Chromium. The runner
       # does not ship browsers — install them (and Linux deps) once per job.
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Playwright headless shell
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --only-shell chromium
 
       # On PRs, fetch the latest green main coverage-summary.json so the diff
       # comparator has a meaningful baseline. The same diff comparator module
