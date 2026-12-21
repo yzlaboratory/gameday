@@ -595,6 +595,15 @@ const DATENSCHUTZ_HTML = `
           Wenn Ihr Browser die Schriftarten nicht unterst&uuml;tzt, wird eine
           Standardschrift von Ihrem Computer genutzt.
         </p>
+        <h3 class="font-display">Eigene Zugriffsstatistik</h3>
+        <p>
+          Diese Website z&auml;hlt ohne Cookies und ohne Personenbezug, wie oft
+          die einzelnen Bereiche (Start, Spiele, Training, News) aufgerufen
+          werden. Gespeichert werden ausschlie&szlig;lich Tages- und
+          Bereichssummen auf unserem eigenen Server. IP-Adressen, Ger&auml;te-
+          oder Nutzerkennungen werden dabei nicht gespeichert und es werden
+          keine Nutzerprofile gebildet.
+        </p>
         <p>
           Quelle: <a href="https://www.e-recht24.de">https://www.e-recht24.de</a>
         </p>

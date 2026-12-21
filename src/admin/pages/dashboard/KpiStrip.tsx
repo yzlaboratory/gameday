@@ -1,6 +1,16 @@
 import { Card } from "../../ui";
-import type { NewsKpi, SponsorKpi, VorstandKpi } from "./kpi";
-import { newsSubline, sponsorSubline, vorstandSubline } from "./kpi";
+import type {
+  NewsKpi,
+  SponsorKpi,
+  TabViewsKpi,
+  VorstandKpi,
+} from "./kpi";
+import {
+  newsSubline,
+  sponsorSubline,
+  viewsSubline,
+  vorstandSubline,
+} from "./kpi";
 
 type Tone = "primary" | "accent" | "warn" | "tertiary";
 
@@ -60,9 +70,10 @@ export interface KpiStripProps {
   news: NewsKpi;
   sponsors: SponsorKpi;
   vorstand: VorstandKpi;
+  views?: TabViewsKpi | null;
 }
 
-export function KpiStrip({ news, sponsors, vorstand }: KpiStripProps) {
+export function KpiStrip({ news, sponsors, vorstand, views }: KpiStripProps) {
   return (
     <div className="mb-8 grid grid-cols-4 gap-4">
       <KpiCard
@@ -73,10 +84,10 @@ export function KpiStrip({ news, sponsors, vorstand }: KpiStripProps) {
       />
       <KpiCard
         label="Seitenaufrufe / 7 T."
-        value="—"
-        sub="Bald verfügbar"
+        value={views ? views.total : "—"}
+        sub={views ? viewsSubline(views) : "Noch keine Daten"}
         tone="accent"
-        muted
+        muted={!views}
       />
       <KpiCard
         label="Aktive Sponsoren"

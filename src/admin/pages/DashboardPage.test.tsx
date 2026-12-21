@@ -102,6 +102,19 @@ beforeEach(() => {
         s({ id: 4, status: "archived" }),
       ] as unknown as object;
     }
+    if (path === "/api/analytics/tabs") {
+      return {
+        days: 7,
+        counts: {
+          start: 40,
+          spiele: 21,
+          training: 12,
+          news: 9,
+          artikel: 18,
+          total: 100,
+        },
+      } as unknown as object;
+    }
     if (path === "/api/vorstand") {
       return [
         v({
@@ -140,12 +153,13 @@ describe("DashboardPage", () => {
     expect(getByText(/Guten /)).toBeTruthy();
   });
 
-  it("calls all three list endpoints in parallel", async () => {
+  it("calls all three list endpoints and the analytics endpoint", async () => {
     renderPage();
     await waitFor(() => {
       expect(api.get).toHaveBeenCalledWith("/api/news");
       expect(api.get).toHaveBeenCalledWith("/api/sponsors");
       expect(api.get).toHaveBeenCalledWith("/api/vorstand");
+      expect(api.get).toHaveBeenCalledWith("/api/analytics/tabs");
     });
   });
 
@@ -155,7 +169,7 @@ describe("DashboardPage", () => {
     const values = Array.from(
       container.querySelectorAll(".grid-cols-4 .font-display"),
     ).map((el) => el.textContent);
-    expect(values).toEqual(["2", "—", "2", "2"]);
+    expect(values).toEqual(["2", "100", "2", "2"]);
   });
 
   it("shows the recent-news section heading and at least one row", async () => {
@@ -190,6 +204,17 @@ describe("DashboardPage", () => {
       expect(getByText("Aktivität")).toBeTruthy();
       expect(container.textContent).toContain("Live a");
     });
+  });
+
+  it("keeps the dashboard usable when only the analytics endpoint fails", async () => {
+    const base = (api.get as unknown as { getMockImplementation: () => (path: string) => Promise<unknown> }).getMockImplementation();
+    vi.spyOn(api, "get").mockImplementation(async (path: string) => {
+      if (path === "/api/analytics/tabs") throw new Error("stats down");
+      return base(path);
+    });
+    const { getByText, queryByRole } = renderPage();
+    await waitFor(() => expect(getByText("Noch keine Daten")).toBeTruthy());
+    expect(queryByRole("alert")).toBeNull();
   });
 
   it("surfaces an inline error if any endpoint fails (and KPIs fall back to zeros)", async () => {

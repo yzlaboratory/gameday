@@ -6,6 +6,14 @@ const baseProps = {
   news: { published: 12, drafts: 2, scheduled: 1, withdrawn: 0 },
   sponsors: { active: 8, paused: 1, archived: 3 },
   vorstand: { active: 7, withoutPortrait: 1 },
+  views: {
+    start: 40,
+    spiele: 21,
+    training: 12,
+    news: 9,
+    artikel: 18,
+    total: 100,
+  },
 };
 
 describe("KpiStrip", () => {
@@ -37,15 +45,31 @@ describe("KpiStrip", () => {
     expect(getByText("1 ohne Portrait")).toBeTruthy();
   });
 
-  it("shows a muted 'Bald verfügbar' card for page-views (no data source yet)", () => {
+  it("shows the 7-day page-view total and per-tab breakdown", () => {
     const { getByText } = render(<KpiStrip {...baseProps} />);
     expect(getByText("Seitenaufrufe / 7 T.")).toBeTruthy();
-    expect(getByText("Bald verfügbar")).toBeTruthy();
+    expect(getByText("100")).toBeTruthy();
+    expect(
+      getByText("Start 40 · Spiele 21 · Training 12 · News 9 · Artikel 18"),
+    ).toBeTruthy();
+  });
+
+  it("shows a muted placeholder card when no page-view data is available", () => {
+    const { getByText } = render(
+      <KpiStrip
+        news={baseProps.news}
+        sponsors={baseProps.sponsors}
+        vorstand={baseProps.vorstand}
+        views={null}
+      />,
+    );
+    expect(getByText("Seitenaufrufe / 7 T.")).toBeTruthy();
+    expect(getByText("Noch keine Daten")).toBeTruthy();
     expect(getByText("—")).toBeTruthy();
   });
 
   it("renders the value 0 (not as 'falsy hidden')", () => {
-    const { getAllByText } = render(
+    const { getAllByText, getByText } = render(
       <KpiStrip
         news={{ published: 0, drafts: 0, scheduled: 0, withdrawn: 0 }}
         sponsors={{ active: 0, paused: 0, archived: 0 }}
@@ -53,5 +77,6 @@ describe("KpiStrip", () => {
       />,
     );
     expect(getAllByText("0")).toHaveLength(3);
+    expect(getByText("Noch keine Daten")).toBeTruthy();
   });
 });

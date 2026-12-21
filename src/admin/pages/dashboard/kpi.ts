@@ -18,6 +18,15 @@ export interface VorstandKpi {
   withoutPortrait: number;
 }
 
+export interface TabViewsKpi {
+  start: number;
+  spiele: number;
+  training: number;
+  news: number;
+  artikel: number;
+  total: number;
+}
+
 export function newsKpi(news: News[]): NewsKpi {
   const k: NewsKpi = { published: 0, drafts: 0, scheduled: 0, withdrawn: 0 };
   for (const n of news) {
@@ -69,4 +78,8 @@ export function vorstandSubline(k: VorstandKpi): string {
   if (k.active === 0) return "Keine aktiven Mitglieder";
   if (k.withoutPortrait === 0) return "vollständig · alle mit Foto";
   return `${k.withoutPortrait} ohne Portrait`;
+}
+
+export function viewsSubline(k: TabViewsKpi): string {
+  return `Start ${k.start} · Spiele ${k.spiele} · Training ${k.training} · News ${k.news} · Artikel ${k.artikel}`;
 }

@@ -4,6 +4,7 @@ import {
   newsSubline,
   sponsorKpi,
   sponsorSubline,
+  viewsSubline,
   vorstandKpi,
   vorstandSubline,
 } from "../../../../../src/admin/pages/dashboard/kpi";
@@ -171,5 +172,18 @@ describe("subline formatters", () => {
     expect(vorstandSubline({ active: 0, withoutPortrait: 0 })).toBe(
       "Keine aktiven Mitglieder",
     );
+  });
+
+  it("viewsSubline: lists the 7-day counts for every tracked bucket", () => {
+    expect(
+      viewsSubline({
+        start: 40,
+        spiele: 21,
+        training: 12,
+        news: 9,
+        artikel: 18,
+        total: 100,
+      }),
+    ).toBe("Start 40 · Spiele 21 · Training 12 · News 9 · Artikel 18");
   });
 });

@@ -14,6 +14,7 @@ import {
   vorstandKpi,
   type NewsKpi,
   type SponsorKpi,
+  type TabViewsKpi,
   type VorstandKpi,
 } from "./dashboard/kpi";
 import { RecentNewsCard } from "./dashboard/RecentNewsCard";
@@ -43,6 +44,7 @@ export default function DashboardPage() {
   const nav = useNavigate();
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [views, setViews] = useState<TabViewsKpi | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,6 +62,19 @@ export default function DashboardPage() {
         }
       }
     })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<{ days: number; counts: TabViewsKpi }>("/api/analytics/tabs")
+      .then((res) => {
+        if (!cancelled && res && res.counts) setViews(res.counts);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -125,6 +140,7 @@ export default function DashboardPage() {
           news={kpis.news}
           sponsors={kpis.sponsors}
           vorstand={kpis.vorstand}
+          views={views}
         />
 
         <div className="grid grid-cols-12 gap-6">

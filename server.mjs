@@ -14,6 +14,7 @@ import {
 import { openDb, dbPath, mediaRoot } from "./server/db.mjs";
 import { sweepExpiredSessions } from "./server/auth.mjs";
 import { helmetMiddleware, sessionMiddleware } from "./server/middleware.mjs";
+import analyticsRoutes from "./server/routes/analytics.mjs";
 import authRoutes from "./server/routes/auth.mjs";
 import mediaRoutes from "./server/routes/media.mjs";
 import newsRoutes, { runPublishTick } from "./server/routes/news.mjs";
@@ -41,6 +42,7 @@ app.use(
   express.static(mediaRoot(), { fallthrough: true, maxAge: "1y", immutable: true }),
 );
 
+app.use("/api/analytics", analyticsRoutes(db));
 app.use("/api/auth", authRoutes(db));
 app.use("/api/media", mediaRoutes(db));
 app.use("/api/news", newsRoutes(db));
