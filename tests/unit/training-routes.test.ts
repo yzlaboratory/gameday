@@ -8,6 +8,7 @@ import authRoutes from "../../server/routes/auth.ts";
 import trainingRoutes from "../../server/routes/training.ts";
 import { sessionMiddleware } from "../../server/middleware.ts";
 import { hashPassword } from "../../server/auth.ts";
+import request from "supertest";
 
 function app(db: any) {
   const a = express();
@@ -39,7 +40,6 @@ async function seedAdmin(db: any, email: string, password: string) {
 }
 
 async function login(srv: any, email: string, password: string) {
-  const request = (await import("supertest")).default;
   const res = await request(srv)
     .post("/api/auth/login")
     .send({ email, password });
@@ -81,7 +81,6 @@ describe("training routes", () => {
   });
 
   it("GET /public returns seeded slots and a banner shape", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv).get("/api/training/public");
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.slots)).toBe(true);
@@ -94,13 +93,11 @@ describe("training routes", () => {
   });
 
   it("GET / requires auth", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv).get("/api/training");
     expect(res.status).toBe(401);
   });
 
   it("creates, lists, patches, deletes a slot", async () => {
-    const request = (await import("supertest")).default;
 
     const created = await request(srv)
       .post("/api/training")
@@ -138,7 +135,6 @@ describe("training routes", () => {
   });
 
   it("rejects timeTo earlier than timeFrom on POST", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv)
       .post("/api/training")
       .set("Cookie", auth.cookie)
@@ -149,7 +145,6 @@ describe("training routes", () => {
   });
 
   it("rejects unknown day / visibility / status enums", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv)
       .post("/api/training")
       .set("Cookie", auth.cookie)
@@ -159,7 +154,6 @@ describe("training routes", () => {
   });
 
   it("PATCH that would invert times via partial update is rejected", async () => {
-    const request = (await import("supertest")).default;
     const created = await request(srv)
       .post("/api/training")
       .set("Cookie", auth.cookie)
@@ -175,7 +169,6 @@ describe("training routes", () => {
   });
 
   it("hidden slots are excluded from /public", async () => {
-    const request = (await import("supertest")).default;
     const created = await request(srv)
       .post("/api/training")
       .set("Cookie", auth.cookie)
@@ -193,7 +186,6 @@ describe("training routes", () => {
   });
 
   it("banner: empty/whitespace string clears the message", async () => {
-    const request = (await import("supertest")).default;
     await request(srv)
       .patch("/api/training/banner")
       .set("Cookie", auth.cookie)
@@ -213,7 +205,6 @@ describe("training routes", () => {
   });
 
   it("banner update requires CSRF", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv)
       .patch("/api/training/banner")
       .set("Cookie", auth.cookie)

@@ -9,6 +9,7 @@ import authRoutes from "../../server/routes/auth.ts";
 import mediaRoutes from "../../server/routes/media.ts";
 import { sessionMiddleware } from "../../server/middleware.ts";
 import { hashPassword, createSession } from "../../server/auth.ts";
+import request from "supertest";
 
 const mediaTmp = fs.mkdtempSync(path.join(os.tmpdir(), "clubsoft-media-test-"));
 process.env.MEDIA_ROOT = mediaTmp;
@@ -100,20 +101,17 @@ describe("media list + get", () => {
   });
 
   it("requires auth for GET /", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv).get("/api/media");
     expect(res.status).toBe(401);
   });
 
   it("returns empty list on empty DB", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv).get("/api/media").set("Cookie", auth.cookie);
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
   });
 
   it("returns all media newest-first with filename and uploader email", async () => {
-    const request = (await import("supertest")).default;
     const adminId = db
       .prepare("SELECT id FROM admins WHERE email = ?")
       .get("admin@example.org").id;
@@ -140,7 +138,6 @@ describe("media list + get", () => {
   });
 
   it("filters by kind when ?kind=sponsor", async () => {
-    const request = (await import("supertest")).default;
     seedMedia(db, { kind: "news", filename: "a.webp" });
     seedMedia(db, { kind: "sponsor", filename: "b.svg" });
     seedMedia(db, { kind: "vorstand", filename: "c.webp" });
@@ -154,7 +151,6 @@ describe("media list + get", () => {
   });
 
   it("rejects invalid kind filter", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv)
       .get("/api/media?kind=nope")
       .set("Cookie", auth.cookie);
@@ -162,7 +158,6 @@ describe("media list + get", () => {
   });
 
   it("GET /:id returns filename + uploadedBy; 404 when missing", async () => {
-    const request = (await import("supertest")).default;
     const adminId = db
       .prepare("SELECT id FROM admins WHERE email = ?")
       .get("admin@example.org").id;
@@ -185,7 +180,6 @@ describe("media list + get", () => {
   });
 
   it("rows predating the filename migration come back with filename: null", async () => {
-    const request = (await import("supertest")).default;
     const id = seedMedia(db, { kind: "news", filename: null });
     const res = await request(srv)
       .get(`/api/media/${id}`)
@@ -233,7 +227,6 @@ describe("media delete", () => {
   }
 
   it("requires CSRF", async () => {
-    const request = (await import("supertest")).default;
     const { id } = seedWithDir();
     const res = await request(srv)
       .delete(`/api/media/${id}`)
@@ -242,7 +235,6 @@ describe("media delete", () => {
   });
 
   it("requires auth", async () => {
-    const request = (await import("supertest")).default;
     const { id } = seedWithDir();
     const res = await request(srv)
       .delete(`/api/media/${id}`)
@@ -251,7 +243,6 @@ describe("media delete", () => {
   });
 
   it("404 when id missing", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv)
       .delete("/api/media/99999")
       .set("Cookie", auth.cookie)
@@ -260,7 +251,6 @@ describe("media delete", () => {
   });
 
   it("400 when id is not numeric", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv)
       .delete("/api/media/not-a-number")
       .set("Cookie", auth.cookie)
@@ -269,7 +259,6 @@ describe("media delete", () => {
   });
 
   it("removes row + on-disk directory when unreferenced", async () => {
-    const request = (await import("supertest")).default;
     const { id, dir } = seedWithDir();
     const res = await request(srv)
       .delete(`/api/media/${id}`)
@@ -283,7 +272,6 @@ describe("media delete", () => {
   });
 
   it("409 when referenced by news.hero_media_id", async () => {
-    const request = (await import("supertest")).default;
     const { id } = seedWithDir("news");
     const now = new Date().toISOString();
     db.prepare(
@@ -306,7 +294,6 @@ describe("media delete", () => {
   });
 
   it("409 when referenced by sponsors.logo_media_id", async () => {
-    const request = (await import("supertest")).default;
     const { id } = seedWithDir("sponsor");
     const now = new Date().toISOString();
     db.prepare(
@@ -324,7 +311,6 @@ describe("media delete", () => {
   });
 
   it("409 when referenced by vorstand.portrait_media_id", async () => {
-    const request = (await import("supertest")).default;
     const { id } = seedWithDir("vorstand");
     const now = new Date().toISOString();
     db.prepare(
@@ -341,7 +327,6 @@ describe("media delete", () => {
   });
 
   it("collects references across all three tables", async () => {
-    const request = (await import("supertest")).default;
     const { id } = seedWithDir("sponsor");
     const now = new Date().toISOString();
     db.prepare(
@@ -362,7 +347,6 @@ describe("media delete", () => {
   });
 
   it("still returns 204 when the on-disk directory is already gone", async () => {
-    const request = (await import("supertest")).default;
     const { id, dir } = seedWithDir();
     fs.rmSync(dir, { recursive: true, force: true });
     const res = await request(srv)

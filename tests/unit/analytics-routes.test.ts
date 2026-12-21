@@ -12,6 +12,7 @@ import analyticsRoutes, {
 import { sessionMiddleware } from "../../server/middleware.ts";
 import { hashPassword } from "../../server/auth.ts";
 import { utcDay } from "../../server/tab-views.ts";
+import request from "supertest";
 
 function app(db: any) {
   const a = express();
@@ -43,7 +44,6 @@ async function seedAdmin(db: any, email: string, password: string) {
 }
 
 async function login(srv: any, email: string, password: string) {
-  const request = (await import("supertest")).default;
   const res = await request(srv)
     .post("/api/auth/login")
     .send({ email, password });
@@ -105,7 +105,6 @@ describe("analytics routes", () => {
   });
 
   it("accepts public view beacons and drops invalid payloads", async () => {
-    const request = (await import("supertest")).default;
     const first = await request(srv)
       .post("/api/analytics/view")
       .send({ path: "/news" });
@@ -130,7 +129,6 @@ describe("analytics routes", () => {
   });
 
   it("requires an admin session to read tab counts", async () => {
-    const request = (await import("supertest")).default;
     const unauth = await request(srv).get("/api/analytics/tabs");
     expect(unauth.status).toBe(401);
 
@@ -155,7 +153,6 @@ describe("analytics routes", () => {
   });
 
   it("honours a valid days query and falls back for invalid values", async () => {
-    const request = (await import("supertest")).default;
     const cookie = await login(srv, "admin@example.org", "correct horse battery staple !!");
     recordPageview(db, "/", new Date("2026-11-01T10:00:00.000Z"));
 

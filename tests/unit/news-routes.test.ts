@@ -10,6 +10,7 @@ import sponsorRoutes from "../../server/routes/sponsors.ts";
 import vorstandRoutes from "../../server/routes/vorstand.ts";
 import { sessionMiddleware } from "../../server/middleware.ts";
 import { hashPassword } from "../../server/auth.ts";
+import request from "supertest";
 
 function app(db: any) {
   const a = express();
@@ -54,7 +55,6 @@ function seedMedia(db: any, kind: "news" | "sponsor" | "vorstand" = "news") {
 }
 
 async function login(app: any, email: string, password: string) {
-  const request = (await import("supertest")).default;
   const res = await request(app).post("/api/auth/login").send({ email, password });
   const setCookie = res.headers["set-cookie"] as unknown as string[];
   const sid = setCookie.find((c) => c.startsWith("clubsoft_sid"))!.split(";")[0];
@@ -76,7 +76,6 @@ describe("news crud", () => {
   });
 
   it("creates, lists, patches, soft-deletes, hard-deletes", async () => {
-    const request = (await import("supertest")).default;
     const heroId = seedMedia(db, "news");
 
     const created = await request(srv)
@@ -131,7 +130,6 @@ describe("news crud", () => {
   });
 
   it("rejects write without CSRF token", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv)
       .post("/api/news")
       .set("Cookie", auth.cookie)
@@ -140,7 +138,6 @@ describe("news crud", () => {
   });
 
   it("rejects write without session", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv)
       .post("/api/news")
       .set("x-csrf-token", auth.csrf)
@@ -149,7 +146,6 @@ describe("news crud", () => {
   });
 
   it("round-trips a mixed-block article and recompiles html on edit", async () => {
-    const request = (await import("supertest")).default;
     const heroId = seedMedia(db, "news");
     const created = await request(srv)
       .post("/api/news")
@@ -190,7 +186,6 @@ describe("news crud", () => {
   });
 
   it("escapes script tags smuggled inside block text", async () => {
-    const request = (await import("supertest")).default;
     const created = await request(srv)
       .post("/api/news")
       .set("Cookie", auth.cookie)
@@ -213,7 +208,6 @@ describe("news crud", () => {
   });
 
   it("rejects invalid block payloads with 400", async () => {
-    const request = (await import("supertest")).default;
     const res = await request(srv)
       .post("/api/news")
       .set("Cookie", auth.cookie)
@@ -229,7 +223,6 @@ describe("news crud", () => {
   });
 
   it("preserves long_html when editing metadata without sending blocks", async () => {
-    const request = (await import("supertest")).default;
     const created = await request(srv)
       .post("/api/news")
       .set("Cookie", auth.cookie)
@@ -267,7 +260,6 @@ describe("sponsor crud", () => {
   });
 
   it("creates with palette + active flag, blocks unarchived hard delete", async () => {
-    const request = (await import("supertest")).default;
     const logo = seedMedia(db, "sponsor");
     const created = await request(srv)
       .post("/api/sponsors")
@@ -308,7 +300,6 @@ describe("vorstand reorder", () => {
     const srv = app(db);
     await seedAdmin(db, "admin@example.org", "correct horse battery staple !!");
     const auth = await login(srv, "admin@example.org", "correct horse battery staple !!");
-    const request = (await import("supertest")).default;
 
     const mk = async (name: string) => {
       const res = await request(srv)
