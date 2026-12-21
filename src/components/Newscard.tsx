@@ -1,11 +1,14 @@
 import { Link } from "react-router-dom";
+import logo from "../assets/logo.svg";
+import type { PublicNewsImage } from "../utilities/publicData";
+import { formatDate } from "../utilities/format";
 
 interface Props {
   title: string;
   tag: string;
   description: string;
   date: string;
-  imageUrl: string;
+  image: PublicNewsImage | null;
   path: string;
 }
 
@@ -14,64 +17,73 @@ export default function Newscard({
   tag,
   description,
   date,
-  imageUrl,
+  image,
   path,
 }: Props) {
   return (
-    <div className="newscardcontainer flex w-9/10 shrink-0 px-2 lg:w-1/4">
-      <Link
-        to={"/news/" + path}
-        className="cs-tile cs-focus group relative flex h-full w-full flex-col overflow-hidden no-underline"
-        style={{ color: "var(--ink)" }}
-      >
-        <div className="aspect-[100/56] w-full overflow-hidden">
-          {imageUrl && (
-            <img
-              src={imageUrl}
-              alt="Portrait"
-              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-            />
-          )}
-        </div>
-
-        <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
-          <div className="flex items-center gap-2">
-            <span
-              className="chip"
-              style={{
-                background: "oklch(0.55 0.17 262 / 0.2)",
-                color: "var(--primary-2)",
-              }}
-            >
-              <span
-                className="chip-dot"
-                style={{ background: "var(--primary)" }}
-              />
-              {tag}
-            </span>
-            <h3
-              className="font-mono text-[11px]"
-              style={{ color: "var(--ink-3)" }}
-            >
-              {date}
-            </h3>
+    <Link
+      to={"/news/" + path}
+      className="newscardcontainer cs-tile cs-focus group relative flex h-full w-full flex-col overflow-hidden no-underline"
+      style={{ color: "var(--ink)" }}
+    >
+      <div className="aspect-video w-full overflow-hidden">
+        {image ? (
+          <img
+            src={image.src}
+            srcSet={image.srcSet}
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div
+            className="flex h-full w-full items-center justify-center"
+            style={{ background: "var(--paper-3)" }}
+          >
+            <img src={logo} alt="" className="h-20 w-20" />
           </div>
+        )}
+      </div>
 
-          <h1
-            className="font-display text-[19px] leading-[1.15] md:text-[22px]"
-            style={{ letterSpacing: "-0.012em", color: "var(--ink)" }}
+      <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
+        <div className="flex items-center gap-2">
+          <span
+            className="chip"
+            style={{
+              background: "oklch(0.55 0.17 262 / 0.2)",
+              color: "var(--primary-2)",
+            }}
           >
-            {title}
-          </h1>
-
-          <p
-            className="line-clamp-3 text-[13px] leading-[1.55]"
-            style={{ color: "var(--ink-2)" }}
+            <span
+              className="chip-dot"
+              style={{ background: "var(--primary)" }}
+            />
+            {tag}
+          </span>
+          <span
+            className="font-mono text-[11.5px]"
+            style={{ color: "var(--ink-3)" }}
           >
-            {description}
-          </p>
+            {formatDate(date)}
+          </span>
         </div>
-      </Link>
-    </div>
+
+        <h3
+          className="font-display text-[19px] leading-[1.15] md:text-[21px]"
+          style={{ letterSpacing: "-0.012em", color: "var(--ink)" }}
+        >
+          {title}
+        </h3>
+
+        <p
+          className="line-clamp-3 text-[13.5px] leading-[1.55]"
+          style={{ color: "var(--ink-2)" }}
+        >
+          {description}
+        </p>
+      </div>
+    </Link>
   );
 }

@@ -1,14 +1,18 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { shuffleSponsors, usePublicSponsors } from "../utilities/publicData";
+import { orderSponsors, usePublicSponsors } from "../utilities/publicData";
 import logo from "../assets/logo.svg";
 
 export default function Footer() {
   const allSponsors = usePublicSponsors();
   const sponsors = useMemo(
-    () => (allSponsors ? shuffleSponsors(allSponsors) : []),
+    () => (allSponsors ? orderSponsors(allSponsors) : []),
     [allSponsors],
   );
+  const visibleSponsors = sponsors.filter(
+    (sponsor) => sponsor.ImageUrl !== logo,
+  );
+
   return (
     <footer
       className="rule-t mt-20 flex w-full flex-col gap-10 px-6 pt-12 pb-10 md:gap-14 md:px-20 md:pt-16"
@@ -18,38 +22,34 @@ export default function Footer() {
         color: "var(--ink-2)",
       }}
     >
-      <div className="flex flex-col gap-3">
-        <span className="caps text-[10.5px]" style={{ color: "var(--ink-3)" }}>
-          Partner & Förderer
-        </span>
-        <div className="allsponsors flex w-full flex-row flex-wrap justify-start gap-2 md:gap-3">
-          {sponsors.map((sponsor, index) => {
-            if (sponsor.ImageUrl !== logo) {
-              return (
-                <div
-                  key={index}
-                  className="flex w-24 items-center justify-center rounded-md px-3 py-2 transition-colors duration-200 lg:w-max lg:px-4 lg:py-3"
-                  style={{
-                    background: "var(--paper-2)",
-                    border: "1px solid var(--rule)",
-                  }}
-                >
-                  <img
-                    src={sponsor.ImageUrl}
-                    alt="Portrait"
-                    className={`h-5 w-max object-contain lg:h-9 ${
-                      sponsor.hasBackground
-                        ? "grayscale"
-                        : "opacity-80 brightness-0 invert"
-                    }`}
-                  />
-                </div>
-              );
-            }
-            return null;
-          })}
+      {visibleSponsors.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <span className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
+            Partner &amp; Förderer
+          </span>
+          <div className="allsponsors grid w-full grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 md:gap-3 lg:grid-cols-6">
+            {visibleSponsors.map((sponsor) => (
+              <a
+                key={sponsor.Name}
+                href={sponsor.Link}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Website von ${sponsor.Name}`}
+                title={sponsor.Name}
+                className="cs-focus flex h-16 w-full items-center justify-center overflow-hidden rounded-md px-3 py-2 transition-opacity duration-200 hover:opacity-85 lg:h-20 lg:px-4"
+                style={{ background: "#f2f1ee" }}
+              >
+                <img
+                  src={sponsor.ImageUrl}
+                  alt={`Logo ${sponsor.Name}`}
+                  loading="lazy"
+                  className="max-h-8 w-auto max-w-full object-contain lg:max-h-10"
+                />
+              </a>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
         <div className="flex flex-col gap-3">
@@ -58,11 +58,7 @@ export default function Footer() {
             className="cs-focus inline-flex items-center gap-2.5 select-none"
             style={{ color: "var(--ink)" }}
           >
-            <img
-              src={logo}
-              alt=""
-              className="h-8 w-8 rounded-md"
-            />
+            <img src={logo} alt="" className="h-8 w-8 rounded-md" />
             <span className="flex flex-col leading-[1.05]">
               <span className="text-[12px] font-semibold tracking-[0.04em]">
                 SVALEMANNIA
@@ -76,16 +72,16 @@ export default function Footer() {
             </span>
           </Link>
           <p
-            className="text-[12.5px] leading-[1.55]"
+            className="text-[13px] leading-[1.55]"
             style={{ color: "var(--ink-3)" }}
           >
-            Der Sportverein für Thalexweiler — seit Generationen.
+            Fußball, Gemeinschaft und Ehrenamt in Thalexweiler.
           </p>
         </div>
 
         <div className="flex flex-col gap-2">
           <span
-            className="caps text-[10.5px]"
+            className="caps text-[11px]"
             style={{ color: "var(--ink-3)" }}
           >
             Adresse
@@ -102,7 +98,7 @@ export default function Footer() {
 
         <div className="flex flex-col gap-2">
           <span
-            className="caps text-[10.5px]"
+            className="caps text-[11px]"
             style={{ color: "var(--ink-3)" }}
           >
             Navigation
@@ -155,12 +151,19 @@ export default function Footer() {
             >
               Datenschutzerkl&auml;rung
             </Link>
+            <Link
+              to="/admin"
+              className="cs-focus hover:underline"
+              style={{ color: "var(--ink-2)" }}
+            >
+              Anmeldung
+            </Link>
           </nav>
         </div>
       </div>
 
       <div
-        className="rule-t flex flex-col items-start justify-between gap-2 pt-6 text-[11px] md:flex-row md:items-center"
+        className="rule-t flex flex-col items-start justify-between gap-2 pt-6 text-[12px] md:flex-row md:items-center"
         style={{ color: "var(--ink-3)" }}
       >
         <span>&copy; {new Date().getFullYear()} SV Alemannia Thalexweiler</span>

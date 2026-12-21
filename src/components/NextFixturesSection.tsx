@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Skeleton from "@mui/material/Skeleton";
 import Frontpageheader from "./Frontpageheader";
+import { formatKickoff, formatKickoffDay } from "../utilities/format";
 
 export interface Fixture {
   id: number;
@@ -31,42 +32,54 @@ export interface FixturesPayload {
   fixtures: Fixture[];
 }
 
-const WEEKDAY = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const GRID_CLASS =
+  "grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3";
 
-function formatKickoff(iso: string): { date: string; time: string } {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return { date: "—", time: "—" };
-  const date = `${WEEKDAY[d.getDay()]}. ${d
-    .getDate()
-    .toString()
-    .padStart(2, "0")}.${(d.getMonth() + 1).toString().padStart(2, "0")}.${d
-    .getFullYear()
-    .toString()
-    .slice(2)}`;
-  const time = `${d.getHours().toString().padStart(2, "0")}:${d
-    .getMinutes()
-    .toString()
-    .padStart(2, "0")}`;
-  return { date, time };
-}
+export function FixtureCard({
+  fixture,
+  featured = false,
+}: {
+  fixture: Fixture;
+  featured?: boolean;
+}) {
+  const kickoff = formatKickoff(fixture.kickoff);
+  const sideLabel =
+    fixture.ourSide === "home"
+      ? "Heim"
+      : fixture.ourSide === "away"
+        ? "Auswärts"
+        : "Neutral";
 
-export function FixtureCard({ fixture }: { fixture: Fixture }) {
-  const { date, time } = formatKickoff(fixture.kickoff);
-  const hvLabel =
-    fixture.ourSide === "home" ? "H" : fixture.ourSide === "away" ? "A" : "N";
   return (
     <article
-      className="fixturecard cs-tile relative flex w-9/10 shrink-0 flex-col gap-3 p-4 md:w-80"
+      className="fixturecard cs-tile relative flex w-full flex-col gap-3 p-4"
       data-fixture-id={fixture.id}
       data-our-side={fixture.ourSide ?? ""}
+      data-featured={featured ? "true" : undefined}
+      style={featured ? { borderColor: "var(--primary)" } : undefined}
     >
-      <header className="flex items-center justify-between text-[11.5px]">
+      {featured && (
+        <span
+          className="caps inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px]"
+          style={{
+            background: "oklch(0.55 0.17 262 / 0.2)",
+            color: "var(--primary-2)",
+          }}
+        >
+          <span
+            className="inline-block h-1.5 w-1.5 rounded-full"
+            style={{ background: "var(--primary)" }}
+          />
+          Nächstes Spiel
+        </span>
+      )}
+      <header className="flex items-center justify-between gap-2 text-[12px]">
         <span className="font-mono" style={{ color: "var(--ink-3)" }}>
-          {date}
+          {formatKickoffDay(kickoff)}
         </span>
         {fixture.live ? (
           <span
-            className="fixture-live caps inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px]"
+            className="fixture-live caps inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]"
             style={{
               background: "oklch(0.55 0.2 25 / 0.18)",
               color: "oklch(0.85 0.15 25)",
@@ -77,11 +90,11 @@ export function FixtureCard({ fixture }: { fixture: Fixture }) {
               className="live-dot inline-block h-1.5 w-1.5 rounded-full"
               style={{ background: "oklch(0.7 0.2 25)" }}
             />
-            LIVE
+            Live
           </span>
         ) : (
           <span className="font-mono" style={{ color: "var(--ink-2)" }}>
-            {time}
+            {kickoff.time}
           </span>
         )}
       </header>
@@ -90,21 +103,21 @@ export function FixtureCard({ fixture }: { fixture: Fixture }) {
         <TeamRow team={fixture.away} emphasise={fixture.ourSide === "away"} />
       </div>
       <footer
-        className="rule-t flex items-center justify-between pt-3 text-[11px]"
+        className="rule-t flex items-center justify-between gap-2 pt-3 text-[12px]"
         style={{ color: "var(--ink-3)" }}
       >
         <span
-          className="caps inline-flex items-center justify-center rounded-md px-2 py-0.5 text-[10px]"
+          className="caps inline-flex shrink-0 items-center justify-center rounded-md px-2 py-0.5 text-[11px]"
           style={{
             background: "var(--paper-3)",
             border: "1px solid var(--rule-2)",
             color: "var(--ink-2)",
           }}
         >
-          {hvLabel}
+          {sideLabel}
         </span>
-        <span className="truncate pl-2">
-          {fixture.category} · {fixture.competitionShort || fixture.competition}
+        <span className="truncate">
+          {fixture.competition || fixture.category}
         </span>
       </footer>
     </article>
@@ -124,17 +137,17 @@ function TeamRow({
         <img
           src={team.logo}
           alt=""
-          className="h-6 w-6 object-contain"
+          className="h-6 w-6 shrink-0 object-contain"
           loading="lazy"
         />
       ) : (
         <div
-          className="h-6 w-6 rounded-full"
+          className="h-6 w-6 shrink-0 rounded-full"
           style={{ background: "var(--paper-3)" }}
         />
       )}
       <span
-        className={`truncate text-[13.5px] ${emphasise ? "font-semibold" : ""}`}
+        className={`truncate text-[14px] ${emphasise ? "font-semibold" : ""}`}
         style={{
           color: emphasise ? "var(--ink)" : "var(--ink-2)",
         }}
@@ -171,13 +184,13 @@ export default function NextFixturesSection({
 
   return (
     <section className="nextfixtures flex w-full flex-col">
-      {!hideHeading && <Frontpageheader text="NÄCHSTE SPIELE" />}
-      <div className="hidescrollbar flex w-full flex-row gap-4 overflow-x-auto px-4 md:px-20">
-        {!loaded &&
-          Array.from({ length: limit }).map((_, i) => (
+      {!hideHeading && <Frontpageheader text="Nächste Spiele" />}
+      {!loaded && (
+        <div className={GRID_CLASS}>
+          {Array.from({ length: limit }).map((_, i) => (
             <div
               key={`sk-${i}`}
-              className="cs-tile flex w-9/10 shrink-0 flex-col gap-3 p-4 md:w-80"
+              className="cs-tile flex w-full flex-col gap-3 p-4"
             >
               <Skeleton
                 variant="text"
@@ -201,16 +214,28 @@ export default function NextFixturesSection({
               />
             </div>
           ))}
-        {loaded && fixtures.length === 0 && (
-          <div className="px-2 py-6 text-sm" style={{ color: "var(--ink-3)" }}>
-            Derzeit keine anstehenden Spiele.
-          </div>
-        )}
-        {fixtures.map((f) => (
-          <FixtureCard key={f.id} fixture={f} />
-        ))}
-      </div>
-      {showAllLink && fixtures.length > 0 && (
+        </div>
+      )}
+      {loaded && fixtures.length === 0 && (
+        <p
+          className="px-4 text-sm md:px-20"
+          style={{ color: "var(--ink-3)" }}
+        >
+          Derzeit sind keine Spiele angesetzt.
+        </p>
+      )}
+      {loaded && fixtures.length > 0 && (
+        <div className={GRID_CLASS}>
+          {fixtures.map((fixture, index) => (
+            <FixtureCard
+              key={fixture.id}
+              fixture={fixture}
+              featured={index === 0}
+            />
+          ))}
+        </div>
+      )}
+      {showAllLink && loaded && fixtures.length > 0 && (
         <div className="mt-4 px-4 text-right text-sm md:px-20">
           <Link
             to="/spiele"

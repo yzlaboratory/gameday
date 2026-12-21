@@ -8,10 +8,10 @@ export default function ImpressumPage() {
       <div className="mt-10 flex w-full flex-col gap-14 md:mt-16">
         <header className="flex flex-col gap-3 px-6 md:px-20">
           <h1
-            className="section-eyebrow text-[13px] md:text-[14px]"
+            className="section-eyebrow caps text-[13px] md:text-[14px]"
             style={{ color: "var(--ink-2)" }}
           >
-            IMPRESSUM
+            Impressum
           </h1>
         </header>
 
@@ -20,12 +20,12 @@ export default function ImpressumPage() {
             className="cs-card flex flex-col gap-2 p-5"
             style={{ color: "var(--ink-2)" }}
           >
-            <span
-              className="caps text-[10.5px]"
+            <h2
+              className="caps text-[11px]"
               style={{ color: "var(--ink-3)" }}
             >
               Verantwortlich
-            </span>
+            </h2>
             <p className="text-[14px] leading-[1.6]">
               Yannik Zeyer
               <br />
@@ -40,10 +40,10 @@ export default function ImpressumPage() {
             style={{ color: "var(--ink-2)" }}
           >
             <h2
-              className="caps text-[10.5px]"
+              className="caps text-[11px]"
               style={{ color: "var(--ink-3)" }}
             >
-              KONTAKT
+              Kontakt
             </h2>
             <p className="text-[14px] leading-[1.6]">
               Telefon: 0151 2222 8048
@@ -57,10 +57,10 @@ export default function ImpressumPage() {
             style={{ color: "var(--ink-2)" }}
           >
             <h2
-              className="caps text-[10.5px]"
+              className="caps text-[11px]"
               style={{ color: "var(--ink-3)" }}
             >
-              REDAKTIONELL VERANTWORTLICH
+              Redaktionell verantwortlich
             </h2>
             <p className="text-[14px] leading-[1.6]">Yannik Zeyer</p>
           </section>

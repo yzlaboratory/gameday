@@ -1,9 +1,9 @@
-import { useState, useEffect, useMemo, Fragment } from "react";
-import Gallery from "./Gallery";
+import { useEffect, useState } from "react";
+import Frontpageheader from "./Frontpageheader";
 import Socialcard from "./Socialcard";
-import SocialcardFallback from "./SocialcardFallback";
-import Sponsorcard from "./Sponsorcard";
-import { shuffleSponsors, usePublicSponsors } from "../utilities/publicData";
+import iglogo from "../assets/instagramwhite.svg";
+
+const INSTAGRAM_URL = "https://www.instagram.com/sgthalexweileraschbach/";
 
 interface SocialItem {
   media_url: string;
@@ -15,30 +15,41 @@ interface SocialItem {
   children?: { data: Array<{ media_url: string; media_type: string }> };
 }
 
-function SmallSponsors({
-  animated,
-  containerClassName,
-}: {
-  animated: boolean;
-  containerClassName?: string;
-}) {
-  const allSponsors = usePublicSponsors();
-  const sponsors = useMemo(
-    () => (allSponsors ? shuffleSponsors(allSponsors) : []),
-    [allSponsors],
-  );
+function InstagramFollowCard() {
   return (
-    <Sponsorcard
-      imageUrls={sponsors.map((item) => item.ImageUrl)}
-      urls={sponsors.map((item) => item.Link)}
-      interval={animated ? 7500 : 5000}
-      lgWidthClass="lg:w-1/5"
-      animated={animated}
-      backgroundClasses={sponsors.map((item) =>
-        item.Color != undefined ? item.Color : "",
-      )}
-      containerClassName={containerClassName}
-    />
+    <div className="w-full px-4 md:px-20">
+      <a
+        href={INSTAGRAM_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="cs-tile cs-focus flex w-fit max-w-full flex-col gap-3 p-5 no-underline"
+        style={{ color: "var(--ink)" }}
+      >
+        <span className="flex items-center gap-2.5">
+          <span
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full"
+            style={{
+              background: "var(--paper-3)",
+              border: "1px solid var(--rule-2)",
+            }}
+          >
+            <img src={iglogo} alt="" className="h-4 w-4" />
+          </span>
+          <span className="font-display text-[16px]">Folge uns auf Instagram</span>
+        </span>
+        <span className="text-[13px] leading-[1.55]" style={{ color: "var(--ink-2)" }}>
+          Auf Instagram zeigen wir Fotos, Spielberichte und Termine aus dem
+          Vereinsleben.
+        </span>
+        <span
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium"
+          style={{ color: "var(--primary-2)" }}
+        >
+          @sgthalexweileraschbach
+          <span aria-hidden="true">→</span>
+        </span>
+      </a>
+    </div>
   );
 }
 
@@ -46,43 +57,32 @@ export default function SocialsSection() {
   const [items, setItems] = useState<SocialItem[] | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     fetch("/api/instagram")
-      .then((res) => res.json())
-      .then((data) => setItems(data))
-      .catch(() => setItems([]));
+      .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+      .then((data: SocialItem[]) => {
+        if (cancelled) return;
+        setItems(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (!cancelled) setItems([]);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  useEffect(() => {
-    if (!items) return;
-    const timer = setInterval(() => {
-      const galleries = document.querySelectorAll(".ig_gallery");
-      galleries.forEach((gallery) => {
-        const maxScroll = gallery.scrollWidth - gallery.clientWidth;
-        if (gallery.scrollLeft + gallery.clientWidth * 0.51 > maxScroll) {
-          gallery.scrollLeft = 0;
-        } else {
-          gallery.scrollLeft += gallery.clientWidth * 0.51;
-        }
-      });
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [items]);
+  const posts = (items ?? []).slice(0, 6);
 
   return (
-    <Gallery
-      headerTitle="SOCIALS"
-      childrenClassName="socialcard"
-      classPrefix="socials"
-      numberOfItemsInViewport={5}
-    >
-      {items === null || items.length === 0 ? (
-        <SocialcardFallback
-          sponsorCard={<SmallSponsors animated={false} />}
-        />
-      ) : (
-        items.map((item, index) => {
-          const card = (
+    <section className="socials flex w-full flex-col">
+      <Frontpageheader text="Instagram" />
+      {items !== null && posts.length === 0 && <InstagramFollowCard />}
+      {posts.length > 0 && (
+        <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3">
+          {posts.map((item, index) => (
             <Socialcard
+              key={item.permalink || `social-${index}`}
               imageUrl={item.media_url}
               caption={item.caption}
               permalink={item.permalink}
@@ -91,27 +91,9 @@ export default function SocialsSection() {
               productType={item.media_product_type}
               children={item.children}
             />
-          );
-          const cardKey = item.permalink || `social-${index}`;
-          if (index === 0) {
-            return (
-              <Fragment key={`mobile-social-sponsor-${cardKey}`}>
-                {card}
-                <SmallSponsors animated containerClassName="lg:hidden" />
-              </Fragment>
-            );
-          }
-          if (index === 4) {
-            return (
-              <Fragment key={`social-sponsor-${cardKey}`}>
-                <SmallSponsors animated containerClassName="hidden lg:block" />
-                {card}
-              </Fragment>
-            );
-          }
-          return <Fragment key={cardKey}>{card}</Fragment>;
-        })
+          ))}
+        </div>
       )}
-    </Gallery>
+    </section>
   );
 }

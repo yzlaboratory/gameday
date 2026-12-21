@@ -11,23 +11,26 @@ import { CLUB_NAME, usePageTitle } from "../utilities/pageTitle";
 export default function HomePage() {
   usePageTitle(CLUB_NAME);
   const news = usePublicNews();
-  const newsItems = (news ?? []).map((item) => ({
-    path: item.path,
-    title: item.title,
-    tag: item.tag,
-    short: item.short,
-    date: new Date(item.date).toLocaleDateString(),
-    imageurl: item.imageurl,
-  }));
+  const newsItems = news
+    ? news.map((item) => ({
+        path: item.path,
+        title: item.title,
+        tag: item.tag,
+        short: item.short,
+        date: item.date,
+        image: item.image,
+      }))
+    : null;
 
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
       <div className="mt-10 flex w-full flex-col gap-20 md:mt-14 md:gap-24">
-        <NewsSection newsItems={newsItems} />
+        <h1 className="sr-only">{CLUB_NAME}</h1>
         <NextFixturesSection />
         <LeagueStandingsSection />
-        <TrainingSection />
         <SocialsSection />
+        <TrainingSection />
+        <NewsSection newsItems={newsItems} />
         <VorstandSection />
         <Footer />
       </div>

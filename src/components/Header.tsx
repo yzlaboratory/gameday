@@ -31,13 +31,7 @@ export default function Header() {
           className="cs-focus flex items-center gap-3 select-none"
           style={{ color: "var(--ink)" }}
         >
-          <img
-            src={logo}
-            alt="Club Logo."
-            width="36"
-            height="36"
-            className="h-9 w-9 rounded-md"
-          />
+          <img src={logo} alt="" width="36" height="36" className="h-9 w-9 rounded-md" />
           <div className="flex flex-col leading-[1.05]">
             <span
               className="text-[12px] font-semibold tracking-[0.04em] md:text-[13px]"
@@ -86,12 +80,6 @@ export default function Header() {
           >
             <img src={iglogo} alt="" className="h-4 w-4" />
           </a>
-          <Link
-            to="/admin"
-            className="btn-ghost cs-focus hidden h-9 items-center rounded-md px-4 text-[12.5px] font-medium lg:inline-flex"
-          >
-            LOGIN
-          </Link>
         </div>
       </div>
 

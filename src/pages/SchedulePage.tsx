@@ -56,36 +56,37 @@ export default function SchedulePage() {
       <div className="mt-10 flex w-full flex-col gap-12 md:mt-16">
         <header className="flex flex-col gap-3 px-6 md:px-20">
           <h1
-            className="section-eyebrow text-[13px] md:text-[14px]"
+            className="section-eyebrow caps text-[13px] md:text-[14px]"
             style={{ color: "var(--ink-2)" }}
           >
-            SPIELE
+            Spiele
           </h1>
           <p
             className="max-w-3xl text-[14px] md:text-[15.5px]"
             style={{ color: "var(--ink-2)" }}
           >
-            Kommende Spiele der ersten Mannschaft. Abgesagte, verlegte oder
-            Geisterspiele sind ausgeblendet — gelistet ist nur, was stattfindet.
+            Hier finden Sie die kommenden Spiele unserer ersten Mannschaft.
+            Abgesagte, verlegte oder Geisterspiele sind ausgeblendet –
+            aufgeführt ist nur, was tatsächlich stattfindet.
           </p>
         </header>
 
         {!loaded && (
-          <div
+          <p
             className="px-6 text-[13px] md:px-20"
             style={{ color: "var(--ink-3)" }}
           >
-            Lade Spielplan …
-          </div>
+            Spielplan wird geladen …
+          </p>
         )}
 
         {loaded && byMonth.length === 0 && (
-          <div
+          <p
             className="px-6 text-[13px] md:px-20"
             style={{ color: "var(--ink-3)" }}
           >
-            Derzeit keine anstehenden Spiele.
-          </div>
+            Derzeit sind keine Spiele angesetzt.
+          </p>
         )}
 
         {byMonth.map(([month, fixtures]) => (
@@ -96,7 +97,7 @@ export default function SchedulePage() {
             >
               {month}
             </h2>
-            <div className="hidescrollbar flex w-full flex-row flex-wrap gap-4 px-4 md:px-20">
+            <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3">
               {fixtures.map((f) => (
                 <FixtureCard key={f.id} fixture={f} />
               ))}

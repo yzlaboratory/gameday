@@ -5,7 +5,16 @@ interface Props {
   title: string;
   mail: string;
   phone: string;
-  imageSrc: string;
+  imageSrc: string | null;
+}
+
+function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
 export default function Vorstandcard({
@@ -16,37 +25,57 @@ export default function Vorstandcard({
   imageSrc,
 }: Props) {
   return (
-    <div className="vorstandcard flex w-9/10 shrink-0 px-2 lg:w-1/6">
-      <div
-        className="cs-tile group relative flex w-full flex-col overflow-hidden"
-        style={{ color: "var(--ink)" }}
-      >
-        <div className="aspect-square w-full overflow-hidden">
+    <article
+      className="vorstandcard cs-tile group relative flex w-full flex-col overflow-hidden"
+      style={{ color: "var(--ink)" }}
+    >
+      <div className="aspect-square w-full overflow-hidden">
+        {imageSrc ? (
           <img
             src={imageSrc}
-            alt="Portrait"
+            alt={`Foto ${name}`}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
-        </div>
-        <div className="flex flex-col gap-2 p-4">
-          <h1
-            className="font-display text-[16px] leading-[1.15]"
-            style={{ letterSpacing: "-0.01em", color: "var(--ink)" }}
+        ) : (
+          <div
+            aria-hidden="true"
+            className="flex h-full w-full items-center justify-center"
+            style={{ background: "var(--paper-3)" }}
           >
-            {name}
-          </h1>
-          <h3 className="caps text-[10px]" style={{ color: "var(--ink-3)" }}>
-            {title}
-          </h3>
-          <div className="mt-1 flex flex-col gap-1 text-[11.5px]">
+            <span
+              className="font-display text-[40px]"
+              style={{ color: "var(--ink-2)" }}
+            >
+              {initialsOf(name)}
+            </span>
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col gap-2 p-4">
+        <h3
+          className="font-display text-[16px] leading-[1.15]"
+          style={{ letterSpacing: "-0.01em", color: "var(--ink)" }}
+        >
+          {name}
+        </h3>
+        <p className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
+          {title}
+        </p>
+        <div className="mt-1 flex flex-col gap-1 text-[12px]">
+          {mail && (
             <a
               href={`mailto:${mail}`}
+              title={mail}
               className="cs-focus inline-flex items-center gap-1.5 truncate"
               style={{ color: "var(--ink-2)" }}
             >
               <MailIcon className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{mail}</span>
             </a>
+          )}
+          {phone && (
             <a
               href={`tel:${phone.replace(/\s+/g, "")}`}
               className="cs-focus inline-flex items-center gap-1.5"
@@ -55,9 +84,9 @@ export default function Vorstandcard({
               <PhoneIcon className="h-3.5 w-3.5 shrink-0" />
               <span>{phone}</span>
             </a>
-          </div>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }

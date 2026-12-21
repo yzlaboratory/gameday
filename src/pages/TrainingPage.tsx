@@ -9,18 +9,18 @@ export default function TrainingPage() {
       <div className="mt-10 flex w-full flex-col gap-14 md:mt-16">
         <header className="flex flex-col gap-3 px-6 md:px-20">
           <h1
-            className="section-eyebrow text-[13px] md:text-[14px]"
+            className="section-eyebrow caps text-[13px] md:text-[14px]"
             style={{ color: "var(--ink-2)" }}
           >
-            TRAINING
+            Training
           </h1>
           <p
             className="max-w-3xl text-[14px] md:text-[15.5px]"
             style={{ color: "var(--ink-2)" }}
           >
-            Wöchentliche Trainingszeiten der SV Alemannia Thalexweiler. Rufen
-            Sie gerne die verantwortliche Trainerin oder den Trainer direkt an,
-            bevor Sie zum ersten Mal vorbeikommen.
+            Hier finden Sie die wöchentlichen Trainingszeiten des SV Alemannia
+            Thalexweiler. Rufen Sie gerne die verantwortliche Trainerin oder
+            den Trainer direkt an, bevor Sie zum ersten Mal vorbeikommen.
           </p>
         </header>
         <TrainingSection hideHeading />

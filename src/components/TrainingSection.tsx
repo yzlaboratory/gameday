@@ -46,11 +46,13 @@ function VisibilityChip({ value }: { value: TrainingVisibility }) {
   const t = VISIBILITY_TONE[value];
   return (
     <span
-      className="chip mt-1"
+      className="chip mt-1 w-fit max-w-full"
       style={{
         background: t.bg,
         color: t.fg,
         border: `1px solid ${t.border}`,
+        whiteSpace: "normal",
+        lineHeight: 1.3,
       }}
     >
       <span className="chip-dot" style={{ background: t.dot }} />
@@ -67,20 +69,20 @@ function SlotCard({ slot }: { slot: TrainingSlot }) {
     >
       <div className="flex items-center gap-2">
         <span
-          className="font-mono text-[11.5px]"
+          className="font-mono text-[12px]"
           style={{ color: "var(--ink-2)" }}
         >
           {slot.timeFrom}–{slot.timeTo}
         </span>
       </div>
-      <h3
+      <h4
         className="font-display text-[15px] leading-tight"
         style={{ letterSpacing: "-0.01em", color: "var(--ink)" }}
       >
         {slot.group}
-      </h3>
+      </h4>
       <div
-        className="flex flex-col gap-0.5 text-[11.5px]"
+        className="flex flex-col gap-0.5 text-[12px]"
         style={{ color: "var(--ink-3)" }}
       >
         <span>Trainer: {slot.trainer}</span>
@@ -104,6 +106,7 @@ interface Props {
 export default function TrainingSection({ hideHeading = false }: Props) {
   const [slots, setSlots] = useState<TrainingSlot[]>([]);
   const [banner, setBanner] = useState<SeasonalBanner>({ message: null });
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -114,7 +117,9 @@ export default function TrainingSection({ hideHeading = false }: Props) {
         setSlots(data.slots ?? []);
         setBanner(data.banner ?? { message: null });
       })
-      .catch(() => {
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
       });
     return () => {
       cancelled = true;
@@ -123,7 +128,7 @@ export default function TrainingSection({ hideHeading = false }: Props) {
 
   return (
     <section className="trainingsection flex w-full flex-col">
-      {!hideHeading && <Frontpageheader text="TRAINING" />}
+      {!hideHeading && <Frontpageheader text="Training" />}
 
       {banner.message && (
         <div
@@ -143,36 +148,43 @@ export default function TrainingSection({ hideHeading = false }: Props) {
         </div>
       )}
 
-      <div className="hidescrollbar flex w-full flex-row overflow-x-auto px-4 md:px-20">
-        <div className="grid w-full min-w-[56rem] grid-cols-7 gap-3">
+      {!loaded && (
+        <p className="px-4 text-sm md:px-20" style={{ color: "var(--ink-3)" }}>
+          Trainingszeiten werden geladen …
+        </p>
+      )}
+
+      {loaded && slots.length === 0 && (
+        <p className="px-4 text-sm md:px-20" style={{ color: "var(--ink-3)" }}>
+          Trainingszeiten werden gerade aktualisiert.
+        </p>
+      )}
+
+      {loaded && slots.length > 0 && (
+        <div className="grid w-full grid-cols-1 gap-5 px-4 md:grid-cols-7 md:gap-3 md:px-20">
           {trainingDaysInOrder.map((day) => {
             const daySlots = slotsForDay(slots, day);
             return (
               <div
                 key={day}
-                className="trainingday flex flex-col gap-2"
+                className={`trainingday flex-col gap-2 ${daySlots.length === 0 ? "hidden md:flex" : "flex"}`}
                 data-day={day}
               >
-                <h2
-                  className="caps sticky top-0 z-1 py-2 text-center text-[10.5px]"
-                  style={{
-                    background:
-                      "color-mix(in oklab, var(--paper) 88%, transparent)",
-                    color: "var(--ink-3)",
-                    backdropFilter: "blur(8px)",
-                  }}
+                <h3
+                  className="caps py-1 text-[11px] md:py-2 md:text-center"
+                  style={{ color: "var(--ink-3)" }}
                 >
                   {day}
-                </h2>
+                </h3>
                 {daySlots.length === 0 ? (
                   <div
-                    className="rounded-md border border-dashed py-3 text-center text-[11px]"
+                    className="rounded-md border border-dashed py-3 text-center text-[11.5px]"
                     style={{
                       borderColor: "var(--rule)",
-                      color: "var(--ink-4)",
+                      color: "var(--ink-3)",
                     }}
                   >
-                    —
+                    Keine Zeiten
                   </div>
                 ) : (
                   daySlots.map((slot) => <SlotCard key={slot.id} slot={slot} />)
@@ -181,7 +193,7 @@ export default function TrainingSection({ hideHeading = false }: Props) {
             );
           })}
         </div>
-      </div>
+      )}
     </section>
   );
 }
