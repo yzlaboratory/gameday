@@ -66,7 +66,6 @@ function heroImage(variants) {
     variants["1600w"] ||
     variants["800w"] ||
     variants.fallbackJpg ||
-    variants.svg ||
     DEFAULT_IMAGE
   );
 }

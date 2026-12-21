@@ -88,12 +88,12 @@ describe("resolvePageMeta", () => {
     });
     expect(withFallback.image).toBe("https://cdn.example/x.jpg");
 
-    const withSvg = resolvePageMeta({
+    const withSvgOnly = resolvePageMeta({
       pathname: "/news/foo",
       news: base,
       heroVariants: { svg: "/media/x.svg" },
     });
-    expect(withSvg.image).toBe(`${SITE_ORIGIN}/media/x.svg`);
+    expect(withSvgOnly.image).toBe(`${SITE_ORIGIN}/og-image.png`);
 
     const withoutHero = resolvePageMeta({
       pathname: "/news/foo",
@@ -101,6 +101,13 @@ describe("resolvePageMeta", () => {
       heroVariants: null,
     });
     expect(withoutHero.image).toBe(`${SITE_ORIGIN}/og-image.png`);
+
+    const relativeHero = resolvePageMeta({
+      pathname: "/news/foo",
+      news: base,
+      heroVariants: { "800w": "media/relative.webp" },
+    });
+    expect(relativeHero.image).toBe(`${SITE_ORIGIN}/media/relative.webp`);
   });
 
   it("returns a noindex meta for an unknown news slug", () => {

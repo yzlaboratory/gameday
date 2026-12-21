@@ -1,7 +1,8 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Footer from "../components/Footer";
 import NewsDetail from "../components/NewsDetail";
 import { usePublicNewsBySlug } from "../utilities/publicData";
+import { formatDate } from "../utilities/format";
 import { CLUB_NAME, pageTitle, usePageTitle } from "../utilities/pageTitle";
 
 export default function NewsDetailPage() {
@@ -21,7 +22,7 @@ export default function NewsDetailPage() {
         className="flex flex-1 items-center justify-center"
         style={{ color: "var(--ink-3)" }}
       >
-        <p className="text-[13px]">Lade…</p>
+        <p className="text-[13px]">Artikel wird geladen …</p>
       </div>
     );
   }
@@ -29,10 +30,17 @@ export default function NewsDetailPage() {
   if (data === null) {
     return (
       <div
-        className="flex flex-1 items-center justify-center"
+        className="flex flex-1 flex-col items-center justify-center gap-3"
         style={{ color: "var(--ink-2)" }}
       >
         <p className="text-[14px]">Artikel nicht gefunden</p>
+        <Link
+          to="/"
+          className="cs-focus text-[13px] font-medium"
+          style={{ color: "var(--primary-2)" }}
+        >
+          Zur Startseite
+        </Link>
       </div>
     );
   }
@@ -42,9 +50,9 @@ export default function NewsDetailPage() {
       <div className="flex w-full flex-col">
         <NewsDetail
           title={data.title}
-          date={new Date(data.date).toLocaleDateString()}
+          date={formatDate(data.date)}
           tag={data.tag}
-          imageUrl={data.imageurl}
+          image={data.image}
           longHtml={data.longHtml}
         />
         <Footer />

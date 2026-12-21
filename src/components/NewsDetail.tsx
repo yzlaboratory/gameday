@@ -1,8 +1,11 @@
+import { Link } from "react-router-dom";
+import type { PublicNewsImage } from "../utilities/publicData";
+
 interface Props {
   title: string;
   date: string;
   tag: string;
-  imageUrl: string;
+  image: PublicNewsImage | null;
   longHtml: string;
 }
 
@@ -10,15 +13,19 @@ export default function NewsDetail({
   title,
   date,
   tag,
-  imageUrl,
+  image,
   longHtml,
 }: Props) {
   return (
-    <article
-      className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10 md:px-12 md:py-16 lg:gap-12"
-      style={{ color: "var(--ink)" }}
-    >
-      <header className="flex flex-col gap-4">
+    <article className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-10 md:px-8 md:py-16">
+      <Link
+        to="/"
+        className="cs-focus inline-flex w-fit items-center gap-1.5 text-[13px] font-medium"
+        style={{ color: "var(--primary-2)" }}
+      >
+        <span aria-hidden="true">←</span> Zur Startseite
+      </Link>
+      <header className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
           <span
             className="chip"
@@ -41,26 +48,30 @@ export default function NewsDetail({
           </span>
         </div>
         <h1
-          className="text-2xl leading-[1.15] font-semibold md:text-4xl"
-          style={{ letterSpacing: "-0.02em" }}
+          className="text-[28px] leading-[1.15] font-semibold md:text-[38px]"
+          style={{ letterSpacing: "-0.02em", color: "var(--ink)" }}
         >
           {title}
         </h1>
       </header>
 
-      <div
-        className="cs-card overflow-hidden p-0"
-        style={{ background: "var(--paper-2)" }}
-      >
-        <img
-          src={imageUrl}
-          alt="Portrait"
-          className="block max-h-[70vh] w-full object-contain"
-        />
-      </div>
+      {image && (
+        <div
+          className="overflow-hidden rounded-xl"
+          style={{ border: "1px solid var(--rule)", background: "var(--paper-2)" }}
+        >
+          <img
+            src={image.src}
+            srcSet={image.srcSet}
+            sizes="(min-width: 768px) 720px, 100vw"
+            alt=""
+            className="aspect-video w-full object-cover"
+          />
+        </div>
+      )}
 
       <div
-        className="prose prose-invert max-w-none text-[15px] leading-[1.7] md:text-[17px]"
+        className="article-body"
         style={{ color: "var(--ink-2)" }}
         dangerouslySetInnerHTML={{ __html: longHtml }}
       />

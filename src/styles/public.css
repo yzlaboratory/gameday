@@ -1,9 +1,6 @@
 /*
- * Public-site design tokens and helpers.
- *
- * Mirrors the admin `.admin-shell` palette (src/styles/admin.css) so the
- * marketing site shares the same modern dark look — but lives under its own
- * scope so each shell can drift without breaking the other.
+ * Public-site design tokens and helpers, scoped to `.public-shell` so the
+ * admin palette in admin.css can evolve separately.
  */
 
 .public-shell {
@@ -13,7 +10,7 @@
 
   --ink: #f2f1ee;
   --ink-2: #c9c8c2;
-  --ink-3: #7a7985;
+  --ink-3: #92919f;
   --ink-4: #4a4955;
 
   --rule: #25252e;
@@ -25,7 +22,6 @@
   --accent: oklch(0.72 0.19 25);
   --accent-2: oklch(0.78 0.19 25);
   --warn: oklch(0.78 0.16 85);
-  --glow: oklch(0.55 0.17 262 / 0.25);
 
   background: var(--paper);
   color: var(--ink);
@@ -166,6 +162,120 @@
   transform: translateY(-2px);
 }
 
+.public-shell .article-body {
+  font-size: 17px;
+  line-height: 1.7;
+}
+.public-shell .article-body > * + * {
+  margin-top: 1.1em;
+}
+.public-shell .article-body > :first-child {
+  margin-top: 0;
+}
+.public-shell .article-body h1,
+.public-shell .article-body h2 {
+  margin: 1.6em 0 0.4em;
+  font-family:
+    "Geist",
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  font-size: 1.35em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.public-shell .article-body h3 {
+  margin: 1.4em 0 0.3em;
+  font-family:
+    "Geist",
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.public-shell .article-body .lead {
+  font-size: 1.1em;
+  color: var(--ink);
+}
+.public-shell .article-body strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.public-shell .article-body a {
+  color: var(--primary-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.public-shell .article-body ul,
+.public-shell .article-body ol {
+  padding-left: 1.25em;
+}
+.public-shell .article-body ul {
+  list-style: disc;
+}
+.public-shell .article-body ol {
+  list-style: decimal;
+}
+.public-shell .article-body li + li {
+  margin-top: 0.35em;
+}
+.public-shell .article-body blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 1em;
+  color: var(--ink);
+  font-style: italic;
+}
+.public-shell .article-body blockquote cite {
+  display: block;
+  margin-top: 0.5em;
+  font-size: 0.85em;
+  font-style: normal;
+  color: var(--ink-3);
+}
+.public-shell .article-body figure {
+  margin: 1.5em 0;
+}
+.public-shell .article-body figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.public-shell .article-body figcaption {
+  margin-top: 0.5em;
+  font-size: 0.8em;
+  color: var(--ink-3);
+}
+.public-shell .article-body .callout {
+  padding: 1em 1.1em;
+  border: 1px solid var(--rule-2);
+  border-radius: 10px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.public-shell .article-body .callout-primary {
+  border-color: oklch(0.55 0.17 262 / 0.5);
+  background: oklch(0.55 0.17 262 / 0.12);
+}
+.public-shell .article-body .callout-accent {
+  border-color: oklch(0.72 0.19 25 / 0.5);
+  background: oklch(0.72 0.19 25 / 0.12);
+}
+.public-shell .article-body .callout-warn {
+  border-color: oklch(0.78 0.16 85 / 0.5);
+  background: oklch(0.78 0.16 85 / 0.12);
+}
+@media (max-width: 767px) {
+  .public-shell .article-body {
+    font-size: 16px;
+    line-height: 1.65;
+  }
+}
+
 /* Topbar nav link — desktop. */
 .public-shell .navlink {
   display: inline-flex;
@@ -236,5 +346,24 @@
   }
   100% {
     opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-shell .cs-tile:hover {
+    transform: none;
+  }
+  .public-shell .cs-tile img {
+    transition: none;
+  }
+  .public-shell .cs-tile:hover img {
+    transform: none;
+  }
+  .public-shell .live-dot {
+    animation: none;
+  }
+  .public-shell .row-hover,
+  .public-shell .navlink {
+    transition: none;
   }
 }
