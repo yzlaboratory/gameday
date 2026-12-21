@@ -152,7 +152,7 @@ export default function LeagueStandingsSection({ hideHeading = false }: Props) {
                   style={{
                     borderTop: "1px solid var(--rule)",
                     background: row.isOwnClub
-                      ? "oklch(0.62 0.22 290 / 0.12)"
+                      ? "oklch(0.55 0.17 262 / 0.16)"
                       : "transparent",
                     color: row.isOwnClub ? "var(--ink)" : "var(--ink-2)",
                     fontWeight: row.isOwnClub ? 600 : 400,

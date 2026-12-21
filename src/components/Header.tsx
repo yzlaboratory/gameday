@@ -37,7 +37,6 @@ export default function Header() {
             width="36"
             height="36"
             className="h-9 w-9 rounded-md"
-            style={{ boxShadow: "0 0 18px var(--glow)" }}
           />
           <div className="flex flex-col leading-[1.05]">
             <span

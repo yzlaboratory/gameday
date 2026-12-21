@@ -39,8 +39,8 @@ export default function Newscard({
             <span
               className="chip"
               style={{
-                background: "oklch(0.62 0.22 290 / 0.15)",
-                color: "oklch(0.8 0.18 290)",
+                background: "oklch(0.55 0.17 262 / 0.2)",
+                color: "var(--primary-2)",
               }}
             >
               <span
