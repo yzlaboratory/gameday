@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { api, ApiError, setCsrfToken } from "./api";
 import type { Admin } from "./types";
 
@@ -12,9 +13,20 @@ interface AuthState {
 
 const AuthCtx = createContext<AuthState | null>(null);
 
+function needsSessionCheck(pathname: string): boolean {
+  if (!pathname.startsWith("/admin")) return false;
+  return (
+    !pathname.startsWith("/admin/login") &&
+    !pathname.startsWith("/admin/reset")
+  );
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const shouldCheckSession = needsSessionCheck(pathname);
   const [admin, setAdmin] = useState<Admin | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [sessionChecked, setSessionChecked] = useState(false);
+  const loading = shouldCheckSession && !sessionChecked;
 
   async function refresh() {
     try {
@@ -28,14 +40,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         throw err;
       }
-    } finally {
-      setLoading(false);
     }
   }
 
   useEffect(() => {
-    refresh();
-  }, []);
+    if (!shouldCheckSession) {
+      setSessionChecked(false);
+      return;
+    }
+    let cancelled = false;
+    refresh()
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setSessionChecked(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldCheckSession]);
 
   async function login(email: string, password: string) {
     const res = await api.post<{ admin: Admin; csrfToken: string }>("/api/auth/login", {
