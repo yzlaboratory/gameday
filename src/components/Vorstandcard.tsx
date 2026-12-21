@@ -26,7 +26,7 @@ export default function Vorstandcard({
 }: Props) {
   return (
     <article
-      className="vorstandcard cs-tile group relative flex w-full flex-col overflow-hidden"
+      className="vorstandcard cs-tile group relative flex h-full w-full flex-col overflow-hidden"
       style={{ color: "var(--ink)" }}
     >
       <div className="aspect-square w-full overflow-hidden">

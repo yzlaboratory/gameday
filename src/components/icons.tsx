@@ -43,6 +43,23 @@ export function ChevronRightIcon({ className }: IconProps) {
   );
 }
 
+export function PauseIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <rect x="6" y="5" width="4" height="14" rx="1" />
+      <rect x="14" y="5" width="4" height="14" rx="1" />
+    </StrokeIcon>
+  );
+}
+
+export function PlayIcon({ className }: IconProps) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m8 5 11 7-11 7V5z" />
+    </StrokeIcon>
+  );
+}
+
 export function MailIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>

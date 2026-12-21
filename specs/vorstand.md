@@ -6,7 +6,7 @@ The Vorstand section is the club's phone book. Anyone — a potential sponsor, a
 
 ## The card grid
 
-Below ALEMANNIA NEWS, **VORSTAND** renders the board as a responsive grid: one column on phones, two on small screens, three to four on wide screens. Every card is visible without horizontal scrolling.
+**VORSTAND** renders the board as a one-row snap rail: one card visible on phones, two on small tablets, three to four on wide screens. Prev/next arrows and swipe move through the row; there is no autoplay. "Alle anzeigen" expands the full responsive grid.
 
 Each card shows:
 

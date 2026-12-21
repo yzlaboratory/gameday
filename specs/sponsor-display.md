@@ -4,10 +4,10 @@ Sponsors underwrite the club's facilities, youth teams and festivities, so every
 
 ## Where sponsors appear
 
-1. **Homepage — PARTNER & FÖRDERER** (after TABELLE, before TRAINING): every active sponsor as a card in a responsive grid — two columns on phones, three on small tablets, four on desktop. Each card has a compact 3:2 light logo panel, the sponsor's name, its optional tagline, and links to the sponsor's website. The section is static and hidden entirely when no sponsors exist.
+1. **Homepage — PARTNER & FÖRDERER** (after TABELLE, before TRAINING): every active sponsor as a card in a one-row snap rail — two cards visible on phones, three on small tablets, four on desktop. Each card has a compact 3:2 light logo panel, the sponsor's name, its optional tagline, and links to the sponsor's website. The rail auto-advances one page every 6 s while visible; it pauses on hover/focus/touch, when off-screen or in a background tab, has a visible pause/play button, respects `prefers-reduced-motion` (manual only) and pauses for 20 s after any manual interaction. "Alle anzeigen" expands the full grid. The section is hidden entirely when no sponsors exist.
 2. **Footer** — a logo wall on every page: two columns on small phones, three on phones, four/five/seven on wider screens, each logo on a compact 3:2 light tile with the sponsor's name as link/tooltip text.
 
-There are no ad cards inside the news or Instagram rows, no auto-rotating panels and no timers. Editorial rows stay uninterrupted and nothing needs manual rotation or upkeep.
+There are no ad cards inside the news or Instagram rows and no other rotating panels. Editorial rows stay uninterrupted; the single partner rail needs no manual upkeep.
 
 ## Order and visibility
 

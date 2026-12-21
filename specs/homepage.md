@@ -10,9 +10,9 @@ Below the header the visitor scrolls through fixed sections, **live data first a
 
 1. **NÄCHSTE SPIELE** — the next fixtures from the league data. The first upcoming match is marked **Nächstes Spiel**; each card shows weekday and full date, kickoff time, both teams, `Heim`/`Auswärts`, and the competition. A link leads to `/spiele`.
 2. **TABELLE** — the current league table, with the club's own row highlighted and a "zuletzt aktualisiert" note. On phones the table keeps only `#`, Team, Sp, Diff. and P visible; wider screens show S, U, N and Tore too.
-3. **PARTNER & FÖRDERER** — every active sponsor as a card in a responsive grid (two columns on phones, three on small tablets, four on desktop), with a compact 3:2 light logo panel, the sponsor's name, optional tagline, and a link to their website. Fixed order from the admin; the section is hidden when no sponsors are available.
+3. **PARTNER & FÖRDERER** — every active sponsor as a card in a one-row snap rail (two visible cards on phones, three on small tablets, four on desktop), with a compact 3:2 light logo panel, the sponsor's name, optional tagline, and a link to their website. The rail advances one page every 6 s while visible, pauses on hover/focus/touch and in background tabs, has a pause button and pauses for 20 s after manual interaction; reduced-motion users get manual controls only. "Alle anzeigen" expands the full grid. Fixed order from the admin; the section is hidden when no sponsors are available.
 4. **TRAINING** — the weekly training times entered in the admin. On wide screens as a seven-day column grid, on phones as a stacked list of days that have times. When no times are entered a single note says the times are being updated.
-5. **VORSTAND** — the board of directors as a contact card grid.
+5. **VORSTAND** — the board of directors as cards in a one-row snap rail (arrows/swipe, no autoplay) with "Alle anzeigen" to expand the full grid.
 6. **Footer** — a larger partner logo wall, club address, navigation, and the copyright line.
 
 News and Instagram have their own **News** tab at `/news` (see `news-browsing.md` and `instagram-feed.md`).

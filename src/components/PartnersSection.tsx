@@ -1,6 +1,12 @@
 import Frontpageheader from "./Frontpageheader";
+import CarouselRail from "./CarouselRail";
 import logo from "../assets/logo.svg";
 import { orderSponsors, usePublicSponsors } from "../utilities/publicData";
+
+const ITEM_CLASS =
+  "w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1.5rem)/3)] md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]";
+const GRID_CLASS =
+  "grid w-full grid-cols-2 gap-3 px-4 sm:grid-cols-3 md:gap-4 md:px-20 lg:grid-cols-4";
 
 export default function PartnersSection() {
   const allSponsors = usePublicSponsors();
@@ -10,48 +16,54 @@ export default function PartnersSection() {
 
   if (sponsors.length === 0) return null;
 
+  const cards = sponsors.map((sponsor) => (
+    <a
+      key={sponsor.Name}
+      href={sponsor.Link}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Website von ${sponsor.Name}`}
+      className="partnercard cs-tile cs-focus group flex h-full w-full flex-col overflow-hidden no-underline"
+      style={{ color: "var(--ink)" }}
+    >
+      <div
+        className="relative aspect-[3/2] w-full overflow-hidden"
+        style={{ background: "#f2f1ee" }}
+      >
+        <img
+          src={sponsor.ImageUrl}
+          alt={`Logo ${sponsor.Name}`}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-contain p-2 md:p-3"
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-3 md:p-4">
+        <h3 className="font-display text-[14px] leading-tight md:text-[15px]">
+          {sponsor.Name}
+        </h3>
+        {sponsor.Title && (
+          <p
+            className="text-[12px] leading-snug"
+            style={{ color: "var(--ink-3)" }}
+          >
+            {sponsor.Title}
+          </p>
+        )}
+      </div>
+    </a>
+  ));
+
   return (
     <section className="partners flex w-full flex-col">
       <Frontpageheader text="Partner & Förderer" />
-      <div className="grid w-full grid-cols-2 gap-3 px-4 sm:grid-cols-3 md:gap-4 md:px-20 lg:grid-cols-4">
-        {sponsors.map((sponsor) => (
-          <a
-            key={sponsor.Name}
-            href={sponsor.Link}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Website von ${sponsor.Name}`}
-            className="partnercard cs-tile cs-focus group flex h-full flex-col overflow-hidden no-underline"
-            style={{ color: "var(--ink)" }}
-          >
-            <div
-              className="relative aspect-[3/2] w-full overflow-hidden"
-              style={{ background: "#f2f1ee" }}
-            >
-              <img
-                src={sponsor.ImageUrl}
-                alt={`Logo ${sponsor.Name}`}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-contain p-2 md:p-3"
-              />
-            </div>
-            <div className="flex flex-1 flex-col gap-1 p-3 md:p-4">
-              <h3 className="font-display text-[14px] leading-tight md:text-[15px]">
-                {sponsor.Name}
-              </h3>
-              {sponsor.Title && (
-                <p
-                  className="text-[12px] leading-snug"
-                  style={{ color: "var(--ink-3)" }}
-                >
-                  {sponsor.Title}
-                </p>
-              )}
-            </div>
-          </a>
-        ))}
-      </div>
+      <CarouselRail
+        label="Partner & Förderer"
+        items={cards}
+        itemClassName={ITEM_CLASS}
+        gridClassName={GRID_CLASS}
+        autoAdvanceMs={6000}
+      />
     </section>
   );
 }

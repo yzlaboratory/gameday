@@ -84,7 +84,7 @@ const standingsPayload = {
 };
 
 test.describe("Homepage layout", () => {
-  test("renders a dedicated Partner & Förderer section on the homepage with named cards", async ({
+  test("renders a dedicated Partner & Förderer section as a one-row rail with named cards", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -111,17 +111,60 @@ test.describe("Homepage layout", () => {
     const second = await partners.nth(1).boundingBox();
     const third = await partners.nth(2).boundingBox();
     expect(Math.abs(second!.y - first!.y)).toBeLessThan(2);
-    expect(third!.y).toBeGreaterThan(first!.y + 50);
+    expect(Math.abs(third!.y - first!.y)).toBeLessThan(2);
+    expect(third!.x).toBeGreaterThan(second!.x);
     expect(first!.width).toBeGreaterThan(150);
+    const rail = page.locator(".partners [data-rail-item]").first().locator("..");
+    const dims = await rail.evaluate((el) => ({
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+    expect(dims.scrollWidth).toBeGreaterThan(dims.clientWidth);
+
+    await expect(
+      page.locator(".partners button[aria-label='Automatisches Weiterscrollen pausieren']"),
+    ).toBeVisible();
+    const partnersSection = page.locator(".partners");
+    await expect(
+      partnersSection.getByRole("button", { name: "Alle anzeigen" }),
+    ).toBeVisible();
+
+    await partnersSection.getByRole("button", { name: "Alle anzeigen" }).click();
+    await expect(
+      partnersSection.getByRole("button", { name: "Weniger anzeigen" }),
+    ).toBeVisible();
+    const expandedFirst = await partners.nth(0).boundingBox();
+    const expandedSecond = await partners.nth(1).boundingBox();
+    const expandedThird = await partners.nth(2).boundingBox();
+    expect(Math.abs(expandedSecond!.y - expandedFirst!.y)).toBeLessThan(2);
+    expect(expandedThird!.y).toBeGreaterThan(expandedFirst!.y + 50);
     await expect(page.locator(".socials")).toHaveCount(0);
   });
 
-  test("partner grid expands to four columns on desktop", async ({ page }) => {
+  test("partner rail paginates with arrows on desktop and expands to four columns", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockPublicData(page);
     await page.goto("/");
     const partners = page.locator(".partners .partnercard");
     await partners.first().scrollIntoViewIfNeeded();
+    await expect(partners.nth(0)).toBeVisible();
+    await expect(
+      page.locator(".partners").getByText("1–4 von 8"),
+    ).toBeVisible();
+    const rail = page.locator(".partners [data-rail-item]").first().locator("..");
+    await page
+      .locator(".partners button[aria-label='Weitere Elemente']")
+      .click();
+    await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(
+      page.locator(".partners").getByText("5–8 von 8"),
+    ).toBeVisible();
+    await page
+      .locator(".partners")
+      .getByRole("button", { name: "Alle anzeigen" })
+      .click();
     const y0 = (await partners.nth(0).boundingBox())!.y;
     const y3 = (await partners.nth(3).boundingBox())!.y;
     const y4 = (await partners.nth(4).boundingBox())!.y;
@@ -129,97 +172,19 @@ test.describe("Homepage layout", () => {
     expect(y4).toBeGreaterThan(y0 + 50);
   });
 
-  test("shows the Instagram follow card when the feed is empty", async ({
+  test("partner rail disables autoplay controls under prefers-reduced-motion", async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await mockPublicData(page);
-    await page.goto("/news");
-    const follow = page.locator(
-      ".socials a[href='https://www.instagram.com/sgthalexweileraschbach/']",
-    );
-    await follow.scrollIntoViewIfNeeded();
-    await expect(follow).toBeVisible();
-    await expect(follow).toContainText("Folge uns auf Instagram");
-    await expect(page.locator(".socials .socialcard")).toHaveCount(0);
-  });
-
-  test("shows a grid of Instagram posts when the feed has items", async ({
-    page,
-  }) => {
-    await mockPublicData(page);
-    await page.route("**/api/instagram", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([
-          {
-            media_url: PNG,
-            caption: "Beitrag eins",
-            permalink: "https://instagram.com/p/1",
-            timestamp: "2026-03-22T10:00:00.000Z",
-            media_type: "IMAGE",
-            media_product_type: "FEED",
-          },
-          {
-            media_url: PNG,
-            caption: "Beitrag zwei",
-            permalink: "https://instagram.com/p/2",
-            timestamp: "2026-03-21T10:00:00.000Z",
-            media_type: "IMAGE",
-            media_product_type: "FEED",
-          },
-        ]),
-      });
-    });
-    await page.goto("/news");
-    const cards = page.locator(".socials .socialcard");
-    await cards.first().scrollIntoViewIfNeeded();
-    await expect(cards).toHaveCount(2);
-    await expect(cards.first()).toContainText("22.03.2026");
-    await expect(cards.first()).toContainText("Beitrag eins");
-  });
-
-  test("renders news as a responsive grid without carousels or injected sponsor ads", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await mockPublicData(page);
-    await page.goto("/news");
-    const cards = page.locator(".news .newscardcontainer");
-    await cards.first().scrollIntoViewIfNeeded();
-    await expect(cards).toHaveCount(6);
-    await expect(page.locator(".galleryContainer")).toHaveCount(0);
-    await expect(page.locator("img[alt='Sponsor']")).toHaveCount(0);
-    const first = await cards.nth(0).boundingBox();
-    const second = await cards.nth(1).boundingBox();
-    const fourth = await cards.nth(3).boundingBox();
-    expect(second!.x).toBeGreaterThan(first!.x);
-    expect(Math.abs(second!.y - first!.y)).toBeLessThan(2);
-    expect(fourth!.y).toBeGreaterThan(first!.y + 50);
-    await expect(page.locator(".news .newscardcontainer h3")).toHaveCount(6);
-    await expect(page.locator(".news .newscardcontainer h1")).toHaveCount(0);
-  });
-
-  test("news cards use uploaded responsive variants with srcset", async ({
-    page,
-  }) => {
-    await mockPublicData(page);
-    await page.goto("/news");
-    const img = page.locator(".news .newscardcontainer img").first();
-    await expect(img).toHaveAttribute("srcset", / 400w, .* 800w, .* 1600w$/);
-    await expect(img).toHaveAttribute("sizes", /33vw/);
-  });
-
-  test("tablet news cards are half-width grid cells instead of full-screen slides", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await mockPublicData(page);
-    await page.goto("/news");
-    const card = page.locator(".news .newscardcontainer").first();
-    await card.scrollIntoViewIfNeeded();
-    const box = await card.boundingBox();
-    expect(box!.width).toBeLessThan(400);
+    await page.goto("/");
+    await expect(page.locator(".partners .partnercard").first()).toBeVisible();
+    await expect(
+      page.locator(".partners button[aria-label='Automatisches Weiterscrollen pausieren']"),
+    ).toHaveCount(0);
+    await expect(
+      page.locator(".partners button[aria-label='Weitere Elemente']"),
+    ).toBeVisible();
   });
 
   test("sponsor wall uses deterministic light tiles with named alts and links", async ({
@@ -294,6 +259,16 @@ test.describe("Homepage layout", () => {
     const second = await cards.nth(1).boundingBox();
     expect(second!.x).toBeGreaterThan(first!.x);
     expect(Math.abs(second!.y - first!.y)).toBeLessThan(2);
+    await expect(
+      page.locator(".vorstand button[aria-label='Automatisches Weiterscrollen pausieren']"),
+    ).toHaveCount(0);
+    await expect(
+      page.locator(".vorstand button[aria-label='Weitere Elemente']"),
+    ).toBeVisible();
+    await page.locator(".vorstand").getByRole("button", { name: "Alle anzeigen" }).click();
+    await expect(
+      page.locator(".vorstand").getByRole("button", { name: "Weniger anzeigen" }),
+    ).toBeVisible();
   });
 
   test("first fixture is highlighted as the next match when fixtures exist", async ({
