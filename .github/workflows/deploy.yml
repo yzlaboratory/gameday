@@ -31,7 +31,10 @@ jobs:
       - name: Install Playwright headless shell
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --only-shell chromium
-      - run: npm test
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run npm test
+        run: npm test
 
   deploy:
     needs: test

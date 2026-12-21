@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import Skeleton from "@mui/material/Skeleton";
+import Skeleton from "./Skeleton";
 import Frontpageheader from "./Frontpageheader";
 import { formatKickoff, formatKickoffDay } from "../utilities/format";
 
@@ -40,41 +40,27 @@ export function FixtureCardSkeleton({
 }: {
   featured?: boolean;
 }) {
-  const bar = { bgcolor: "var(--paper-3)" };
   return (
-    <div className="cs-tile flex w-full flex-col gap-3 p-3">
-      {featured && (
-        <Skeleton
-          variant="rounded"
-          width={112}
-          height={22}
-          sx={{ ...bar, borderRadius: "999px" }}
-        />
-      )}
+    <div className="cs-tile flex w-full flex-col gap-3 p-3 pb-6">
+      {featured && <Skeleton className="h-[21px] w-28 rounded-full" />}
       <div className="flex items-center justify-between gap-2">
-        <Skeleton variant="text" width={96} sx={bar} />
-        <Skeleton variant="text" width={40} sx={bar} />
+        <Skeleton className="h-3.5 w-24" />
+        <Skeleton className="h-3.5 w-10" />
       </div>
       <div className="flex flex-col gap-2.5">
         {[0, 1].map((row) => (
           <div key={row} className="flex items-center gap-3">
-            <Skeleton variant="circular" width={24} height={24} sx={bar} />
+            <Skeleton className="h-6 w-6 shrink-0 rounded-full" />
             <Skeleton
-              variant="text"
-              width={row === 0 ? "55%" : "70%"}
-              sx={bar}
+              className="h-3.5"
+              style={{ width: row === 0 ? "55%" : "70%" }}
             />
           </div>
         ))}
       </div>
       <div className="rule-t flex items-center justify-between gap-2 pt-3">
-        <Skeleton
-          variant="rounded"
-          width={58}
-          height={22}
-          sx={{ ...bar, borderRadius: 6 }}
-        />
-        <Skeleton variant="text" width={96} sx={bar} />
+        <Skeleton className="h-[22px] w-[58px] rounded-md" />
+        <Skeleton className="h-3.5 w-24" />
       </div>
     </div>
   );

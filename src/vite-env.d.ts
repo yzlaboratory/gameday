@@ -1,4 +1,3 @@
-
 declare module "slug" {
   interface SlugOptions {
     lower?: boolean;

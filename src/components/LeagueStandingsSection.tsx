@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import Skeleton from "@mui/material/Skeleton";
+import Skeleton from "./Skeleton";
 import Frontpageheader from "./Frontpageheader";
 import { formatDate } from "../utilities/format";
 
@@ -107,58 +107,30 @@ export default function LeagueStandingsSection({ hideHeading = false }: Props) {
                     style={{ borderTop: "1px solid var(--rule)" }}
                   >
                     <td className="py-2.5 pr-1 pl-2">
-                      <Skeleton
-                        variant="text"
-                        width={16}
-                        sx={{ bgcolor: "var(--paper-3)" }}
-                      />
+                      <Skeleton className="ml-auto h-4 w-4" />
                     </td>
                     <td className="py-2.5 pl-3">
-                      <Skeleton
-                        variant="text"
-                        width={140}
-                        sx={{ bgcolor: "var(--paper-3)" }}
-                      />
+                      <Skeleton className="h-4 w-[140px]" />
                     </td>
-                    <td className="py-2.5 text-center">
-                      <Skeleton
-                        variant="text"
-                        width={18}
-                        sx={{ bgcolor: "var(--paper-3)", mx: "auto" }}
-                      />
+                    <td className="py-2.5">
+                      <Skeleton className="mx-auto h-4 w-[18px]" />
                     </td>
                     {Array.from({ length: 3 }).map((_, j) => (
                       <td
                         key={j}
                         className="hidden py-2.5 text-center md:table-cell"
                       >
-                        <Skeleton
-                          variant="text"
-                          width={18}
-                          sx={{ bgcolor: "var(--paper-3)", mx: "auto" }}
-                        />
+                        <Skeleton className="mx-auto h-4 w-[18px]" />
                       </td>
                     ))}
                     <td className="hidden py-2.5 text-center md:table-cell">
-                      <Skeleton
-                        variant="text"
-                        width={40}
-                        sx={{ bgcolor: "var(--paper-3)", mx: "auto" }}
-                      />
+                      <Skeleton className="mx-auto h-4 w-10" />
                     </td>
                     <td className="py-2.5 text-center">
-                      <Skeleton
-                        variant="text"
-                        width={26}
-                        sx={{ bgcolor: "var(--paper-3)", mx: "auto" }}
-                      />
+                      <Skeleton className="mx-auto h-4 w-[26px]" />
                     </td>
                     <td className="py-2.5 pr-3 text-right">
-                      <Skeleton
-                        variant="text"
-                        width={18}
-                        sx={{ bgcolor: "var(--paper-3)", ml: "auto" }}
-                      />
+                      <Skeleton className="ml-auto h-4 w-[18px]" />
                     </td>
                   </tr>
                 ))}

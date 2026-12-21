@@ -143,6 +143,11 @@
   flex-shrink: 0;
 }
 
+.public-shell .skeleton {
+  border-radius: 4px;
+  background: var(--paper-3);
+}
+
 .public-shell .cs-card {
   background: var(--paper-2);
   border: 1px solid var(--rule);

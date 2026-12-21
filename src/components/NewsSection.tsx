@@ -1,4 +1,4 @@
-import Skeleton from "@mui/material/Skeleton";
+import Skeleton from "./Skeleton";
 import Newscard from "./Newscard";
 import type { PublicNewsImage } from "../utilities/publicData";
 
@@ -12,30 +12,24 @@ export interface NewsItem {
 }
 
 function NewscardSkeleton() {
-  const bar = { bgcolor: "var(--paper-3)" };
   return (
     <div className="cs-tile flex h-full w-full flex-col overflow-hidden">
       <div className="aspect-video w-full overflow-hidden">
-        <Skeleton variant="rectangular" className="!h-full !w-full" sx={bar} />
+        <Skeleton className="h-full w-full" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
         <div className="flex items-center gap-2">
-          <Skeleton
-            variant="rounded"
-            width={76}
-            height={22}
-            sx={{ ...bar, borderRadius: "999px" }}
-          />
-          <Skeleton variant="text" width={64} sx={bar} />
+          <Skeleton className="h-[22px] w-[76px] rounded-full" />
+          <Skeleton className="h-3.5 w-16" />
         </div>
         <div className="flex flex-col gap-1">
-          <Skeleton variant="text" width="90%" sx={bar} />
-          <Skeleton variant="text" width="65%" sx={bar} />
+          <Skeleton className="h-[22px] w-[90%]" />
+          <Skeleton className="h-[22px] w-[65%]" />
         </div>
         <div className="flex flex-col gap-1">
-          <Skeleton variant="text" width="100%" sx={bar} />
-          <Skeleton variant="text" width="100%" sx={bar} />
-          <Skeleton variant="text" width="70%" sx={bar} />
+          <Skeleton className="h-[18px] w-full" />
+          <Skeleton className="h-[18px] w-full" />
+          <Skeleton className="h-[18px] w-[70%]" />
         </div>
       </div>
     </div>
