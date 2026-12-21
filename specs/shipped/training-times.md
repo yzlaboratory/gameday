@@ -1,6 +1,6 @@
-# Public training times (planned)
+# Public training times (shipped)
 
-> **Status:** not implemented.
+> **Status:** shipped — admin-managed, shown on the homepage and at `/training`.
 
 ## What a visitor wants
 

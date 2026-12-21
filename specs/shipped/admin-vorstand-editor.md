@@ -1,6 +1,6 @@
-# Admin Vorstand editor (planned)
+# Admin Vorstand editor (shipped)
 
-> **Status:** not implemented. Today, board members are hardcoded in source. Changing a phone number means a commit.
+> **Status:** shipped.
 
 ## What the admin wants
 

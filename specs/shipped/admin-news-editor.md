@@ -1,6 +1,6 @@
-# Admin news editor (planned)
+# Admin news editor (shipped)
 
-> **Status:** not implemented. Today, news are edited by modifying the source JSON and redeploying. Content updates are locked to whoever has commit access.
+> **Status:** shipped.
 
 ## What the admin wants
 

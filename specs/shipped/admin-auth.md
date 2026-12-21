@@ -1,6 +1,6 @@
-# Admin authentication (planned)
+# Admin authentication (shipped)
 
-> **Status:** not implemented. Today there is no admin area; every content update is a code edit and a redeploy. The disabled `LOGIN` affordance in the header anticipates this future.
+> **Status:** shipped.
 
 ## What the admins are
 

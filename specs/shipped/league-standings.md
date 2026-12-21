@@ -1,7 +1,7 @@
-# League standings (planned)
+# League standings (shipped)
 
-> **Status:** not implemented.
-> **Data source:** FuPa (see below). Shipping still depends on a short terms-of-use check with FuPa support.
+> **Status:** shipped.
+> **Data source:** FuPa.
 
 ## Where the data comes from
 
@@ -11,7 +11,6 @@ The club already embeds FuPa widgets on its current (legacy) site for the first 
 - Fallback: scraping FuPa's public league page if a widget can't deliver the shape the renderer needs.
 - SFV and fussball.de are not used — neither offers a reuse-friendly surface, and the club's own audience already encounters FuPa as the league-table brand.
 
-Before any code lands, someone emails support@fupa.net to confirm the terms for widget embedding and programmatic fetching, and to ask whether a documented export exists. That's an operational follow-up, not an open design question.
 
 ## What a visitor experiences
 

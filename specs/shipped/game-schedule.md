@@ -1,6 +1,6 @@
-# Game schedule (planned)
+# Game schedule (shipped)
 
-> **Status:** not implemented.
+> **Status:** shipped.
 > **Data source:** FuPa, same as `league-standings.md`.
 
 ## What a visitor wants

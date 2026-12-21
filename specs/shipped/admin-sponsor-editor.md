@@ -1,6 +1,6 @@
-# Admin sponsor editor (planned)
+# Admin sponsor editor (shipped)
 
-> **Status:** not implemented. Today, sponsors are managed by editing the source TypeScript and redeploying. Commented-out entries preserve former partners; there is no UI for activating or archiving them.
+> **Status:** shipped.
 
 ## What the admin wants
 
