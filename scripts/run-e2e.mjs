@@ -95,7 +95,7 @@ const adminPassword = process.env.PLAYWRIGHT_ADMIN_PASSWORD;
 if (adminEmail && adminPassword) {
   const seedResult = spawnSync(
     process.execPath,
-    ["--import", "tsx", resolve(repoRoot, "server", "seed-admin.ts"), adminEmail, adminPassword],
+    ["--import", "tsx", resolve(repoRoot, "backend", "server", "seed-admin.ts"), adminEmail, adminPassword],
     {
       cwd: repoRoot,
       stdio: "inherit",

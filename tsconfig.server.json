@@ -3,7 +3,7 @@
   "compilerOptions": {
     "noEmit": false,
     "outDir": "dist-server",
-    "rootDir": ".",
+    "rootDir": "backend",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "rewriteRelativeImportExtensions": true,
@@ -15,7 +15,7 @@
     ]
   },
   "include": [
-    "server.ts",
-    "server/**/*.ts"
+    "backend/server.ts",
+    "backend/server/**/*.ts"
   ]
 }

@@ -37,7 +37,7 @@ Impression/click tracking, UTM tagging, and CSV import/export are cut from the M
    ```
    Indexes: `sponsors(status, active_from, active_until)` for the public-roster query.
 2. **Card palette.** A fixed enum of four values, mirroring the palette in the spec. New palette entries require a code change — intentional, to keep a non-designer from introducing a colour that fails contrast.
-3. **Weighted ordering.** Public ordering is computed server-side in `server/sponsor-order.ts` (`orderPublicSponsors`): an Efraimidis–Spirakis weighted key (`seededUnit ** (1 / weight)`) seeded from a 10-minute time bucket and the sponsor id/name, sorted descending with id as tie-break. Every caller within the same 10-minute bucket sees the same order; the client renders the API order as-is. `display_order` only orders the admin list.
+3. **Weighted ordering.** Public ordering is computed server-side in `backend/server/sponsor-order.ts` (`orderPublicSponsors`): an Efraimidis–Spirakis weighted key (`seededUnit ** (1 / weight)`) seeded from a 10-minute time bucket and the sponsor id/name, sorted descending with id as tie-break. Every caller within the same 10-minute bucket sees the same order; the client renders the API order as-is. `display_order` only orders the admin list.
 4. **Logo upload pipeline.**
    - **Accepted formats:** PNG, JPEG, SVG. (SVG is allowed here — unlike news images — because sponsor logos are the one place it genuinely shines for crispness and file size.)
    - **Max upload size:** 2 MB (logos are small; a larger upload is almost always a source file the sponsor should have pre-exported).
@@ -78,6 +78,6 @@ Impression/click tracking, UTM tagging, and CSV import/export are cut from the M
 
 ## Follow-ups
 
-- Implemented: sponsor schema/migration and API live in `server/schema/001_init.sql` and `server/routes/sponsors.ts`; palette constants are shared in `server/routes/sponsors.ts` and the admin UI; SVG sanitization lives in `server/sanitize.ts` with unit tests; legacy sponsor data is imported by `scripts/backfill.mjs`.
+- Implemented: sponsor schema/migration and API live in `backend/server/schema/001_init.sql` and `backend/server/routes/sponsors.ts`; palette constants are shared in `backend/server/routes/sponsors.ts` and the admin UI; SVG sanitization lives in `backend/server/sanitize.ts` with unit tests; legacy sponsor data is imported by `scripts/backfill.mjs`.
 - Reopen the tracking/UTM conversation only when a stakeholder asks for a specific report.
 - Consider CSV export only if the Schatzmeister's annual report ever becomes a repeat copy-paste exercise.

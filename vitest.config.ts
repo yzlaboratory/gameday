@@ -9,14 +9,17 @@ export default defineConfig({
       enabled: false,
       provider: "custom",
       customProviderModule: "vitest-monocart-coverage",
-      include: ["src/**", "server/**", "scripts/coverage-*.mjs"],
+      include: ["frontend/src/**", "backend/server/**", "scripts/coverage-*.mjs"],
       exclude: [
         "**/node_modules/**",
         "**/dist/**",
         "**/coverage/**",
         "**/*.test.{ts,tsx,mjs}",
         "**/*.config.{ts,js,mjs}",
-        "tests/**",
+        "**/dist-server/**",
+        "frontend/tests/**",
+        "backend/tests/**",
+        "scripts/tests/**",
       ],
     },
     projects: [
@@ -24,7 +27,11 @@ export default defineConfig({
         extends: true,
         test: {
           name: "node",
-          include: ["tests/unit/**/*.test.ts"],
+          include: [
+            "backend/tests/**/*.test.ts",
+            "frontend/tests/**/*.test.ts",
+            "scripts/tests/**/*.test.ts",
+          ],
           environment: "node",
         },
       },
@@ -48,8 +55,8 @@ export default defineConfig({
         },
         test: {
           name: "browser",
-          include: ["src/**/*.test.{ts,tsx}"],
-          setupFiles: ["tests/setup-dom.ts"],
+          include: ["frontend/src/**/*.test.{ts,tsx}"],
+          setupFiles: ["frontend/tests/setup-dom.ts"],
           browser: {
             enabled: true,
             provider: playwright(),

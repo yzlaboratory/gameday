@@ -85,5 +85,5 @@ vCard download is cut — it was already in "could ship later" territory and not
 
 - Land the `vorstand` migration with the `status`/`display_order` columns and the portrait-media foreign key.
 - Update the Datenschutzerklärung to state the legitimate-interest basis for publishing Vorstand contact data, and to describe the process for lodging an Art. 21 objection with the club.
-- Implemented: Vorstand schema/API live in `server/schema/001_init.sql` and `server/routes/vorstand.ts`; the admin editor is `src/admin/pages/VorstandPage.tsx`; legacy Vorstand data is imported by `scripts/backfill.mjs`. Revisit a client-side crop only if upload framing becomes a recurring problem.
+- Implemented: Vorstand schema/API live in `backend/server/schema/001_init.sql` and `backend/server/routes/vorstand.ts`; the admin editor is `frontend/src/admin/pages/VorstandPage.tsx`; legacy Vorstand data is imported by `scripts/backfill.mjs`. Revisit a client-side crop only if upload framing becomes a recurring problem.
 - Reopen the explicit-consent conversation only if the club decides to move off the legitimate-interest basis, or a specific member asks for it.

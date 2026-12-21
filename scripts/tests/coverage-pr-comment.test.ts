@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildPrComment } from "../../scripts/coverage-pr-comment.mjs";
+import { buildPrComment } from "../coverage-pr-comment.mjs";
 
 describe("buildPrComment", () => {
   it("returns a 'no changes' comment when current and baseline match", () => {

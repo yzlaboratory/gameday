@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { diffCoverage } from "../../scripts/coverage-diff.mjs";
+import { diffCoverage } from "../coverage-diff.mjs";
 
 describe("diffCoverage", () => {
   it("returns no regressions when summaries are identical", () => {

@@ -3,7 +3,7 @@ import {
   formatDate,
   formatKickoff,
   formatKickoffDay,
-} from "../../src/utilities/format";
+} from "../src/utilities/format";
 
 describe("formatDate", () => {
   it("formats a date as dd.mm.yyyy with leading zeros", () => {

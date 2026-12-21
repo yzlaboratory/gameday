@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runVerify } from "../../scripts/verify-coverage.mjs";
+import { runVerify } from "../verify-coverage.mjs";
 
 let dir: string;
 let summaryPath: string;

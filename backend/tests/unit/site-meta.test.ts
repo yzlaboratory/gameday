@@ -11,7 +11,7 @@ import {
 } from "../../server/site-meta.ts";
 
 const template = fs.readFileSync(
-  path.resolve(__dirname, "../../index.html"),
+  path.resolve(__dirname, "../../../frontend/index.html"),
   "utf8",
 );
 

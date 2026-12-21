@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build && npm run build:server",
     "preview": "vite preview",
-    "serve": "node --env-file=.runtime.env --import tsx server.ts",
+    "serve": "node --env-file=.runtime.env --import tsx backend/server.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -17,7 +17,7 @@
     "prepare": "husky || true",
     "typecheck": "tsc --noEmit",
     "build:server": "tsc -p tsconfig.server.json && node scripts/copy-server-assets.mjs",
-    "dev:api": "tsx server.ts",
+    "dev:api": "tsx backend/server.ts",
     "seed:demo": "tsx scripts/seed-local-demo.mjs",
     "backfill": "tsx scripts/backfill.mjs"
   },

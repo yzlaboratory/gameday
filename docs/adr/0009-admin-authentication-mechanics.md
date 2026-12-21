@@ -29,7 +29,7 @@ The decisions below are scoped to what an admin-MVP needs. Audit logging, origin
    - `style-src 'self' 'unsafe-inline'` — components use React inline `style` attributes for dynamic layout/colour values; `unsafe-inline` is scoped to styles only
    - `img-src 'self' data: https:` — admin-uploaded images plus Instagram CDN
    - `connect-src 'self'` — XHR/fetch back to the same origin only
-   - `frame-ancestors 'self'` — matches the `frameAncestors` directive in `server/middleware.ts`
+   - `frame-ancestors 'self'` — matches the `frameAncestors` directive in `backend/server/middleware.ts`
    - `base-uri 'self'`, `form-action 'self'`
 5. **CSRF.** All state-changing endpoints require a matching CSRF token in both a cookie and a request header (double-submit pattern). Token is rotated per session.
 6. **Rate limiting.** `POST /api/auth/login` rate-limited to 10 attempts / 15 minutes / IP in addition to the per-account lockout above. In-memory counter — acceptable because the app is a single node (ADR 0008).
@@ -65,6 +65,6 @@ The decisions below are scoped to what an admin-MVP needs. Audit logging, origin
 
 ## Follow-ups
 
-- Implemented: the `admins`, `sessions`, and `password_resets` tables live in `server/schema/001_init.sql`; the CLI seeding command is `server/seed-admin.ts`; the lockout recovery path is re-running that command over SSM.
+- Implemented: the `admins`, `sessions`, and `password_resets` tables live in `backend/server/schema/001_init.sql`; the CLI seeding command is `backend/server/seed-admin.ts`; the lockout recovery path is re-running that command over SSM.
 - Re-run OWASP's argon2id parameter guidance annually; bump `m` in lockstep with the recommendation.
 - Reopen the audit-log question if the admin set grows beyond ~5, or if an incident forces the conversation.

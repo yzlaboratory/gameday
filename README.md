@@ -27,12 +27,12 @@ Vite proxies `/api` and `/media` to `http://localhost:4322`.
 npm run dev            # Vite dev server
 npm run build          # Production build: SPA → dist/, server → dist-server/
 npm run build:server   # Compile typed server to dist-server/
-npm run dev:api        # Run the TypeScript API server with tsx
+npm run dev:api        # Run the TypeScript API server (backend/server.ts) with tsx
 npm run preview        # Preview the production build
-npm run serve          # Run server.ts with .runtime.env via tsx
+npm run serve          # Run backend/server.ts with .runtime.env via tsx
 npm run seed:demo      # Seed a local demo SQLite DB + media
 npm run backfill       # One-time import of legacy fixture content
-npm run typecheck      # TypeScript check (src/, server, tests, e2e)
+npm run typecheck      # TypeScript check (frontend, backend, tests, e2e)
 npm test               # Vitest unit/browser tests
 npm run test:coverage  # Vitest with coverage
 npm run test:e2e       # Playwright e2e suite (boots its own Express server + temp DB)
@@ -43,11 +43,9 @@ npm run verify:fast    # Faster gate: typecheck + coverage diff
 
 ## Project layout
 
-- `src/` — React app: public pages/components, admin SPA under `src/admin/`, styles, utilities.
-- `server.ts`, `server/` — typed Express server and API routes, SQLite migrations, auth, media pipeline, FuPa and Instagram proxies; compiled to `dist-server/` for production.
-- `scripts/` — E2E wrapper, coverage tooling, local demo seed and legacy backfill scripts.
-- `e2e/` — Playwright specs.
-- `tests/unit/` — Server-side Vitest tests.
+- `frontend/` — React app (`src/`, `index.html`, `public/`), Playwright browser tests (`e2e/`), and pure-logic frontend tests (`tests/`).
+- `backend/` — typed Express server (`server.ts`, `server/`), SQLite migrations, auth, media pipeline, FuPa and Instagram proxies, and backend unit tests (`tests/unit/`); compiled to `dist-server/` for production.
+- `scripts/` — E2E wrapper, coverage tooling, local demo seed and legacy backfill scripts, plus their tests (`scripts/tests/`).
 - `docs/adr/` — Architecture decision records.
 - `infrastructure/` — Terraform for the EC2 host, backups, and Instagram token refresh Lambda; see `infrastructure/RUNBOOK.md`.
 

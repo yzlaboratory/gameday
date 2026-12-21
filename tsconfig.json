@@ -19,16 +19,15 @@
     "allowImportingTsExtensions": true
   },
   "include": [
-    "src",
-    "server.ts",
-    "server",
-    "tests",
-    "e2e",
+    "frontend",
+    "backend",
+    "scripts/tests",
     "playwright.config.ts",
     "vitest.config.ts"
   ],
   "exclude": [
     "dist",
+    "dist-server",
     "node_modules",
     "coverage"
   ]

@@ -5,12 +5,12 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { openDb, dbPath, mediaRoot } from "../server/db.ts";
-import { sanitizeNewsHtml, sanitizeSvg } from "../server/sanitize.ts";
+import { openDb, dbPath, mediaRoot } from "../backend/server/db.ts";
+import { sanitizeNewsHtml, sanitizeSvg } from "../backend/server/sanitize.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const ASSETS = path.join(ROOT, "src", "assets");
+const ASSETS = path.join(ROOT, "frontend", "src", "assets");
 
 const PALETTE_MAP = {
   "bg-neutral-600": "cool-neutral",
@@ -102,7 +102,7 @@ async function backfillNews(db) {
       console.log(`  [skip] news ${slug}`);
       continue;
     }
-    const file = item.imageurl.replace(/^\/src\/assets\//, "");
+    const file = item.imageurl.replace(/^\/?(?:frontend\/)?src\/assets\//, "");
     const mediaId = await ingestMedia(db, "news", file);
     const publishAt = new Date(item.date).toISOString();
     const now = new Date().toISOString();

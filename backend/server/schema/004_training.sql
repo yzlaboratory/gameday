@@ -1,4 +1,4 @@
--- Admin-editable training schedule (replaces hardcoded src/data/training.ts),
+-- Admin-editable training schedule (replaces hardcoded frontend/src/data/training.ts),
 -- so a coaching change does not require a deploy.
 --
 -- No display_order on training_slots: slots within a day always sort by
@@ -34,7 +34,7 @@ CREATE TABLE training_settings (
 INSERT INTO training_settings (id, banner_message, updated_at)
   VALUES (1, NULL, '1970-01-01T00:00:00.000Z');
 
--- Seed from the previously hardcoded src/data/training.ts so a fresh DB
+-- Seed from the previously hardcoded frontend/src/data/training.ts so a fresh DB
 -- ships with the same content the public site has been showing.
 INSERT INTO training_slots
   (group_name, day, time_from, time_to, trainer, phone, visibility, status, created_at, updated_at)

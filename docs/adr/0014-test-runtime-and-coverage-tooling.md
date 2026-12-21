@@ -11,7 +11,7 @@
 
 AI agents are now a meaningful share of code changes in this repo. The current test setup gives agents (and human reviewers) no integrated way to ask "did this change leave anything uncovered?" because:
 
-- Vitest 4 runs in two projects (`node` for `tests/unit/**`, `dom` jsdom for `src/**/*.test.{ts,tsx}`) with no coverage provider configured.
+- Vitest 4 runs in two projects (`node` for `backend/tests/unit/**`, `frontend/tests/**`, and `scripts/tests/**`, `dom` jsdom for `frontend/src/**/*.test.{ts,tsx}`) with no coverage provider configured.
 - Cypress 15 runs 14 e2e specs. `@cypress/code-coverage` is istanbul-based, which does not merge cleanly with V8 coverage from the rest of the stack.
 - The Express server's coverage from real admin flows is not measured at all today; only its `supertest`-driven unit tests are.
 
@@ -22,8 +22,8 @@ The Vitest 4 docs explicitly note that browser mode is *"still in its early stag
 ## Decision
 
 1. **Test runtime split.** Two Vitest projects, replacing the current node/jsdom split. Mechanical rule: a test file imports React → it runs in the **`browser`** project. It does not → it runs in the **`node`** project. No jsdom anywhere.
-   - `node` project: `tests/unit/**/*.test.ts` and any pure-logic test files under `src/**` that contain no JSX.
-   - `browser` project: `src/**/*.test.tsx` (and any `.test.ts` under `src/**` that does import React). Vitest browser mode with the **Playwright provider**, **Chromium** only, headless in CI.
+   - `node` project: `backend/tests/unit/**/*.test.ts`, `frontend/tests/**/*.test.ts` for pure frontend logic, and `scripts/tests/**/*.test.ts` for tooling.
+   - `browser` project: `frontend/src/**/*.test.tsx` (and any `.test.ts` under `frontend/src/**` that does import React). Vitest browser mode with the **Playwright provider**, **Chromium** only, headless in CI.
 2. **e2e runner.** **Playwright**, separate from Vitest. Cypress is retired in full at the end of the migration. Playwright covers admin flows, public-page navigation, routing, and the Instagram proxy.
 3. **Coverage providers, all V8.**
    - Vitest projects: **`vitest-monocart-coverage`** custom provider (so Monocart can merge raw output without a format-conversion step).

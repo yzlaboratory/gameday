@@ -312,7 +312,7 @@ sqlite3 /var/lib/clubsoft/app.db 'SELECT count(*) FROM news;'
 
 ```bash
 cd /opt/clubsoft
-node server/seed-admin.mjs sophisticatedmemento@proton.me sophisticatedmemento@proton.me
+docker compose exec clubsoft node dist-server/server/seed-admin.js sophisticatedmemento@proton.me sophisticatedmemento@proton.me
 ```
 
 (Only after the admin-mvp branch is merged and deployed.)
@@ -323,7 +323,7 @@ node server/seed-admin.mjs sophisticatedmemento@proton.me sophisticatedmemento@p
 cd /opt/clubsoft
 DB_PATH=/var/lib/clubsoft/app.db \
 MEDIA_ROOT=/var/lib/clubsoft/media \
-node scripts/backfill.mjs
+npx tsx scripts/backfill.mjs
 ```
 
 Idempotent — re-runs log `[skip]` for every row.

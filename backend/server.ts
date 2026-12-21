@@ -26,10 +26,7 @@ import vorstandRoutes from "./server/routes/vorstand.ts";
 import trainingRoutes from "./server/routes/training.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootDir =
-  path.basename(__dirname) === "dist-server"
-    ? path.resolve(__dirname, "..")
-    : __dirname;
+const rootDir = path.resolve(__dirname, "..");
 const app = express();
 const PORT = process.env.PORT || 4321;
 

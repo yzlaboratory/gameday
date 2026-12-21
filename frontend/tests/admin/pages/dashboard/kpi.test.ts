@@ -7,8 +7,8 @@ import {
   viewsSubline,
   vorstandKpi,
   vorstandSubline,
-} from "../../../../../src/admin/pages/dashboard/kpi";
-import type { News, Sponsor, Vorstand } from "../../../../../src/admin/types";
+} from "../../../../src/admin/pages/dashboard/kpi";
+import type { News, Sponsor, Vorstand } from "../../../../src/admin/types";
 
 function n(status: News["status"], rest: Partial<News> = {}): News {
   return {

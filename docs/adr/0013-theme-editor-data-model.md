@@ -11,7 +11,7 @@
 
 Phase 5 of the admin redesign introduces three net-new entity screens — Events, Members, Theme — each gated on its own data-model decision. This ADR resolves Theme.
 
-The theme editor in the former design prototype (`design/design_source/screens-theme.jsx`, removed from the repo) looked like a CMS-style settings page: pick palette, pick fonts, pick density, click "Übernehmen & veröffentlichen". The button suggests there is something to publish *to*. There isn't — not yet. The public site (`src/styles/global.css`, the existing components) bakes a fixed dark palette and Inter/Material-Symbols typography directly into Tailwind v4 theme tokens. There is no token layer that reads from a server-supplied theme. Decision 4 in the implementation plan deliberately deferred the public-site visual rework to a separate effort after the admin lands.
+The theme editor in the former design prototype (`design/design_source/screens-theme.jsx`, removed from the repo) looked like a CMS-style settings page: pick palette, pick fonts, pick density, click "Übernehmen & veröffentlichen". The button suggests there is something to publish *to*. There isn't — not yet. The public site (`frontend/src/styles/global.css`, the existing components) bakes a fixed dark palette and Inter/Material-Symbols typography directly into Tailwind v4 theme tokens. There is no token layer that reads from a server-supplied theme. Decision 4 in the implementation plan deliberately deferred the public-site visual rework to a separate effort after the admin lands.
 
 This creates a sequencing question: do we
 
@@ -100,6 +100,6 @@ The former `design/IMPLEMENTATION_PLAN.md` Decision 3 already picked **(A)** ("t
 
 ## Follow-ups
 
-- Land the `/admin/theme` screen wired to the `localStorage` draft, removing the `soon: true` flag from the `theme` sidebar entry in `src/admin/shell/Sidebar.tsx`.
+- Land the `/admin/theme` screen wired to the `localStorage` draft, removing the `soon: true` flag from the `theme` sidebar entry in `frontend/src/admin/shell/Sidebar.tsx`.
 - When the public-site rework is scheduled: write the migration for the `theme_settings` table, add `GET`/`PUT /api/admin/theme`, port the editor to read/write through the API, and write a one-time client-side step that imports any existing `localStorage` draft into the server on first load post-deploy.
 - Audit the four palette token sets (`editorial`, `navy`, `kiosk`, `moss`) for AA contrast against their `ink` and `paper` pairs before they ship as published options. The MVP only previews them; the rework actually exposes them to visitors and that bar is higher.

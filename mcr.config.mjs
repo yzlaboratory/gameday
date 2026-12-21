@@ -18,7 +18,7 @@ export default {
     if (path.includes("/coverage/")) return false;
     if (/\.test\.(t|j)sx?$/.test(path)) return false;
     return (
-      /^(src|server|scripts)\//.test(path) ||
+      /^(frontend|backend|scripts)\//.test(path) ||
       path.startsWith("./") ||
       !path.startsWith("/")
     );

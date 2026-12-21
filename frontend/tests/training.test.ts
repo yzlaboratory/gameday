@@ -4,7 +4,7 @@ import {
   telHref,
   trainingDaysInOrder,
   type TrainingSlot,
-} from "../../src/data/training";
+} from "../src/data/training";
 
 const SAMPLE: TrainingSlot[] = [
   {

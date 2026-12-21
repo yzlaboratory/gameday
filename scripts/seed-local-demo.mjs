@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { openDb } from "../server/db.ts";
+import { openDb } from "../backend/server/db.ts";
 
 const DB_PATH = process.env.DB_PATH ?? "/tmp/clubsoft-local/app.db";
 const MEDIA_ROOT = process.env.MEDIA_ROOT ?? "/tmp/clubsoft-local/media";
@@ -68,14 +68,14 @@ function insertMedia({ uuid, ext, kind }, mime) {
 const now = new Date().toISOString();
 
 const sponsorAssets = [
-  { rel: "src/assets/logos/allianz.png", ext: "png", mime: "image/png", name: "Allianz", url: "https://www.allianz.de", palette: "transparent", weight: 80, ownBg: false },
-  { rel: "src/assets/logos/bestattungengiebel.png", ext: "png", mime: "image/png", name: "Bestattungen Giebel", url: "https://www.giebel-bestattungen.de", palette: "warm-neutral", weight: 40, ownBg: true },
-  { rel: "src/assets/logos/bikesportscheid.png", ext: "png", mime: "image/png", name: "Bikesport Scheid", url: "https://www.bikesport-scheid.de", palette: "transparent", weight: 30, ownBg: false },
-  { rel: "src/assets/logos/falk.jpeg", ext: "jpeg", mime: "image/jpeg", name: "Falk", url: "https://example.com", palette: "warm-neutral", weight: 20, ownBg: true },
-  { rel: "src/assets/logos/glaab.png", ext: "png", mime: "image/png", name: "Glaab", url: "https://example.com", palette: "transparent", weight: 60, ownBg: false },
-  { rel: "src/assets/logos/grohs-thewes.png", ext: "png", mime: "image/png", name: "Grohs-Thewes", url: "https://example.com", palette: "transparent", weight: 50, ownBg: false },
-  { rel: "src/assets/logos/hjm.png", ext: "png", mime: "image/png", name: "HJM", url: "https://example.com", palette: "transparent", weight: 25, ownBg: false },
-  { rel: "src/assets/logos/horreum.png", ext: "png", mime: "image/png", name: "Horreum", url: "https://example.com", palette: "transparent", weight: 35, ownBg: false },
+  { rel: "frontend/src/assets/logos/allianz.png", ext: "png", mime: "image/png", name: "Allianz", url: "https://www.allianz.de", palette: "transparent", weight: 80, ownBg: false },
+  { rel: "frontend/src/assets/logos/bestattungengiebel.png", ext: "png", mime: "image/png", name: "Bestattungen Giebel", url: "https://www.giebel-bestattungen.de", palette: "warm-neutral", weight: 40, ownBg: true },
+  { rel: "frontend/src/assets/logos/bikesportscheid.png", ext: "png", mime: "image/png", name: "Bikesport Scheid", url: "https://www.bikesport-scheid.de", palette: "transparent", weight: 30, ownBg: false },
+  { rel: "frontend/src/assets/logos/falk.jpeg", ext: "jpeg", mime: "image/jpeg", name: "Falk", url: "https://example.com", palette: "warm-neutral", weight: 20, ownBg: true },
+  { rel: "frontend/src/assets/logos/glaab.png", ext: "png", mime: "image/png", name: "Glaab", url: "https://example.com", palette: "transparent", weight: 60, ownBg: false },
+  { rel: "frontend/src/assets/logos/grohs-thewes.png", ext: "png", mime: "image/png", name: "Grohs-Thewes", url: "https://example.com", palette: "transparent", weight: 50, ownBg: false },
+  { rel: "frontend/src/assets/logos/hjm.png", ext: "png", mime: "image/png", name: "HJM", url: "https://example.com", palette: "transparent", weight: 25, ownBg: false },
+  { rel: "frontend/src/assets/logos/horreum.png", ext: "png", mime: "image/png", name: "Horreum", url: "https://example.com", palette: "transparent", weight: 35, ownBg: false },
 ];
 
 let order = 0;
@@ -92,9 +92,9 @@ for (const s of sponsorAssets) {
 }
 
 const portraitCandidates = [
-  "src/assets/annetreib.jpeg",
-  "src/assets/bruno.png",
-  "src/assets/britz.png",
+  "frontend/src/assets/annetreib.jpeg",
+  "frontend/src/assets/bruno.png",
+  "frontend/src/assets/britz.png",
 ];
 const vorstandPeople = [
   { name: "Anne Treib", role: "1. Vorsitzende", email: "anne.treib@example.com", phone: "0151 0000 0001" },
@@ -122,10 +122,10 @@ for (let i = 0; i < vorstandPeople.length; i++) {
 }
 
 const newsImages = [
-  "src/assets/background.svg",
-  "src/assets/annetreib.jpeg",
-  "src/assets/bruno.png",
-  "src/assets/britz.png",
+  "frontend/src/assets/background.svg",
+  "frontend/src/assets/annetreib.jpeg",
+  "frontend/src/assets/bruno.png",
+  "frontend/src/assets/britz.png",
 ];
 const newsItems = [
   { slug: "saisonstart-2026", title: "Saisonstart 2026: Alle Mannschaften zurück auf dem Platz", tag: "MANNSCHAFT", short: "Nach kurzer Sommerpause läuft das Training wieder. Alle Teams stehen bereit für die neue Spielzeit." },

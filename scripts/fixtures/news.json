@@ -7,7 +7,7 @@
         "short": "Die neue Webseite befindet sich noch in der Entwicklung. Dementsprechend werden regelmäßig in den kommenden Wochen neue Features und Änderungen eingespielt.",
         "long": "Die neue Webseite befindet sich noch in der Entwicklung. Dementsprechend werden regelmäßig in den kommenden Wochen neue Features und Änderungen eingespielt. Die nächsten wichtigen Features sind Kontaktseite, Spieltagskalender, Tabelle und Kader.",
         "date": "2025-02-20",
-        "imageurl": "/src/assets/code.jpg"
+        "imageurl": "/frontend/src/assets/code.jpg"
     },
     {
         "id": 2,
@@ -17,7 +17,7 @@
         "short": "Bald ist es wieder soweit. Der diesjährige Fasend-Dreikampf steht schon wieder vor der Tür. Am 01.03.25 in der Don-Bosco-Halle Thalexweiler. Los geht's um 12:30 Uhr. \nWie gewohnt werden pro Team 4 Spieler benötigt. Die Disziplinen sind Mini-Tischtennis, Dosenwerfen und Leiter-Golf. Anmeldungen mit dem jeweiligen Team-Namen werden ab sofort gerne via Social-Media Kanälen oder von unseren Vorstandsmitgliedern entgegengenommen. Anmeldeschluss ist der 23.02.25. Für Speis und Trank ist wie immer ebenfalls bestens gesorgt. \nWir freuen uns auf euch! ",
         "long": "Bald ist es wieder soweit. Der diesjährige Fasend-Dreikampf steht schon wieder vor der Tür. Am 01.03.25 in der Don-Bosco-Halle Thalexweiler. Los geht's um 12:30 Uhr. \nWie gewohnt werden pro Team 4 Spieler benötigt. Die Disziplinen sind Mini-Tischtennis, Dosenwerfen und Leiter-Golf. Anmeldungen mit dem jeweiligen Team-Namen werden ab sofort gerne via Social-Media Kanälen oder von unseren Vorstandsmitgliedern entgegengenommen. Anmeldeschluss ist der 23.02.25. Für Speis und Trank ist wie immer ebenfalls bestens gesorgt. \nWir freuen uns auf euch! ",
         "date": "2025-01-24",
-        "imageurl": "/src/assets/newsimage1.png"
+        "imageurl": "/frontend/src/assets/newsimage1.png"
     },
     {
         "id": 3,
@@ -27,7 +27,7 @@
         "short": "SERVUS ihr coolen Leute da draußen! Nicht mehr lange bis zum Fünfkampf! Yes! \n Trommelt euch zu SECHST zusammen und meldet euch (zum Beispiel hier) an! Eure Teams dürfen natürlich auch gemischt sein ✌🏽 Fußball kann gespielt werden, muss aber nicht! Dein Team entscheidet selbst! 💥 Es gibt für euch eine leckere Auswahl an Getränken und Essen. Auch für Kinder ist einiges im Angebot (Wasserspiele, Cub, Sackloch, Wurfspiele etc). Noch Fragen? Immer her damit",
         "long": "SERVUS ihr coolen Leute da draußen! Nicht mehr lange bis zum Fünfkampf! Yes! \n Trommelt euch zu SECHST zusammen und meldet euch (zum Beispiel hier) an! Eure Teams dürfen natürlich auch gemischt sein ✌🏽 Fußball kann gespielt werden, muss aber nicht! Dein Team entscheidet selbst! 💥 Es gibt für euch eine leckere Auswahl an Getränken und Essen. Auch für Kinder ist einiges im Angebot (Wasserspiele, Cub, Sackloch, Wurfspiele etc). Noch Fragen? Immer her damit",
         "date": "2025-05-07",
-        "imageurl": "/src/assets/fuenfkampf25.jpg"
+        "imageurl": "/frontend/src/assets/fuenfkampf25.jpg"
     },
     {
         "id": 4,
@@ -37,7 +37,7 @@
         "short": "Nächste Woche ist wieder Kirmes in Thalexweiler. Wie in den vorherigen Jahren kümmert sich der Sportverein wieder um den Bierstand. Der Boule Club ist am Rostwurststand zu finden, die Interessengemeinschaft \"Gemeinsam für Exweller\n am Weinstand, der Musikverein bietet Frühlingsrollen an und der Turnverein Cocktails. Ein großes Dankeschön geht auch von uns aus schon vorab an die Werbeagentur MW Konzept für die tollen Plakate und Printmedien. Wir sehen uns !",
         "long": "Nächste Woche ist wieder Kirmes in Thalexweiler. Wie in den vorherigen Jahren kümmert sich der Sportverein wieder um den Bierstand. Der Boule Club ist am Rostwurststand zu finden, die Interessengemeinschaft \"Gemeinsam für Exweller\n am Weinstand, der Musikverein bietet Frühlingsrollen an und der Turnverein Cocktails. Ein großes Dankeschön geht auch von uns aus schon vorab an die Werbeagentur MW Konzept für die tollen Plakate und Printmedien. Wir sehen uns !",
         "date": "2025-06-12",
-        "imageurl": "/src/assets/kirmes25.jpg"
+        "imageurl": "/frontend/src/assets/kirmes25.jpg"
     },
     {
         "id": 5,
@@ -47,7 +47,7 @@
         "short": "Bald ist wieder Dreikampf in Thalexweiler. Wie in den vorherigen Jahren gibt es in der Don Bosco Halle in Thalexweiler samstags wieder den Dreikampf mit Minitischtennis, Dosenwerfen und Leitergolf. Anmeldungen bitte bis zum 10.02 über Instagram oder telefonisch per 015152585535. Wir freuen uns auf euch!",
         "long": "Bald ist wieder Dreikampf in Thalexweiler. Wie in den vorherigen Jahren gibt es in der Don Bosco Halle in Thalexweiler samstags wieder den Dreikampf mit Minitischtennis, Dosenwerfen und Leitergolf. Anmeldungen bitte bis zum 10.02 über Instagram oder telefonisch per 015152585535. Wir freuen uns auf euch!",
         "date": "2026-01-28",
-        "imageurl": "/src/assets/dreikampf26.jpeg"
+        "imageurl": "/frontend/src/assets/dreikampf26.jpeg"
     },
     {
         "id": 6,
@@ -57,6 +57,6 @@
         "short": "Unser Verein steht an einem Wendepunkt. Ohne zusätzliche Unterstützung im Vorstand und im Ehrenamt wird unser Verein in seiner jetzigen Form keine Zukunft haben. Wir suchen Menschen, die bereit sind, Verantwortung zu übernehmen – egal ob Mitglied oder nicht, jung oder erfahren. Melde dich bei Björn Perius (01773448469) oder Matthias Heinrich (015115607391). Jetzt ist der Moment!",
         "long": "Unser Fußballverein steht an einem Wendepunkt. Sportlich und strukturell befinden wir uns in einer schwierigen Lage.\n\nWas das konkret bedeutet: Ohne zusätzliche Unterstützung im Vorstand und im Ehrenamt wird unser Verein in seiner jetzigen Form keine Zukunft haben. So ehrlich und deutlich müssen wir es sagen. Dabei geht es nicht um Schuld oder Versäumnisse der Vergangenheit – sondern um Verantwortung für die Zukunft.\n\nWir suchen Menschen, die bereit sind, Verantwortung zu übernehmen und sich im Vorstand zu engagieren oder den Verein ehrenamtlich zu unterstützen ohne ein Amt zu übernehmen.\n\nEgal ob: Mitglied oder Nichtmitglied, weiblich, männlich, divers, jung oder erfahren, mit viel oder wenig Vorwissen.\n\nWas zählt, ist Bereitschaft, Zuverlässigkeit und der Wunsch, unseren Verein am Leben zu halten.\n\nEin Fußballverein ist mehr als 90 Minuten am Wochenende. Er ist Gemeinschaft, Jugendarbeit, Ehrenamt, Heimat. Viele von uns sind hier groß geworden – jetzt braucht der Verein Menschen, die ihm etwas zurückgeben.\n\nNiemand muss alles können. Aufgaben können verteilt, Strukturen gemeinsam aufgebaut und Wissen weitergegeben werden. Aber ohne engagierte Menschen im Vorstand geht es nicht.\n\nWenn du dir vorstellen kannst, mitzugestalten, Verantwortung zu übernehmen oder einfach erst einmal unverbindlich ins Gespräch zu gehen, dann melde dich bitte bei uns.\n\nJetzt ist der Moment, etwas zu bewegen. Jetzt entscheidet sich, ob unser Verein eine Zukunft hat.\n\nKontakte: Björn Perius (01773448469), Matthias Heinrich (015115607391)\n\nWir zählen auf euch.",
         "date": "2026-03-22",
-        "imageurl": "/src/assets/logo.svg"
+        "imageurl": "/frontend/src/assets/logo.svg"
     }
 ]

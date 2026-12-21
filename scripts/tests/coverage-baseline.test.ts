@@ -13,7 +13,7 @@ import {
   readBaseline,
   writeBaseline,
   resetBaseline,
-} from "../../scripts/coverage-baseline.mjs";
+} from "../coverage-baseline.mjs";
 
 let dir: string;
 let cachePath: string;

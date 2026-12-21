@@ -3,7 +3,7 @@ import {
   bestPortrait,
   bestSponsorLogo,
   newsImage,
-} from "../../src/utilities/publicData";
+} from "../src/utilities/publicData";
 
 const media = (variants: Record<string, string>) => ({
   id: 1,

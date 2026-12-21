@@ -15,7 +15,7 @@ Versioning, originally listed in the original MVP outline and in B4, is cut from
 
 ## Decision
 
-1. **Editor library.** Structured block editor on the admin SPA (`src/admin/pages/news-editor/`), shipped in place of the originally planned TipTap rich-text editor. Authors compose a list of typed blocks (`heading`, `lead`, `paragraph`, `image`, `quote`, `callout`), stored as `blocks_json`; the server compiles and sanitizes them into `long_html` on every write. Block validation lives in `server/news-blocks.ts` (`blocksSchema`).
+1. **Editor library.** Structured block editor on the admin SPA (`frontend/src/admin/pages/news-editor/`), shipped in place of the originally planned TipTap rich-text editor. Authors compose a list of typed blocks (`heading`, `lead`, `paragraph`, `image`, `quote`, `callout`), stored as `blocks_json`; the server compiles and sanitizes them into `long_html` on every write. Block validation lives in `backend/server/news-blocks.ts` (`blocksSchema`).
 2. **Server-side HTML sanitization.** `sanitize-html` (Node library) with an allowlist matching compiled blocks: `p`, `h1`–`h3`, `strong`, `em`, `ul`, `ol`, `li`, `a`, `blockquote`, `cite`, `img`, `figure`, `figcaption`, `aside`, `span`, `br`. Allowed attributes: `href`/`rel`/`target` on `<a>` (http/https/mailto schemes only), `src`/`alt`/`width`/`height` on `<img>`, and restricted classes (`lead`, `callout*`, `credit`). All other tags and attributes are stripped silently. Sanitization runs on every write; the stored HTML is assumed safe to render without further escaping.
 3. **Image upload pipeline.**
    - **Accepted formats:** PNG, JPEG, WebP. SVG rejected for news images (XSS vector; not needed in this context).
@@ -53,7 +53,7 @@ Versioning, originally listed in the original MVP outline and in B4, is cut from
    Indexes: `news(status, publish_at)` for the publish-schedule sweep; `news(slug)` is already unique.
 5. **Scheduled publish.** A lightweight in-process tick (every 60 s) runs `UPDATE news SET status='published' WHERE status='scheduled' AND publish_at <= now`. No separate worker in the MVP.
 6. **Soft delete.** `status='deleted'` hides the row from list views except the `Papierkorb` filter. Hard delete from the Papierkorb removes the row; media blobs are deleted separately through the media API, which refuses to delete an asset while any news, sponsor, or Vorstand row still references it.
-7. **One-time backfill script.** `scripts/backfill.mjs` reads the legacy fixture at `scripts/fixtures/news.json`, copies each referenced image from `src/assets/` into the media store (running it through the `sharp` variant pipeline), and inserts rows into `news` and `media`. The `long` field is sanitized through the same pipeline during the copy, and `server/db.ts` backfills `blocks_json` for legacy rows via `htmlToBlocks`. Old slugs survive because `news.slug` carries them forward.
+7. **One-time backfill script.** `scripts/backfill.mjs` reads the legacy fixture at `scripts/fixtures/news.json`, copies each referenced image from `frontend/src/assets/` into the media store (running it through the `sharp` variant pipeline), and inserts rows into `news` and `media`. The `long` field is sanitized through the same pipeline during the copy, and `backend/server/db.ts` backfills `blocks_json` for legacy rows via `htmlToBlocks`. Old slugs survive because `news.slug` carries them forward.
 
 ## Alternatives considered
 
@@ -87,6 +87,6 @@ Versioning, originally listed in the original MVP outline and in B4, is cut from
 ## Follow-ups
 
 - Land the first migration with the `news` and `media` tables and the unique-slug constraint.
-- Implemented: block schema, compiler, sanitizer, and backfill live in `server/news-blocks.ts`, `server/sanitize.ts`, and `scripts/backfill.mjs`. The admin editor lives in `src/admin/pages/news-editor/`.
+- Implemented: block schema, compiler, sanitizer, and backfill live in `backend/server/news-blocks.ts`, `backend/server/sanitize.ts`, and `scripts/backfill.mjs`. The admin editor lives in `frontend/src/admin/pages/news-editor/`.
 - Reconsider versioning if an admin complains about undo more than once. Keep the schema open to an `news_versions` table without migrating toward it pre-emptively.
 - Reconsider S3 + CDN for media only when bandwidth or disk pressure on the EBS volume becomes real.

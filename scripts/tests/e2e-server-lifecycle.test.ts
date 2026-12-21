@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync, existsSync, mkdirSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { EventEmitter } from "node:events";
-import { runE2eServer } from "../../scripts/e2e-server-lifecycle.mjs";
+import { runE2eServer } from "../e2e-server-lifecycle.mjs";
 
 class FakeChild extends EventEmitter {
   killed: NodeJS.Signals | null = null;

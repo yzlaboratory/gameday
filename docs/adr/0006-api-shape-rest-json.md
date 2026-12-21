@@ -52,4 +52,4 @@ The backend exposes a **plain REST/JSON** API under `/api/*`, following conventi
 
 - Write a short style guide in the backend README: URL conventions, error envelope, auth header placement, pagination shape. One page.
 - Decide request validation library at backend landing time (zod is the obvious default). Small ADR or a README note.
-- Put the shared `types/` module in `src/` until a separate package is justified. Do not publish to npm for internal use only.
+- Put the shared `types/` module in `frontend/src/` until a separate package is justified. Do not publish to npm for internal use only.

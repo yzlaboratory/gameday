@@ -13,12 +13,12 @@ The site currently carries all its content in the source tree:
 
 | What | Where it lives today |
 |---|---|
-| News articles | `src/data/news.json` (static JSON imported at build time) |
-| Sponsors + `money` weights | `src/utilities/sponsors.ts` (hardcoded TS object; image imports) |
-| Vorstand (board members) | `src/components/VorstandSection.tsx` (hardcoded TS array) |
-| Impressum | `src/pages/ImpressumPage.tsx` (hardcoded JSX) |
-| Datenschutzerklärung | `src/pages/DatenschutzPage.tsx` (hardcoded HTML string) |
-| Images referenced by the above | `src/assets/**` resolved via `import.meta.glob` at build |
+| News articles | `frontend/src/data/news.json` (static JSON imported at build time) |
+| Sponsors + `money` weights | `frontend/src/utilities/sponsors.ts` (hardcoded TS object; image imports) |
+| Vorstand (board members) | `frontend/src/components/VorstandSection.tsx` (hardcoded TS array) |
+| Impressum | `frontend/src/pages/ImpressumPage.tsx` (hardcoded JSX) |
+| Datenschutzerklärung | `frontend/src/pages/DatenschutzPage.tsx` (hardcoded HTML string) |
+| Images referenced by the above | `frontend/src/assets/**` resolved via `import.meta.glob` at build |
 
 Consequences observed:
 
@@ -36,7 +36,7 @@ Specifically:
 
 1. **Database** (per ADR 0007): a single relational datastore (SQLite on the app host's EBS volume) becomes the source of truth for news, sponsors, Vorstand members, training schedule, legal pages, and admin records. Engine and topology choices live in ADRs 0007 and 0008.
 
-2. **Backend (CRUD).** The existing Express app (`server.ts`, typed TypeScript compiled to `dist-server/`) grows a versioned API surface for news, sponsors, Vorstand, training, and media. API shape (REST/JSON) is fixed in ADR 0006. Public reads are served from SQLite with no CDN (ADR 0008); writes are authenticated (per ADR 0009) and audit logging was explicitly deferred in ADR 0009. Media (images) is stored on the app host's EBS volume under `MEDIA_ROOT` (`/var/lib/clubsoft/media`) and referenced through stable ids; uploads go through the admin media API with server-side sanitization/variant generation (ADR 0010).
+2. **Backend (CRUD).** The existing Express app (`backend/server.ts`, typed TypeScript compiled to `dist-server/`) grows a versioned API surface for news, sponsors, Vorstand, training, and media. API shape (REST/JSON) is fixed in ADR 0006. Public reads are served from SQLite with no CDN (ADR 0008); writes are authenticated (per ADR 0009) and audit logging was explicitly deferred in ADR 0009. Media (images) is stored on the app host's EBS volume under `MEDIA_ROOT` (`/var/lib/clubsoft/media`) and referenced through stable ids; uploads go through the admin media API with server-side sanitization/variant generation (ADR 0010).
 
 3. **Admin UI.** A single-page admin area under `/admin` implements the auth, news, sponsor, and Vorstand editor flows. The UI consumes only the backend API — no direct DB access from the browser, no shared secrets in the client bundle.
 
