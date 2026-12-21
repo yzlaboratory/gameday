@@ -211,7 +211,7 @@ describe("runE2eServer", () => {
       dumpDir,
       timeoutMs: 1000,
       readyTimeoutMs: 1000,
-      spawn: (_cmd, _args, opts) => {
+      spawn: (_cmd: string, _args: string[], opts?: { env?: NodeJS.ProcessEnv }) => {
         observedEnv = opts?.env as NodeJS.ProcessEnv | undefined;
         return child as any;
       },

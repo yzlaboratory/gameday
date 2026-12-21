@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-import { validatePassword, hashPassword, attemptLogin, loadSession, destroySession, TIMINGS } from "../../server/auth.mjs";
+import { validatePassword, hashPassword, attemptLogin, loadSession, destroySession, TIMINGS } from "../../server/auth.ts";
 
 function bootstrap() {
   const db = new Database(":memory:");
@@ -50,6 +50,7 @@ describe("attemptLogin", () => {
       "correct horse battery staple !!",
     );
     expect(r.ok).toBe(true);
+    if (!r.ok) throw new Error("login failed");
     expect(r.session.id).toHaveLength(64);
     expect(r.session.csrf).toHaveLength(64);
   });
@@ -57,6 +58,7 @@ describe("attemptLogin", () => {
   it("rejects unknown email", async () => {
     const r = await attemptLogin(db, "nobody@example.org", "whatever");
     expect(r.ok).toBe(false);
+    if (r.ok) throw new Error("login unexpectedly succeeded");
     expect(r.reason).toBe("invalid");
   });
 
@@ -66,6 +68,7 @@ describe("attemptLogin", () => {
     }
     const r = await attemptLogin(db, "geschaeftsfuehrer@example.org", "correct horse battery staple !!");
     expect(r.ok).toBe(false);
+    if (r.ok) throw new Error("login unexpectedly succeeded");
     expect(r.reason).toBe("locked");
   });
 });
@@ -75,6 +78,7 @@ describe("session lifecycle", () => {
     const db = bootstrap();
     await seedAdmin(db, "a@example.org", "correct horse battery staple !!");
     const login = await attemptLogin(db, "a@example.org", "correct horse battery staple !!");
+    if (!login.ok) throw new Error("login failed");
     const past = new Date(Date.now() - TIMINGS.ABSOLUTE_MS - 1000).toISOString();
     db.prepare("UPDATE sessions SET created_at = ?, last_seen = ? WHERE id = ?").run(
       past,
@@ -90,6 +94,7 @@ describe("session lifecycle", () => {
     const db = bootstrap();
     await seedAdmin(db, "a@example.org", "correct horse battery staple !!");
     const login = await attemptLogin(db, "a@example.org", "correct horse battery staple !!");
+    if (!login.ok) throw new Error("login failed");
     destroySession(db, login.session.id);
     expect(db.prepare("SELECT id FROM sessions WHERE id = ?").get(login.session.id)).toBeUndefined();
   });

@@ -2,7 +2,7 @@
 import { test as base, expect } from "@playwright/test";
 import { addCoverageReport } from "monocart-reporter";
 
-const test = base.extend({
+const test = base.extend<{ autoCoverage: undefined }>({
   autoCoverage: [
     async ({ page, browserName }, use) => {
       const isChromium = browserName === "chromium";
@@ -13,7 +13,7 @@ const test = base.extend({
         ]);
       }
 
-      await use("autoCoverage");
+      await use(undefined);
 
       if (isChromium) {
         const [jsCoverage] = await Promise.all([

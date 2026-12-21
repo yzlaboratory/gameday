@@ -5,10 +5,10 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import authRoutes from "../../server/routes/auth.mjs";
-import mediaRoutes from "../../server/routes/media.mjs";
-import { sessionMiddleware } from "../../server/middleware.mjs";
-import { hashPassword, createSession } from "../../server/auth.mjs";
+import authRoutes from "../../server/routes/auth.ts";
+import mediaRoutes from "../../server/routes/media.ts";
+import { sessionMiddleware } from "../../server/middleware.ts";
+import { hashPassword, createSession } from "../../server/auth.ts";
 
 const mediaTmp = fs.mkdtempSync(path.join(os.tmpdir(), "clubsoft-media-test-"));
 process.env.MEDIA_ROOT = mediaTmp;

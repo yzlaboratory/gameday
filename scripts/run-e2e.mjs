@@ -72,8 +72,8 @@ const baseUrl = `http://localhost:${PORT}`;
 
 if (process.env.E2E_SKIP_PUBLIC_SEED !== "1") {
   const seedPublic = spawnSync(
-    "node",
-    [resolve(repoRoot, "scripts", "seed-local-demo.mjs")],
+    process.execPath,
+    ["--import", "tsx", resolve(repoRoot, "scripts", "seed-local-demo.mjs")],
     {
       cwd: repoRoot,
       stdio: "inherit",
@@ -94,8 +94,8 @@ const adminEmail = process.env.PLAYWRIGHT_ADMIN_EMAIL;
 const adminPassword = process.env.PLAYWRIGHT_ADMIN_PASSWORD;
 if (adminEmail && adminPassword) {
   const seedResult = spawnSync(
-    "node",
-    [resolve(repoRoot, "server", "seed-admin.mjs"), adminEmail, adminPassword],
+    process.execPath,
+    ["--import", "tsx", resolve(repoRoot, "server", "seed-admin.ts"), adminEmail, adminPassword],
     {
       cwd: repoRoot,
       stdio: "inherit",
@@ -153,8 +153,8 @@ async function runPlaywright() {
 }
 
 const result = await runE2eServer({
-  command: "node",
-  args: [resolve(repoRoot, "scripts", "e2e-server-entry.mjs")],
+  command: process.execPath,
+  args: ["--import", "tsx", resolve(repoRoot, "scripts", "e2e-server-entry.mjs")],
   env: {
     PORT,
     DB_PATH: resolve(dataDir, "app.db"),

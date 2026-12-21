@@ -8,7 +8,7 @@ import {
   injectMeta,
   resolvePageMeta,
   sitemapXml,
-} from "../../server/site-meta.mjs";
+} from "../../server/site-meta.ts";
 
 const template = fs.readFileSync(
   path.resolve(__dirname, "../../index.html"),
@@ -83,35 +83,35 @@ describe("resolvePageMeta", () => {
       news: base,
       heroVariants: { "800w": "/media/800.webp", "1600w": "" },
     });
-    expect(withW800.image).toBe(`${SITE_ORIGIN}/media/800.webp`);
+    expect(withW800!.image).toBe(`${SITE_ORIGIN}/media/800.webp`);
 
     const withFallback = resolvePageMeta({
       pathname: "/news/foo",
       news: base,
       heroVariants: { fallbackJpg: "https://cdn.example/x.jpg" },
     });
-    expect(withFallback.image).toBe("https://cdn.example/x.jpg");
+    expect(withFallback!.image).toBe("https://cdn.example/x.jpg");
 
     const withSvgOnly = resolvePageMeta({
       pathname: "/news/foo",
       news: base,
       heroVariants: { svg: "/media/x.svg" },
     });
-    expect(withSvgOnly.image).toBe(`${SITE_ORIGIN}/og-image.png`);
+    expect(withSvgOnly!.image).toBe(`${SITE_ORIGIN}/og-image.png`);
 
     const withoutHero = resolvePageMeta({
       pathname: "/news/foo",
       news: base,
       heroVariants: null,
     });
-    expect(withoutHero.image).toBe(`${SITE_ORIGIN}/og-image.png`);
+    expect(withoutHero!.image).toBe(`${SITE_ORIGIN}/og-image.png`);
 
     const relativeHero = resolvePageMeta({
       pathname: "/news/foo",
       news: base,
       heroVariants: { "800w": "media/relative.webp" },
     });
-    expect(relativeHero.image).toBe(`${SITE_ORIGIN}/media/relative.webp`);
+    expect(relativeHero!.image).toBe(`${SITE_ORIGIN}/media/relative.webp`);
   });
 
   it("returns a noindex meta for an unknown news slug", () => {

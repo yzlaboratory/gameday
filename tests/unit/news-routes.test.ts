@@ -4,12 +4,12 @@ import cookieParser from "cookie-parser";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-import authRoutes from "../../server/routes/auth.mjs";
-import newsRoutes from "../../server/routes/news.mjs";
-import sponsorRoutes from "../../server/routes/sponsors.mjs";
-import vorstandRoutes from "../../server/routes/vorstand.mjs";
-import { sessionMiddleware } from "../../server/middleware.mjs";
-import { hashPassword } from "../../server/auth.mjs";
+import authRoutes from "../../server/routes/auth.ts";
+import newsRoutes from "../../server/routes/news.ts";
+import sponsorRoutes from "../../server/routes/sponsors.ts";
+import vorstandRoutes from "../../server/routes/vorstand.ts";
+import { sessionMiddleware } from "../../server/middleware.ts";
+import { hashPassword } from "../../server/auth.ts";
 
 function app(db: any) {
   const a = express();

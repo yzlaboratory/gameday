@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bucketForPath, utcDay, TAB_BUCKETS } from "../../server/tab-views.mjs";
+import { bucketForPath, utcDay, TAB_BUCKETS } from "../../server/tab-views.ts";
 
 describe("bucketForPath", () => {
   it("maps the public tabs and article paths to buckets", () => {

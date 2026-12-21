@@ -1,6 +1,7 @@
-import express from "express";
+import express, { type Response, type Router } from "express";
 import { z } from "zod";
-import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.mjs";
+import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
+import type { Db, TrainingSettingsRow, TrainingSlotRow } from "../types.ts";
 
 const STATUSES = ["active", "hidden", "archived"];
 const DAYS = [
@@ -11,15 +12,15 @@ const DAYS = [
   "Freitag",
   "Samstag",
   "Sonntag",
-];
+] as const;
 const VISIBILITIES = [
   "offen für Gäste",
   "Anmeldung erforderlich",
   "nur Mitglieder",
-];
+] as const;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-function toPublic(row) {
+function toPublic(row: TrainingSlotRow) {
   return {
     id: row.id,
     group: row.group_name,
@@ -35,14 +36,14 @@ function toPublic(row) {
   };
 }
 
-function toBanner(row) {
+function toBanner(row: TrainingSettingsRow | undefined) {
   return {
     message: row?.banner_message ?? null,
     updatedAt: row?.updated_at ?? null,
   };
 }
 
-export default function trainingRoutes(db) {
+export default function trainingRoutes(db: Db): Router {
   const router = express.Router();
 
   const slotSchema = z.object({
@@ -56,7 +57,7 @@ export default function trainingRoutes(db) {
     status: z.enum(STATUSES),
   });
 
-  function badTimeRange(res) {
+  function badTimeRange(res: Response) {
     return errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.", {
       timeTo: ["Endzeit muss nach Startzeit liegen."],
     });
@@ -65,15 +66,19 @@ export default function trainingRoutes(db) {
   router.get("/", requireAuth, (req, res) => {
     const status =
       typeof req.query.status === "string" ? req.query.status : null;
-    const rows = STATUSES.includes(status)
-      ? db
-          .prepare(
-            "SELECT * FROM training_slots WHERE status = ? ORDER BY day, time_from, id",
-          )
-          .all(status)
-      : db
-          .prepare("SELECT * FROM training_slots ORDER BY day, time_from, id")
-          .all();
+    const rows = (
+      status && STATUSES.includes(status)
+        ? db
+            .prepare(
+              "SELECT * FROM training_slots WHERE status = ? ORDER BY day, time_from, id",
+            )
+            .all(status)
+        : db
+            .prepare(
+              "SELECT * FROM training_slots ORDER BY day, time_from, id",
+            )
+            .all()
+    ) as TrainingSlotRow[];
     res.json(rows.map(toPublic));
   });
 
@@ -82,12 +87,12 @@ export default function trainingRoutes(db) {
       .prepare(
         "SELECT * FROM training_slots WHERE status = 'active' ORDER BY day, time_from, id",
       )
-      .all();
+      .all() as TrainingSlotRow[];
     const banner = db
       .prepare(
         "SELECT banner_message, updated_at FROM training_settings WHERE id = 1",
       )
-      .get();
+      .get() as TrainingSettingsRow | undefined;
     res.json({
       slots: rows.map(toPublic),
       banner: toBanner(banner),
@@ -96,16 +101,21 @@ export default function trainingRoutes(db) {
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {
     const parsed = slotSchema.safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(
+    if (!parsed.success) {
+      errorEnvelope(
         res,
         400,
         "bad_request",
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
+      return;
+    }
     const d = parsed.data;
-    if (d.timeFrom >= d.timeTo) return badTimeRange(res);
+    if (d.timeFrom >= d.timeTo) {
+      badTimeRange(res);
+      return;
+    }
     const now = new Date().toISOString();
     const info = db
       .prepare(
@@ -127,7 +137,7 @@ export default function trainingRoutes(db) {
       );
     const row = db
       .prepare("SELECT * FROM training_slots WHERE id = ?")
-      .get(info.lastInsertRowid);
+      .get(info.lastInsertRowid) as TrainingSlotRow;
     res.status(201).json(toPublic(row));
   });
 
@@ -136,7 +146,7 @@ export default function trainingRoutes(db) {
       .prepare(
         "SELECT banner_message, updated_at FROM training_settings WHERE id = 1",
       )
-      .get();
+      .get() as TrainingSettingsRow | undefined;
     res.json(toBanner(row));
   });
 
@@ -146,14 +156,16 @@ export default function trainingRoutes(db) {
 
   router.patch("/banner", requireAuth, requireCsrf, (req, res) => {
     const parsed = bannerSchema.safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(
+    if (!parsed.success) {
+      errorEnvelope(
         res,
         400,
         "bad_request",
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
+      return;
+    }
     const trimmed = parsed.data.message?.trim();
     const message = trimmed ? trimmed : null;
     const now = new Date().toISOString();
@@ -164,29 +176,35 @@ export default function trainingRoutes(db) {
       .prepare(
         "SELECT banner_message, updated_at FROM training_settings WHERE id = 1",
       )
-      .get();
+      .get() as TrainingSettingsRow | undefined;
     res.json(toBanner(row));
   });
 
   router.patch("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
-    const row = db.prepare("SELECT * FROM training_slots WHERE id = ?").get(id);
-    if (!row)
-      return errorEnvelope(
+    const row = db
+      .prepare("SELECT * FROM training_slots WHERE id = ?")
+      .get(id) as TrainingSlotRow | undefined;
+    if (!row) {
+      errorEnvelope(
         res,
         404,
         "not_found",
         "Trainingseintrag nicht gefunden.",
       );
+      return;
+    }
     const parsed = slotSchema.partial().safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(
+    if (!parsed.success) {
+      errorEnvelope(
         res,
         400,
         "bad_request",
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
+      return;
+    }
     const d = parsed.data;
     const next = {
       group_name: d.group ?? row.group_name,
@@ -198,7 +216,10 @@ export default function trainingRoutes(db) {
       visibility: d.visibility ?? row.visibility,
       status: d.status ?? row.status,
     };
-    if (next.time_from >= next.time_to) return badTimeRange(res);
+    if (next.time_from >= next.time_to) {
+      badTimeRange(res);
+      return;
+    }
     const now = new Date().toISOString();
     db.prepare(
       `UPDATE training_slots SET
@@ -219,7 +240,7 @@ export default function trainingRoutes(db) {
     );
     const updated = db
       .prepare("SELECT * FROM training_slots WHERE id = ?")
-      .get(id);
+      .get(id) as TrainingSlotRow;
     res.json(toPublic(updated));
   });
 
@@ -228,13 +249,15 @@ export default function trainingRoutes(db) {
     const row = db
       .prepare("SELECT id FROM training_slots WHERE id = ?")
       .get(id);
-    if (!row)
-      return errorEnvelope(
+    if (!row) {
+      errorEnvelope(
         res,
         404,
         "not_found",
         "Trainingseintrag nicht gefunden.",
       );
+      return;
+    }
     db.prepare("DELETE FROM training_slots WHERE id = ?").run(id);
     res.json({ ok: true });
   });

@@ -5,7 +5,34 @@ export const DEFAULT_DESCRIPTION =
 
 const DEFAULT_IMAGE = "/og-image.png";
 
-const STATIC_PAGES = {
+export interface NewsMetaRow {
+  slug: string;
+  title: string;
+  short: string;
+  publish_at?: string | null;
+  updated_at?: string | null;
+  hero_media_id?: number | null;
+}
+
+export type HeroVariants = Record<string, string> | null | undefined;
+
+export interface PageMeta {
+  path?: string;
+  url?: string;
+  title: string;
+  description: string;
+  type?: string;
+  image?: string;
+  robots?: string;
+}
+
+interface StaticPage {
+  path: string;
+  title: string;
+  description: string;
+}
+
+const STATIC_PAGES: Record<string, StaticPage> = {
   "/": {
     path: "/",
     title: "SV Alemannia Thalexweiler",
@@ -41,32 +68,32 @@ const STATIC_PAGES = {
   },
 };
 
-const ADMIN_META = {
+const ADMIN_META: PageMeta = {
   title: "Admin – SV Alemannia Thalexweiler",
   description: DEFAULT_DESCRIPTION,
   robots: "noindex",
 };
 
-const ARTICLE_NOT_FOUND_META = {
+const ARTICLE_NOT_FOUND_META: PageMeta = {
   title: "Artikel nicht gefunden – SV Alemannia Thalexweiler",
   description: DEFAULT_DESCRIPTION,
   robots: "noindex",
 };
 
-function normalizePath(pathname) {
+function normalizePath(pathname: string): string {
   if (!pathname) return "/";
   const trimmed = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   return trimmed.toLowerCase();
 }
 
-function absoluteUrl(origin, value) {
+function absoluteUrl(origin: string, value: string | null | undefined): string {
   if (!value) return `${origin}${DEFAULT_IMAGE}`;
   if (/^https?:\/\//i.test(value)) return value;
   if (value.startsWith("/")) return `${origin}${value}`;
   return `${origin}/${value}`;
 }
 
-function heroImage(variants) {
+function heroImage(variants: HeroVariants): string {
   if (!variants) return DEFAULT_IMAGE;
   return (
     variants["1600w"] ||
@@ -76,11 +103,15 @@ function heroImage(variants) {
   );
 }
 
-function newsMeta(row, heroVariants, origin) {
-  const path = `/news/${row.slug}`;
+function newsMeta(
+  row: NewsMetaRow,
+  heroVariants: HeroVariants,
+  origin: string,
+): PageMeta {
+  const pagePath = `/news/${row.slug}`;
   return {
-    path,
-    url: `${origin}${path}`,
+    path: pagePath,
+    url: `${origin}${pagePath}`,
     title: `${row.title} – SV Alemannia Thalexweiler`,
     description: row.short,
     type: "article",
@@ -88,7 +119,17 @@ function newsMeta(row, heroVariants, origin) {
   };
 }
 
-export function resolvePageMeta({ pathname, news = null, heroVariants = null, origin = SITE_ORIGIN }) {
+export function resolvePageMeta({
+  pathname,
+  news = null,
+  heroVariants = null,
+  origin = SITE_ORIGIN,
+}: {
+  pathname: string;
+  news?: NewsMetaRow | null;
+  heroVariants?: HeroVariants;
+  origin?: string;
+}): PageMeta | null {
   const normalized = normalizePath(pathname);
 
   if (normalized === "/admin" || normalized.startsWith("/admin/")) {
@@ -114,7 +155,7 @@ export function resolvePageMeta({ pathname, news = null, heroVariants = null, or
   return null;
 }
 
-export function escapeHtml(value) {
+export function escapeHtml(value: unknown): string {
   return String(value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -123,14 +164,26 @@ export function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function replaceMetaContent(html, attr, key, value) {
+function replaceMetaContent(
+  html: string,
+  attr: string,
+  key: string,
+  value: string,
+): string {
   const pattern = new RegExp(
     `(<meta\\s+${attr}="${key}"\\s+content=")[^"]*(")`,
   );
-  return html.replace(pattern, (_match, before, after) => `${before}${escapeHtml(value)}${after}`);
+  return html.replace(
+    pattern,
+    (_match, before: string, after: string) =>
+      `${before}${escapeHtml(value)}${after}`,
+  );
 }
 
-export function injectMeta(html, meta) {
+export function injectMeta(
+  html: string,
+  meta: PageMeta | null | undefined,
+): string {
   if (!meta) return html;
   const url = meta.url || null;
   let out = html.replace(
@@ -138,21 +191,33 @@ export function injectMeta(html, meta) {
     `<title>${escapeHtml(meta.title)}</title>`,
   );
   out = replaceMetaContent(out, "name", "description", meta.description);
-  out = replaceMetaContent(out, "property", "og:type", meta.type || "website");
+  out = replaceMetaContent(
+    out,
+    "property",
+    "og:type",
+    meta.type || "website",
+  );
   out = replaceMetaContent(out, "property", "og:title", meta.title);
   out = replaceMetaContent(out, "property", "og:description", meta.description);
-  out = replaceMetaContent(out, "property", "og:image", meta.image);
+  out = replaceMetaContent(out, "property", "og:image", meta.image || "");
   out = replaceMetaContent(out, "name", "twitter:title", meta.title);
-  out = replaceMetaContent(out, "name", "twitter:description", meta.description);
-  out = replaceMetaContent(out, "name", "twitter:image", meta.image);
+  out = replaceMetaContent(
+    out,
+    "name",
+    "twitter:description",
+    meta.description,
+  );
+  out = replaceMetaContent(out, "name", "twitter:image", meta.image || "");
 
-  const extra = [];
+  const extra: string[] = [];
   if (url) {
     extra.push(`<meta property="og:url" content="${escapeHtml(url)}" />`);
     extra.push(`<link rel="canonical" href="${escapeHtml(url)}" />`);
   }
   if (meta.robots) {
-    extra.push(`<meta name="robots" content="${escapeHtml(meta.robots)}" />`);
+    extra.push(
+      `<meta name="robots" content="${escapeHtml(meta.robots)}" />`,
+    );
   }
   if (extra.length) {
     out = out.replace("</head>", `    ${extra.join("\n    ")}\n  </head>`);
@@ -160,8 +225,17 @@ export function injectMeta(html, meta) {
   return out;
 }
 
-export function sitemapXml(origin = SITE_ORIGIN, newsRows = []) {
-  const urls = [];
+export interface SitemapRow {
+  slug: string;
+  publish_at?: string | null;
+  updated_at?: string | null;
+}
+
+export function sitemapXml(
+  origin = SITE_ORIGIN,
+  newsRows: SitemapRow[] = [],
+): string {
+  const urls: { loc: string; lastmod?: string }[] = [];
   for (const page of Object.values(STATIC_PAGES)) {
     urls.push({ loc: `${origin}${page.path}` });
   }

@@ -1,22 +1,27 @@
-import express from "express";
+import express, { type Router } from "express";
 import { z } from "zod";
 import slug from "slug";
-import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.mjs";
-import { blocksSchema, compileBlocksToHtml } from "../news-blocks.mjs";
+import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
+import {
+  blocksSchema,
+  compileBlocksToHtml,
+  type BlockInput,
+} from "../news-blocks.ts";
+import type { Db, NewsRow, PublicMedia } from "../types.ts";
 
 const STATUSES = ["draft", "scheduled", "published", "withdrawn", "deleted"];
 
-function parseBlocks(raw) {
+function parseBlocks(raw: string | null): BlockInput[] {
   if (!raw) return [];
   try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as BlockInput[]) : [];
   } catch {
     return [];
   }
 }
 
-function toPublic(row, mediaMap) {
+function toPublic(row: NewsRow, mediaMap: Map<number, PublicMedia>) {
   return {
     id: row.id,
     slug: row.slug,
@@ -27,15 +32,18 @@ function toPublic(row, mediaMap) {
     blocks: parseBlocks(row.blocks_json),
     status: row.status,
     publishAt: row.publish_at,
-    hero: row.hero_media_id ? mediaMap.get(row.hero_media_id) || null : null,
+    hero: row.hero_media_id
+      ? mediaMap.get(row.hero_media_id) || null
+      : null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
 
-function collectMediaIds(blocks) {
-  const ids = [];
-  for (const b of blocks) {
+function collectMediaIds(blocks: unknown[]): number[] {
+  const ids: number[] = [];
+  for (const block of blocks) {
+    const b = block as BlockInput | null | undefined;
     if (b && b.kind === "image" && typeof b.mediaId === "number") {
       ids.push(b.mediaId);
     }
@@ -43,7 +51,7 @@ function collectMediaIds(blocks) {
   return ids;
 }
 
-function loadMediaMap(db, ids) {
+function loadMediaMap(db: Db, ids: number[]): Map<number, PublicMedia> {
   if (!ids.length) return new Map();
   const placeholders = ids.map(() => "?").join(",");
   const rows = db
@@ -51,13 +59,18 @@ function loadMediaMap(db, ids) {
       `SELECT id, variants_json, mime_type, original_filename
        FROM media WHERE id IN (${placeholders})`,
     )
-    .all(...ids);
+    .all(...ids) as {
+    id: number;
+    variants_json: string;
+    mime_type: string;
+    original_filename: string | null;
+  }[];
   return new Map(
     rows.map((r) => [
       r.id,
       {
         id: r.id,
-        variants: JSON.parse(r.variants_json),
+        variants: JSON.parse(r.variants_json) as Record<string, string>,
         mimeType: r.mime_type,
         filename: r.original_filename ?? null,
       },
@@ -65,7 +78,7 @@ function loadMediaMap(db, ids) {
   );
 }
 
-export default function newsRoutes(db) {
+export default function newsRoutes(db: Db): Router {
   const router = express.Router();
 
   const createSchema = z.object({
@@ -90,19 +103,19 @@ export default function newsRoutes(db) {
     publishAt: z.string().datetime().nullable().optional(),
   });
 
-  function compileFromBlocks(blocks) {
+  function compileFromBlocks(blocks: unknown[]): string {
     const ids = collectMediaIds(blocks);
     const mediaMap = loadMediaMap(db, ids);
     return compileBlocksToHtml(blocks, mediaMap);
   }
 
-  function uniqueSlug(base, excludeId) {
+  function uniqueSlug(base: string, excludeId?: number): string {
     let candidate = base;
     let i = 2;
     for (;;) {
       const row = db
         .prepare("SELECT id FROM news WHERE slug = ?")
-        .get(candidate);
+        .get(candidate) as { id: number } | undefined;
       if (!row || row.id === excludeId) return candidate;
       candidate = `${base}-${i}`;
       i += 1;
@@ -112,25 +125,26 @@ export default function newsRoutes(db) {
   router.get("/", requireAuth, (req, res) => {
     const status =
       typeof req.query.status === "string" ? req.query.status : null;
-    const where =
-      status && STATUSES.includes(status)
-        ? "WHERE status = ?"
-        : "WHERE status != 'deleted'";
-    const rows =
-      status && STATUSES.includes(status)
+    const filteredStatus = status && STATUSES.includes(status) ? status : null;
+    const where = filteredStatus
+      ? "WHERE status = ?"
+      : "WHERE status != 'deleted'";
+    const rows = (
+      filteredStatus
         ? db
             .prepare(
               `SELECT * FROM news ${where} ORDER BY COALESCE(publish_at, created_at) DESC`,
             )
-            .all(status)
+            .all(filteredStatus)
         : db
             .prepare(
               `SELECT * FROM news ${where} ORDER BY COALESCE(publish_at, created_at) DESC`,
             )
-            .all();
+            .all()
+    ) as NewsRow[];
     const mediaIds = rows
       .filter((r) => r.hero_media_id)
-      .map((r) => r.hero_media_id);
+      .map((r) => r.hero_media_id as number);
     const mediaMap = loadMediaMap(db, mediaIds);
     res.json(rows.map((r) => toPublic(r, mediaMap)));
   });
@@ -140,10 +154,12 @@ export default function newsRoutes(db) {
       .prepare(
         "SELECT * FROM news WHERE status = 'published' AND (publish_at IS NULL OR publish_at <= ?) ORDER BY COALESCE(publish_at, created_at) DESC",
       )
-      .all(new Date().toISOString());
+      .all(new Date().toISOString()) as NewsRow[];
     const mediaMap = loadMediaMap(
       db,
-      rows.filter((r) => r.hero_media_id).map((r) => r.hero_media_id),
+      rows
+        .filter((r) => r.hero_media_id)
+        .map((r) => r.hero_media_id as number),
     );
     res.json(rows.map((r) => toPublic(r, mediaMap)));
   });
@@ -153,9 +169,11 @@ export default function newsRoutes(db) {
       .prepare(
         "SELECT * FROM news WHERE slug = ? AND status = 'published' AND (publish_at IS NULL OR publish_at <= ?)",
       )
-      .get(req.params.slug, new Date().toISOString());
-    if (!row)
-      return errorEnvelope(res, 404, "not_found", "Beitrag nicht gefunden.");
+      .get(req.params.slug, new Date().toISOString()) as NewsRow | undefined;
+    if (!row) {
+      errorEnvelope(res, 404, "not_found", "Beitrag nicht gefunden.");
+      return;
+    }
     const mediaMap = loadMediaMap(
       db,
       row.hero_media_id ? [row.hero_media_id] : [],
@@ -165,23 +183,22 @@ export default function newsRoutes(db) {
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {
     const parsed = createSchema.safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(
+    if (!parsed.success) {
+      errorEnvelope(
         res,
         400,
         "bad_request",
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
+      return;
+    }
     const data = parsed.data;
     const baseSlug = slug(data.slug || data.title, { lower: true });
-    if (!baseSlug)
-      return errorEnvelope(
-        res,
-        400,
-        "bad_request",
-        "Titel darf nicht leer sein.",
-      );
+    if (!baseSlug) {
+      errorEnvelope(res, 400, "bad_request", "Titel darf nicht leer sein.");
+      return;
+    }
     const finalSlug = uniqueSlug(baseSlug);
     const now = new Date().toISOString();
     const publishAt =
@@ -209,7 +226,7 @@ export default function newsRoutes(db) {
       );
     const row = db
       .prepare("SELECT * FROM news WHERE id = ?")
-      .get(info.lastInsertRowid);
+      .get(info.lastInsertRowid) as NewsRow;
     const mediaMap = loadMediaMap(
       db,
       row.hero_media_id ? [row.hero_media_id] : [],
@@ -219,18 +236,24 @@ export default function newsRoutes(db) {
 
   router.patch("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
-    const row = db.prepare("SELECT * FROM news WHERE id = ?").get(id);
-    if (!row)
-      return errorEnvelope(res, 404, "not_found", "Beitrag nicht gefunden.");
+    const row = db
+      .prepare("SELECT * FROM news WHERE id = ?")
+      .get(id) as NewsRow | undefined;
+    if (!row) {
+      errorEnvelope(res, 404, "not_found", "Beitrag nicht gefunden.");
+      return;
+    }
     const parsed = patchSchema.safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(
+    if (!parsed.success) {
+      errorEnvelope(
         res,
         400,
         "bad_request",
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
+      return;
+    }
     const d = parsed.data;
     const nextTitle = d.title ?? row.title;
     const nextStatus = d.status ?? row.status;
@@ -242,7 +265,8 @@ export default function newsRoutes(db) {
       return row.publish_at;
     })();
     const hasBlocks = d.blocks !== undefined;
-    const nextBlocks = hasBlocks ? d.blocks : parseBlocks(row.blocks_json);
+    const nextBlocks: unknown[] =
+      d.blocks !== undefined ? d.blocks : parseBlocks(row.blocks_json);
     const nextBlocksJson = hasBlocks
       ? JSON.stringify(d.blocks)
       : row.blocks_json;
@@ -268,7 +292,9 @@ export default function newsRoutes(db) {
       now,
       id,
     );
-    const updated = db.prepare("SELECT * FROM news WHERE id = ?").get(id);
+    const updated = db
+      .prepare("SELECT * FROM news WHERE id = ?")
+      .get(id) as NewsRow;
     const mediaMap = loadMediaMap(
       db,
       updated.hero_media_id ? [updated.hero_media_id] : [],
@@ -278,12 +304,17 @@ export default function newsRoutes(db) {
 
   router.delete("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
-    const row = db.prepare("SELECT status FROM news WHERE id = ?").get(id);
-    if (!row)
-      return errorEnvelope(res, 404, "not_found", "Beitrag nicht gefunden.");
+    const row = db
+      .prepare("SELECT status FROM news WHERE id = ?")
+      .get(id) as { status: string } | undefined;
+    if (!row) {
+      errorEnvelope(res, 404, "not_found", "Beitrag nicht gefunden.");
+      return;
+    }
     if (row.status === "deleted") {
       db.prepare("DELETE FROM news WHERE id = ?").run(id);
-      return res.json({ ok: true, hard: true });
+      res.json({ ok: true, hard: true });
+      return;
     }
     db.prepare(
       "UPDATE news SET status = 'deleted', updated_at = ? WHERE id = ?",
@@ -294,7 +325,7 @@ export default function newsRoutes(db) {
   return router;
 }
 
-export function runPublishTick(db) {
+export function runPublishTick(db: Db): void {
   const now = new Date().toISOString();
   db.prepare(
     "UPDATE news SET status = 'published' WHERE status = 'scheduled' AND publish_at <= ?",

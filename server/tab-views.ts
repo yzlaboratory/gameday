@@ -1,6 +1,14 @@
-export const TAB_BUCKETS = ["start", "spiele", "training", "news", "artikel"];
+export const TAB_BUCKETS = [
+  "start",
+  "spiele",
+  "training",
+  "news",
+  "artikel",
+] as const;
 
-export function bucketForPath(pathname) {
+export type TabBucket = (typeof TAB_BUCKETS)[number];
+
+export function bucketForPath(pathname: unknown): TabBucket | null {
   if (typeof pathname !== "string" || pathname.length === 0) return null;
   const trimmed =
     pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
@@ -15,6 +23,6 @@ export function bucketForPath(pathname) {
   return null;
 }
 
-export function utcDay(date = new Date()) {
+export function utcDay(date = new Date()): string {
   return date.toISOString().slice(0, 10);
 }

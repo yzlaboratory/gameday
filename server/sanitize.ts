@@ -1,7 +1,7 @@
 import sanitizeHtml from "sanitize-html";
-import { optimize } from "svgo";
+import { optimize, type Config as SvgoConfig } from "svgo";
 
-export const NEWS_SANITIZE_OPTIONS = {
+export const NEWS_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [
     "p",
     "h1",
@@ -49,7 +49,7 @@ export const NEWS_SANITIZE_OPTIONS = {
   disallowedTagsMode: "discard",
 };
 
-export function sanitizeNewsHtml(dirty) {
+export function sanitizeNewsHtml(dirty: string | null | undefined): string {
   return sanitizeHtml(dirty || "", NEWS_SANITIZE_OPTIONS);
 }
 
@@ -72,9 +72,9 @@ export const SVGO_CONFIG = {
       },
     },
   ],
-};
+} as unknown as SvgoConfig;
 
-export function sanitizeSvg(svgString) {
+export function sanitizeSvg(svgString: string): string {
   const prepass = svgString
     .replace(/@import[^;]+;?/gi, "")
     .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, "")

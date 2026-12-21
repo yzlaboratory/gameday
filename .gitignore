@@ -1,5 +1,6 @@
 # build output
 dist/
+dist-server/
 
 # coverage reports (generated; baseline cache lives in .git/, never committed)
 coverage/

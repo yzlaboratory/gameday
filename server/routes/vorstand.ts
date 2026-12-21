@@ -1,10 +1,11 @@
-import express from "express";
+import express, { type Router } from "express";
 import { z } from "zod";
-import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.mjs";
+import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
+import type { Db, PublicMedia, VorstandRow } from "../types.ts";
 
 const STATUSES = ["active", "hidden", "archived"];
 
-function toPublic(row, media) {
+function toPublic(row: VorstandRow, media: PublicMedia | null) {
   return {
     id: row.id,
     name: row.name,
@@ -20,23 +21,29 @@ function toPublic(row, media) {
   };
 }
 
-function loadPortrait(db, id) {
+function loadPortrait(db: Db, id: number | null): PublicMedia | null {
   if (!id) return null;
   const row = db
     .prepare(
       "SELECT variants_json, mime_type, original_filename FROM media WHERE id = ?",
     )
-    .get(id);
+    .get(id) as
+    | {
+        variants_json: string;
+        mime_type: string;
+        original_filename: string | null;
+      }
+    | undefined;
   if (!row) return null;
   return {
     id,
-    variants: JSON.parse(row.variants_json),
+    variants: JSON.parse(row.variants_json) as Record<string, string>,
     mimeType: row.mime_type,
     filename: row.original_filename ?? null,
   };
 }
 
-export default function vorstandRoutes(db) {
+export default function vorstandRoutes(db: Db): Router {
   const router = express.Router();
 
   const schema = z.object({
@@ -52,13 +59,15 @@ export default function vorstandRoutes(db) {
   router.get("/", requireAuth, (req, res) => {
     const status =
       typeof req.query.status === "string" ? req.query.status : null;
-    const rows = STATUSES.includes(status)
-      ? db
-          .prepare(
-            "SELECT * FROM vorstand WHERE status = ? ORDER BY display_order, id",
-          )
-          .all(status)
-      : db.prepare("SELECT * FROM vorstand ORDER BY display_order, id").all();
+    const rows = (
+      status && STATUSES.includes(status)
+        ? db
+            .prepare(
+              "SELECT * FROM vorstand WHERE status = ? ORDER BY display_order, id",
+            )
+            .all(status)
+        : db.prepare("SELECT * FROM vorstand ORDER BY display_order, id").all()
+    ) as VorstandRow[];
     res.json(
       rows.map((r) => toPublic(r, loadPortrait(db, r.portrait_media_id))),
     );
@@ -69,7 +78,7 @@ export default function vorstandRoutes(db) {
       .prepare(
         "SELECT * FROM vorstand WHERE status = 'active' ORDER BY display_order, id",
       )
-      .all();
+      .all() as VorstandRow[];
     res.json(
       rows.map((r) => toPublic(r, loadPortrait(db, r.portrait_media_id))),
     );
@@ -77,18 +86,20 @@ export default function vorstandRoutes(db) {
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(
+    if (!parsed.success) {
+      errorEnvelope(
         res,
         400,
         "bad_request",
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
+      return;
+    }
     const d = parsed.data;
     const maxOrder = db
       .prepare("SELECT MAX(display_order) AS m FROM vorstand")
-      .get();
+      .get() as { m: number | null } | undefined;
     const now = new Date().toISOString();
     const info = db
       .prepare(
@@ -111,7 +122,7 @@ export default function vorstandRoutes(db) {
       );
     const row = db
       .prepare("SELECT * FROM vorstand WHERE id = ?")
-      .get(info.lastInsertRowid);
+      .get(info.lastInsertRowid) as VorstandRow;
     res
       .status(201)
       .json(toPublic(row, loadPortrait(db, row.portrait_media_id)));
@@ -119,18 +130,24 @@ export default function vorstandRoutes(db) {
 
   router.patch("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
-    const row = db.prepare("SELECT * FROM vorstand WHERE id = ?").get(id);
-    if (!row)
-      return errorEnvelope(res, 404, "not_found", "Mitglied nicht gefunden.");
+    const row = db
+      .prepare("SELECT * FROM vorstand WHERE id = ?")
+      .get(id) as VorstandRow | undefined;
+    if (!row) {
+      errorEnvelope(res, 404, "not_found", "Mitglied nicht gefunden.");
+      return;
+    }
     const parsed = schema.partial().safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(
+    if (!parsed.success) {
+      errorEnvelope(
         res,
         400,
         "bad_request",
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
+      return;
+    }
     const d = parsed.data;
     const now = new Date().toISOString();
     db.prepare(
@@ -151,22 +168,29 @@ export default function vorstandRoutes(db) {
       now,
       id,
     );
-    const updated = db.prepare("SELECT * FROM vorstand WHERE id = ?").get(id);
+    const updated = db
+      .prepare("SELECT * FROM vorstand WHERE id = ?")
+      .get(id) as VorstandRow;
     res.json(toPublic(updated, loadPortrait(db, updated.portrait_media_id)));
   });
 
   router.delete("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
-    const row = db.prepare("SELECT status FROM vorstand WHERE id = ?").get(id);
-    if (!row)
-      return errorEnvelope(res, 404, "not_found", "Mitglied nicht gefunden.");
+    const row = db
+      .prepare("SELECT status FROM vorstand WHERE id = ?")
+      .get(id) as { status: string } | undefined;
+    if (!row) {
+      errorEnvelope(res, 404, "not_found", "Mitglied nicht gefunden.");
+      return;
+    }
     if (row.status !== "archived") {
-      return errorEnvelope(
+      errorEnvelope(
         res,
         409,
         "not_archived",
         "Mitglied muss erst archiviert werden.",
       );
+      return;
     }
     db.prepare("DELETE FROM vorstand WHERE id = ?").run(id);
     res.json({ ok: true });
@@ -178,19 +202,21 @@ export default function vorstandRoutes(db) {
 
   router.post("/reorder", requireAuth, requireCsrf, (req, res) => {
     const parsed = reorderSchema.safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(res, 400, "bad_request", "Ungültige Reihenfolge.");
+    if (!parsed.success) {
+      errorEnvelope(res, 400, "bad_request", "Ungültige Reihenfolge.");
+      return;
+    }
     const stmt = db.prepare(
       "UPDATE vorstand SET display_order = ?, updated_at = ? WHERE id = ?",
     );
     const now = new Date().toISOString();
-    const tx = db.transaction((ids) => {
+    const tx = db.transaction((ids: number[]) => {
       ids.forEach((id, idx) => stmt.run(idx + 1, now, id));
     });
     tx(parsed.data.orderedIds);
     const rows = db
       .prepare("SELECT * FROM vorstand ORDER BY display_order, id")
-      .all();
+      .all() as VorstandRow[];
     res.json(
       rows.map((r) => toPublic(r, loadPortrait(db, r.portrait_media_id))),
     );

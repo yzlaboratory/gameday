@@ -4,7 +4,7 @@ import {
   htmlToBlocks,
   backfillNewsBlocks,
   blocksSchema,
-} from "../../server/news-blocks.mjs";
+} from "../../server/news-blocks.ts";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";

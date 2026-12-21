@@ -1,28 +1,35 @@
-import express from "express";
+import express, { type Request, type Response } from "express";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
-import { handler as fupaHandler } from "./server/fupa.mjs";
+import { handler as fupaHandler } from "./server/fupa.ts";
 import {
   SITE_ORIGIN,
   injectMeta,
   resolvePageMeta,
   sitemapXml,
-} from "./server/site-meta.mjs";
-import { openDb, dbPath, mediaRoot } from "./server/db.mjs";
-import { sweepExpiredSessions } from "./server/auth.mjs";
-import { helmetMiddleware, sessionMiddleware } from "./server/middleware.mjs";
-import analyticsRoutes from "./server/routes/analytics.mjs";
-import authRoutes from "./server/routes/auth.mjs";
-import mediaRoutes from "./server/routes/media.mjs";
-import newsRoutes, { runPublishTick } from "./server/routes/news.mjs";
-import sponsorRoutes from "./server/routes/sponsors.mjs";
-import vorstandRoutes from "./server/routes/vorstand.mjs";
-import trainingRoutes from "./server/routes/training.mjs";
+  type HeroVariants,
+  type NewsMetaRow,
+  type SitemapRow,
+} from "./server/site-meta.ts";
+import { openDb, dbPath, mediaRoot } from "./server/db.ts";
+import { sweepExpiredSessions } from "./server/auth.ts";
+import { helmetMiddleware, sessionMiddleware } from "./server/middleware.ts";
+import analyticsRoutes from "./server/routes/analytics.ts";
+import authRoutes from "./server/routes/auth.ts";
+import mediaRoutes from "./server/routes/media.ts";
+import newsRoutes, { runPublishTick } from "./server/routes/news.ts";
+import sponsorRoutes from "./server/routes/sponsors.ts";
+import vorstandRoutes from "./server/routes/vorstand.ts";
+import trainingRoutes from "./server/routes/training.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir =
+  path.basename(__dirname) === "dist-server"
+    ? path.resolve(__dirname, "..")
+    : __dirname;
 const app = express();
 const PORT = process.env.PORT || 4321;
 
@@ -39,7 +46,11 @@ app.use(sessionMiddleware(db));
 
 app.use(
   "/media",
-  express.static(mediaRoot(), { fallthrough: true, maxAge: "1y", immutable: true }),
+  express.static(mediaRoot(), {
+    fallthrough: true,
+    maxAge: "1y",
+    immutable: true,
+  }),
 );
 
 app.use("/api/analytics", analyticsRoutes(db));
@@ -50,10 +61,13 @@ app.use("/api/sponsors", sponsorRoutes(db));
 app.use("/api/vorstand", vorstandRoutes(db));
 app.use("/api/training", trainingRoutes(db));
 
-async function callFupa(req, res) {
+async function callFupa(req: Request, res: Response): Promise<void> {
   try {
     const result = await fupaHandler({ rawPath: req.path });
-    res.status(result.statusCode).set(result.headers || {}).send(result.body);
+    res
+      .status(result.statusCode)
+      .set(result.headers || {})
+      .send(result.body);
   } catch (err) {
     console.error("FuPa proxy error:", err);
     res.status(200).json({ fetchedAt: null });
@@ -63,20 +77,26 @@ async function callFupa(req, res) {
 app.get("/api/fupa/standings", callFupa);
 app.get("/api/fupa/fixtures", callFupa);
 
-app.get("/api/instagram", async (_req, res) => {
+interface InstagramListResponse {
+  data?: { id: string }[];
+}
+
+app.get("/api/instagram", async (_req: Request, res: Response) => {
   try {
     const token = process.env.IG_ACCESS_TOKEN;
     if (!token || token === "placeholder") {
-      return res.json([]);
+      res.json([]);
+      return;
     }
 
     const userId = "17841429201354204";
     const listUrl = `https://graph.instagram.com/v22.0/${userId}/media?access_token=${token}`;
     const listRes = await fetch(listUrl);
-    const listData = await listRes.json();
+    const listData = (await listRes.json()) as InstagramListResponse;
 
     if (!listData.data || !listData.data.length) {
-      return res.json([]);
+      res.json([]);
+      return;
     }
 
     const fields =
@@ -90,15 +110,18 @@ app.get("/api/instagram", async (_req, res) => {
       }),
     );
 
-    return res.json(details);
+    res.json(details);
   } catch (error) {
     console.error("Instagram API error:", error);
-    return res.json([]);
+    res.json([]);
   }
 });
 
-const distDir = path.join(__dirname, "dist");
-const indexTemplate = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+const distDir = path.join(rootDir, "dist");
+const indexTemplate = fs.readFileSync(
+  path.join(distDir, "index.html"),
+  "utf8",
+);
 const assetDir = `${path.sep}assets${path.sep}`;
 
 app.get("/sitemap.xml", (_req, res) => {
@@ -106,7 +129,7 @@ app.get("/sitemap.xml", (_req, res) => {
     .prepare(
       "SELECT slug, publish_at, updated_at FROM news WHERE status = 'published' AND (publish_at IS NULL OR publish_at <= ?) ORDER BY COALESCE(publish_at, created_at) DESC",
     )
-    .all(new Date().toISOString());
+    .all(new Date().toISOString()) as SitemapRow[];
   res.type("application/xml").send(sitemapXml(SITE_ORIGIN, rows));
 });
 
@@ -124,20 +147,30 @@ app.use(
   }),
 );
 
-function loadNewsMeta(slug) {
+function loadNewsMeta(slug: string): {
+  news: NewsMetaRow | null;
+  heroVariants: HeroVariants;
+} {
   try {
     const row = db
       .prepare(
         "SELECT slug, title, short, publish_at, hero_media_id FROM news WHERE slug = ? AND status = 'published' AND (publish_at IS NULL OR publish_at <= ?)",
       )
-      .get(slug, new Date().toISOString());
+      .get(slug, new Date().toISOString()) as
+      | (NewsMetaRow & { hero_media_id: number | null })
+      | undefined;
     if (!row) return { news: null, heroVariants: null };
-    let heroVariants = null;
+    let heroVariants: HeroVariants = null;
     if (row.hero_media_id) {
       const media = db
         .prepare("SELECT variants_json FROM media WHERE id = ?")
-        .get(row.hero_media_id);
-      if (media) heroVariants = JSON.parse(media.variants_json);
+        .get(row.hero_media_id) as { variants_json: string } | undefined;
+      if (media) {
+        heroVariants = JSON.parse(media.variants_json) as Record<
+          string,
+          string
+        >;
+      }
     }
     return { news: row, heroVariants };
   } catch {
@@ -147,7 +180,8 @@ function loadNewsMeta(slug) {
 
 app.get("/{*splat}", (req, res) => {
   if (path.extname(req.path)) {
-    return res.status(404).type("text/plain").send("Not found");
+    res.status(404).type("text/plain").send("Not found");
+    return;
   }
   let meta;
   const newsMatch = req.path.match(/^\/news\/([^/]+)\/?$/);
@@ -155,7 +189,9 @@ app.get("/{*splat}", (req, res) => {
     let slug = newsMatch[1];
     try {
       slug = decodeURIComponent(slug);
-    } catch {}
+    } catch {
+      slug = newsMatch[1];
+    }
     const { news, heroVariants } = loadNewsMeta(slug);
     meta = resolvePageMeta({ pathname: req.path, news, heroVariants });
   } else {

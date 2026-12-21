@@ -1,23 +1,101 @@
-
 const TEAM_SLUG = process.env.FUPA_TEAM_SLUG || "sv-thalexweiler-m1";
 const CLUB_SLUG = process.env.FUPA_CLUB_SLUG || "sv-thalexweiler";
 const UA = "svthalexweiler-website/1.0 (+https://svthalexweiler.de)";
 const CACHE_TTL_MS = 60 * 60 * 1000;
 
-const memCache = {
+interface FupaTeamName {
+  full?: string;
+  middle?: string;
+  short?: string;
+}
+
+interface FupaImage {
+  path?: string;
+  svg?: boolean;
+}
+
+interface FupaTeamRef {
+  slug?: string;
+  clubSlug?: string;
+  name?: FupaTeamName;
+  image?: FupaImage;
+}
+
+interface RawStanding {
+  rank?: number;
+  matches?: number;
+  wins?: number;
+  draws?: number;
+  defeats?: number;
+  ownGoals?: number;
+  againstGoals?: number;
+  goalDifference?: number;
+  points?: number;
+  penaltyPoints?: number;
+  team?: FupaTeamRef;
+}
+
+interface RawStandingsResponse {
+  standings?: RawStanding[];
+}
+
+interface RawMatch {
+  id?: number;
+  slug?: string;
+  kickoff: string;
+  section?: string;
+  flags?: unknown;
+  homeTeam?: FupaTeamRef;
+  awayTeam?: FupaTeamRef;
+  round?: {
+    type?: string;
+    competitionSeason?: { name?: string; shortName?: string };
+  };
+}
+
+interface RawTeamSeason {
+  id?: number;
+  competition?: {
+    slug?: string;
+    name?: string;
+    season?: { name?: string };
+  };
+}
+
+interface StandingsPayload {
+  fetchedAt: string;
+  competition: { slug: string; name: string; season: string };
+  standings: unknown[];
+}
+
+interface FixturesPayload {
+  fetchedAt: string;
+  fixtures: unknown[];
+}
+
+interface FupaResponse {
+  statusCode: number;
+  body: string;
+  headers?: Record<string, string>;
+}
+
+const memCache: {
+  standings: { payload: StandingsPayload | null; fetchedAt: number };
+  fixtures: { payload: FixturesPayload | null; fetchedAt: number };
+} = {
   standings: { payload: null, fetchedAt: 0 },
   fixtures: { payload: null, fetchedAt: 0 },
 };
 
-async function fupaGet(path) {
+async function fupaGet<T>(path: string): Promise<T> {
   const res = await fetch(`https://api.fupa.net${path}`, {
     headers: { "User-Agent": UA, Accept: "application/json" },
   });
   if (!res.ok) throw new Error(`FuPa ${path} → HTTP ${res.status}`);
-  return res.json();
+  return (await res.json()) as T;
 }
 
-function ok(body) {
+function ok(body: unknown): FupaResponse {
   return {
     statusCode: 200,
     body: JSON.stringify(body),
@@ -25,7 +103,7 @@ function ok(body) {
   };
 }
 
-function reshapeStandings(raw, competition) {
+function reshapeStandings(raw: RawStandingsResponse) {
   const rows = Array.isArray(raw?.standings) ? raw.standings : [];
   return rows.map((r) => ({
     rank: r.rank,
@@ -51,7 +129,7 @@ function reshapeStandings(raw, competition) {
   }));
 }
 
-function isCancelled(match) {
+function isCancelled(match: RawMatch | null | undefined): boolean {
   const flags = match?.flags;
   if (!flags) return false;
   if (typeof flags === "string")
@@ -60,18 +138,20 @@ function isCancelled(match) {
     return flags.some((f) =>
       /cancel|postponed|abgesagt|verlegt|closed.door/i.test(String(f)),
     );
-  if (typeof flags === "object")
-    return !!(flags.cancelled || flags.postponed || flags.hidden);
+  if (typeof flags === "object") {
+    const record = flags as Record<string, unknown>;
+    return Boolean(record.cancelled || record.postponed || record.hidden);
+  }
   return false;
 }
 
-function isUpcoming(match, now) {
+function isUpcoming(match: RawMatch, now: number): boolean {
   if (match.section === "POST") return false;
   const kickoff = new Date(match.kickoff).getTime();
   return Number.isFinite(kickoff) && kickoff + 2.5 * 60 * 60 * 1000 > now;
 }
 
-function isLive(match, now) {
+function isLive(match: RawMatch, now: number): boolean {
   const kickoff = new Date(match.kickoff).getTime();
   return (
     match.section !== "POST" &&
@@ -80,7 +160,7 @@ function isLive(match, now) {
   );
 }
 
-function reshapeFixtures(raw) {
+function reshapeFixtures(raw: RawMatch[]) {
   const now = Date.now();
   return raw
     .filter((m) => !isCancelled(m))
@@ -113,17 +193,25 @@ function reshapeFixtures(raw) {
             : null,
       competition: m.round?.competitionSeason?.name ?? "",
       competitionShort: m.round?.competitionSeason?.shortName ?? "",
-      category: m.round?.type === "league" ? "Liga" : m.round?.type === "cup" ? "Pokal" : "Liga",
+      category:
+        m.round?.type === "league"
+          ? "Liga"
+          : m.round?.type === "cup"
+            ? "Pokal"
+            : "Liga",
       live: isLive(m, now),
     }))
-    .sort((a, b) => new Date(a.kickoff).getTime() - new Date(b.kickoff).getTime());
+    .sort(
+      (a, b) =>
+        new Date(a.kickoff).getTime() - new Date(b.kickoff).getTime(),
+    );
 }
 
-async function fetchTeamSeason() {
-  return fupaGet(`/v1/teams/${TEAM_SLUG}`);
+async function fetchTeamSeason(): Promise<RawTeamSeason> {
+  return fupaGet<RawTeamSeason>(`/v1/teams/${TEAM_SLUG}`);
 }
 
-async function fetchStandings() {
+async function fetchStandings(): Promise<StandingsPayload | null> {
   const cached = memCache.standings;
   if (cached.payload && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
     return cached.payload;
@@ -132,17 +220,17 @@ async function fetchStandings() {
     const team = await fetchTeamSeason();
     const competitionSlug = team?.competition?.slug;
     if (!competitionSlug) throw new Error("no competition slug on team");
-    const raw = await fupaGet(
+    const raw = await fupaGet<RawStandingsResponse>(
       `/v1/standings?competition=${encodeURIComponent(competitionSlug)}`,
     );
-    const payload = {
+    const payload: StandingsPayload = {
       fetchedAt: new Date().toISOString(),
       competition: {
         slug: competitionSlug,
         name: team.competition?.name ?? "",
         season: team.competition?.season?.name ?? "",
       },
-      standings: reshapeStandings(raw, team.competition),
+      standings: reshapeStandings(raw),
     };
     memCache.standings = { payload, fetchedAt: Date.now() };
     return payload;
@@ -152,7 +240,7 @@ async function fetchStandings() {
   }
 }
 
-async function fetchFixtures() {
+async function fetchFixtures(): Promise<FixturesPayload | null> {
   const cached = memCache.fixtures;
   if (cached.payload && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
     return cached.payload;
@@ -161,10 +249,10 @@ async function fetchFixtures() {
     const team = await fetchTeamSeason();
     const teamSeasonId = team?.id;
     if (!teamSeasonId) throw new Error("no teamseason id");
-    const raw = await fupaGet(
+    const raw = await fupaGet<RawMatch[]>(
       `/v1/teams/${teamSeasonId}/matches?flavor=current`,
     );
-    const payload = {
+    const payload: FixturesPayload = {
       fetchedAt: new Date().toISOString(),
       fixtures: reshapeFixtures(raw),
     };
@@ -176,7 +264,10 @@ async function fetchFixtures() {
   }
 }
 
-export async function handler(event) {
+export async function handler(event?: {
+  rawPath?: string;
+  path?: string;
+}): Promise<FupaResponse> {
   const rawPath = event?.rawPath || event?.path || "";
   if (rawPath.endsWith("/standings")) {
     const data = await fetchStandings();

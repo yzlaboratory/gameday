@@ -1,17 +1,18 @@
-import express from "express";
+import express, { type Router } from "express";
 import { z } from "zod";
-import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.mjs";
-import { orderPublicSponsors } from "../sponsor-order.mjs";
+import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
+import { orderPublicSponsors } from "../sponsor-order.ts";
+import type { Db, PublicMedia, SponsorRow } from "../types.ts";
 
 export const CARD_PALETTES = [
   "transparent",
   "purple",
   "warm-neutral",
   "cool-neutral",
-];
+] as const;
 const STATUSES = ["active", "paused", "archived"];
 
-function toPublic(row, media) {
+function toPublic(row: SponsorRow, media: PublicMedia | null) {
   return {
     id: row.id,
     name: row.name,
@@ -31,23 +32,29 @@ function toPublic(row, media) {
   };
 }
 
-function loadLogo(db, id) {
+function loadLogo(db: Db, id: number | null): PublicMedia | null {
   if (!id) return null;
   const row = db
     .prepare(
       "SELECT variants_json, mime_type, original_filename FROM media WHERE id = ?",
     )
-    .get(id);
+    .get(id) as
+    | {
+        variants_json: string;
+        mime_type: string;
+        original_filename: string | null;
+      }
+    | undefined;
   if (!row) return null;
   return {
     id,
-    variants: JSON.parse(row.variants_json),
+    variants: JSON.parse(row.variants_json) as Record<string, string>,
     mimeType: row.mime_type,
     filename: row.original_filename ?? null,
   };
 }
 
-export default function sponsorRoutes(db) {
+export default function sponsorRoutes(db: Db): Router {
   const router = express.Router();
 
   const schema = z.object({
@@ -67,13 +74,15 @@ export default function sponsorRoutes(db) {
   router.get("/", requireAuth, (req, res) => {
     const status =
       typeof req.query.status === "string" ? req.query.status : null;
-    const rows = STATUSES.includes(status)
-      ? db
-          .prepare(
-            "SELECT * FROM sponsors WHERE status = ? ORDER BY display_order, id",
-          )
-          .all(status)
-      : db.prepare("SELECT * FROM sponsors ORDER BY display_order, id").all();
+    const rows = (
+      status && STATUSES.includes(status)
+        ? db
+            .prepare(
+              "SELECT * FROM sponsors WHERE status = ? ORDER BY display_order, id",
+            )
+            .all(status)
+        : db.prepare("SELECT * FROM sponsors ORDER BY display_order, id").all()
+    ) as SponsorRow[];
     res.json(rows.map((r) => toPublic(r, loadLogo(db, r.logo_media_id))));
   });
 
@@ -86,7 +95,7 @@ export default function sponsorRoutes(db) {
            AND (active_until IS NULL OR active_until > ?)
          ORDER BY display_order, id`,
       )
-      .all(now, now);
+      .all(now, now) as SponsorRow[];
     res.json(
       orderPublicSponsors(rows, new Date()).map((r) =>
         toPublic(r, loadLogo(db, r.logo_media_id)),
@@ -96,28 +105,27 @@ export default function sponsorRoutes(db) {
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(
+    if (!parsed.success) {
+      errorEnvelope(
         res,
         400,
         "bad_request",
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
+      return;
+    }
     const d = parsed.data;
     const media = db
       .prepare("SELECT id FROM media WHERE id = ?")
       .get(d.logoMediaId);
-    if (!media)
-      return errorEnvelope(
-        res,
-        400,
-        "bad_request",
-        "Logo-Medium nicht gefunden.",
-      );
+    if (!media) {
+      errorEnvelope(res, 400, "bad_request", "Logo-Medium nicht gefunden.");
+      return;
+    }
     const maxOrder = db
       .prepare("SELECT MAX(display_order) AS m FROM sponsors")
-      .get();
+      .get() as { m: number | null } | undefined;
     const now = new Date().toISOString();
     const info = db
       .prepare(
@@ -145,24 +153,30 @@ export default function sponsorRoutes(db) {
       );
     const row = db
       .prepare("SELECT * FROM sponsors WHERE id = ?")
-      .get(info.lastInsertRowid);
+      .get(info.lastInsertRowid) as SponsorRow;
     res.status(201).json(toPublic(row, loadLogo(db, row.logo_media_id)));
   });
 
   router.patch("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
-    const row = db.prepare("SELECT * FROM sponsors WHERE id = ?").get(id);
-    if (!row)
-      return errorEnvelope(res, 404, "not_found", "Sponsor nicht gefunden.");
+    const row = db
+      .prepare("SELECT * FROM sponsors WHERE id = ?")
+      .get(id) as SponsorRow | undefined;
+    if (!row) {
+      errorEnvelope(res, 404, "not_found", "Sponsor nicht gefunden.");
+      return;
+    }
     const parsed = schema.partial().safeParse(req.body);
-    if (!parsed.success)
-      return errorEnvelope(
+    if (!parsed.success) {
+      errorEnvelope(
         res,
         400,
         "bad_request",
         "Ungültige Eingabe.",
         parsed.error.flatten().fieldErrors,
       );
+      return;
+    }
     const d = parsed.data;
     const now = new Date().toISOString();
     db.prepare(
@@ -187,24 +201,29 @@ export default function sponsorRoutes(db) {
       now,
       id,
     );
-    const updated = db.prepare("SELECT * FROM sponsors WHERE id = ?").get(id);
+    const updated = db
+      .prepare("SELECT * FROM sponsors WHERE id = ?")
+      .get(id) as SponsorRow;
     res.json(toPublic(updated, loadLogo(db, updated.logo_media_id)));
   });
 
   router.delete("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
-    const row = db.prepare("SELECT status FROM sponsors WHERE id = ?").get(id);
-    if (!row)
-      return errorEnvelope(res, 404, "not_found", "Sponsor nicht gefunden.");
+    const row = db
+      .prepare("SELECT status FROM sponsors WHERE id = ?")
+      .get(id) as { status: string } | undefined;
+    if (!row) {
+      errorEnvelope(res, 404, "not_found", "Sponsor nicht gefunden.");
+      return;
+    }
     if (row.status !== "archived") {
-      return errorEnvelope(
+      errorEnvelope(
         res,
         409,
         "not_archived",
         "Sponsor muss erst archiviert werden.",
       );
-    }
-    if ((req.body || {}).confirm !== row.status) {
+      return;
     }
     db.prepare("DELETE FROM sponsors WHERE id = ?").run(id);
     res.json({ ok: true });

@@ -5,8 +5,8 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { openDb, dbPath, mediaRoot } from "../server/db.mjs";
-import { sanitizeNewsHtml, sanitizeSvg } from "../server/sanitize.mjs";
+import { openDb, dbPath, mediaRoot } from "../server/db.ts";
+import { sanitizeNewsHtml, sanitizeSvg } from "../server/sanitize.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");

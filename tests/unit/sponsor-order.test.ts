@@ -3,7 +3,7 @@ import {
   SPONSOR_REROLL_MS,
   orderPublicSponsors,
   sponsorRerollBucket,
-} from "../../server/sponsor-order.mjs";
+} from "../../server/sponsor-order.ts";
 
 interface SponsorRow {
   id: number;

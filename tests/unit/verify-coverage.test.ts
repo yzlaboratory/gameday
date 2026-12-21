@@ -194,8 +194,8 @@ describe("runVerify — missing summary", () => {
       threshold: 0,
       updateBaseline: false,
       log: noopLog,
-      error: (m) => {
-        errMsg = String(m);
+      error: (...args: unknown[]) => {
+        errMsg = String(args[0]);
       },
     });
     expect(result.exitCode).toBe(2);

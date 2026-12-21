@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { openDb } from "../server/db.mjs";
+import { openDb } from "../server/db.ts";
 
 const DB_PATH = process.env.DB_PATH ?? "/tmp/clubsoft-local/app.db";
 const MEDIA_ROOT = process.env.MEDIA_ROOT ?? "/tmp/clubsoft-local/media";

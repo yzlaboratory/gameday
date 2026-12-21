@@ -1,5 +1,11 @@
 import argon2 from "argon2";
 import crypto from "node:crypto";
+import type {
+  AdminRow,
+  Db,
+  PasswordResetRow,
+  SessionRow,
+} from "./types.ts";
 
 export const ARGON2_OPTIONS = {
   type: argon2.argon2id,
@@ -25,7 +31,7 @@ const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
 const IDLE_MS = 30 * 60 * 1000;
 const ABSOLUTE_MS = 24 * 60 * 60 * 1000;
 
-export function validatePassword(pw) {
+export function validatePassword(pw: unknown): string | null {
   if (typeof pw !== "string" || pw.length < 12) {
     return "Passwort muss mindestens 12 Zeichen lang sein.";
   }
@@ -38,11 +44,14 @@ export function validatePassword(pw) {
   return null;
 }
 
-export async function hashPassword(pw) {
+export async function hashPassword(pw: string): Promise<string> {
   return argon2.hash(pw, ARGON2_OPTIONS);
 }
 
-export async function verifyPassword(hash, pw) {
+export async function verifyPassword(
+  hash: string,
+  pw: string,
+): Promise<boolean> {
   try {
     return await argon2.verify(hash, pw);
   } catch {
@@ -50,32 +59,44 @@ export async function verifyPassword(hash, pw) {
   }
 }
 
-function isLocked(row, now) {
-  return row.locked_until && new Date(row.locked_until).getTime() > now;
+function isLocked(row: AdminRow, now: number): boolean {
+  return Boolean(row.locked_until && new Date(row.locked_until).getTime() > now);
 }
 
-export function registerFailedLogin(db, adminId) {
-  const row = db.prepare("SELECT failed_attempts FROM admins WHERE id = ?").get(adminId);
+export function registerFailedLogin(
+  db: Db,
+  adminId: number,
+): { attempts: number; lockedUntil: string | null } {
+  const row = db
+    .prepare("SELECT failed_attempts FROM admins WHERE id = ?")
+    .get(adminId) as { failed_attempts: number } | undefined;
   const attempts = (row?.failed_attempts ?? 0) + 1;
   const shouldLock = attempts >= LOCKOUT_THRESHOLD;
-  const lockedUntil = shouldLock ? new Date(Date.now() + LOCKOUT_WINDOW_MS).toISOString() : null;
+  const lockedUntil = shouldLock
+    ? new Date(Date.now() + LOCKOUT_WINDOW_MS).toISOString()
+    : null;
   db.prepare(
     "UPDATE admins SET failed_attempts = ?, locked_until = ?, updated_at = ? WHERE id = ?",
   ).run(attempts, lockedUntil, new Date().toISOString(), adminId);
   return { attempts, lockedUntil };
 }
 
-export function resetFailedLogin(db, adminId) {
+export function resetFailedLogin(db: Db, adminId: number): void {
   db.prepare(
     "UPDATE admins SET failed_attempts = 0, locked_until = NULL, updated_at = ? WHERE id = ?",
   ).run(new Date().toISOString(), adminId);
 }
 
-export function lookupAdmin(db, email) {
-  return db.prepare("SELECT * FROM admins WHERE email = ?").get(email);
+export function lookupAdmin(db: Db, email: string): AdminRow | undefined {
+  return db.prepare("SELECT * FROM admins WHERE email = ?").get(email) as
+    | AdminRow
+    | undefined;
 }
 
-export function createSession(db, adminId) {
+export function createSession(
+  db: Db,
+  adminId: number,
+): { id: string; csrf: string } {
   const id = crypto.randomBytes(32).toString("hex");
   const csrf = crypto.randomBytes(32).toString("hex");
   const now = new Date();
@@ -93,9 +114,14 @@ export function createSession(db, adminId) {
   return { id, csrf };
 }
 
-export function loadSession(db, sessionId) {
+export function loadSession(
+  db: Db,
+  sessionId: string | null | undefined,
+): SessionRow | null {
   if (!sessionId) return null;
-  const row = db.prepare("SELECT * FROM sessions WHERE id = ?").get(sessionId);
+  const row = db
+    .prepare("SELECT * FROM sessions WHERE id = ?")
+    .get(sessionId) as SessionRow | undefined;
   if (!row) return null;
   const now = Date.now();
   const lastSeen = new Date(row.last_seen).getTime();
@@ -111,21 +137,31 @@ export function loadSession(db, sessionId) {
   return row;
 }
 
-export function destroySession(db, sessionId) {
+export function destroySession(
+  db: Db,
+  sessionId: string | null | undefined,
+): void {
   if (!sessionId) return;
   db.prepare("DELETE FROM sessions WHERE id = ?").run(sessionId);
 }
 
-export function sweepExpiredSessions(db) {
+export function sweepExpiredSessions(db: Db): void {
   const now = new Date();
   const idleCutoff = new Date(now.getTime() - IDLE_MS).toISOString();
-  db.prepare("DELETE FROM sessions WHERE expires_at <= ? OR last_seen <= ?").run(
-    now.toISOString(),
-    idleCutoff,
-  );
+  db.prepare(
+    "DELETE FROM sessions WHERE expires_at <= ? OR last_seen <= ?",
+  ).run(now.toISOString(), idleCutoff);
 }
 
-export async function attemptLogin(db, email, password) {
+export type LoginResult =
+  | { ok: true; admin: AdminRow; session: { id: string; csrf: string } }
+  | { ok: false; reason: "invalid" | "locked" };
+
+export async function attemptLogin(
+  db: Db,
+  email: string,
+  password: string,
+): Promise<LoginResult> {
   const admin = lookupAdmin(db, email);
   if (!admin) return { ok: false, reason: "invalid" };
   if (isLocked(admin, Date.now())) return { ok: false, reason: "locked" };
@@ -139,31 +175,61 @@ export async function attemptLogin(db, email, password) {
   return { ok: true, admin, session };
 }
 
-export function createPasswordResetToken(db, adminId, ttlMs = 24 * 60 * 60 * 1000) {
+export function createPasswordResetToken(
+  db: Db,
+  adminId: number,
+  ttlMs = 24 * 60 * 60 * 1000,
+): string {
   const token = crypto.randomBytes(32).toString("hex");
   const now = new Date();
   db.prepare(
     `INSERT INTO password_resets (token, admin_id, expires_at, created_at)
      VALUES (?, ?, ?, ?)`,
-  ).run(token, adminId, new Date(now.getTime() + ttlMs).toISOString(), now.toISOString());
+  ).run(
+    token,
+    adminId,
+    new Date(now.getTime() + ttlMs).toISOString(),
+    now.toISOString(),
+  );
   return token;
 }
 
-export function consumePasswordResetToken(db, token, newPassword) {
-  const row = db.prepare("SELECT * FROM password_resets WHERE token = ?").get(token);
+export type ConsumeResetResult =
+  | { ok: true; adminId: number; row: PasswordResetRow }
+  | {
+      ok: false;
+      reason: "invalid" | "used" | "expired" | "policy";
+      message?: string;
+    };
+
+export function consumePasswordResetToken(
+  db: Db,
+  token: string,
+  newPassword: string,
+): ConsumeResetResult {
+  const row = db
+    .prepare("SELECT * FROM password_resets WHERE token = ?")
+    .get(token) as PasswordResetRow | undefined;
   if (!row) return { ok: false, reason: "invalid" };
   if (row.used_at) return { ok: false, reason: "used" };
-  if (new Date(row.expires_at).getTime() < Date.now()) return { ok: false, reason: "expired" };
+  if (new Date(row.expires_at).getTime() < Date.now()) {
+    return { ok: false, reason: "expired" };
+  }
   const policy = validatePassword(newPassword);
   if (policy) return { ok: false, reason: "policy", message: policy };
   return { ok: true, adminId: row.admin_id, row };
 }
 
-export function markResetUsed(db, token) {
+export function markResetUsed(db: Db, token: string): void {
   db.prepare("UPDATE password_resets SET used_at = ? WHERE token = ?").run(
     new Date().toISOString(),
     token,
   );
 }
 
-export const TIMINGS = { IDLE_MS, ABSOLUTE_MS, LOCKOUT_THRESHOLD, LOCKOUT_WINDOW_MS };
+export const TIMINGS = {
+  IDLE_MS,
+  ABSOLUTE_MS,
+  LOCKOUT_THRESHOLD,
+  LOCKOUT_WINDOW_MS,
+};

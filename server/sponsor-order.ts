@@ -1,10 +1,16 @@
 export const SPONSOR_REROLL_MS = 10 * 60 * 1000;
 
-export function sponsorRerollBucket(now = new Date()) {
+export interface WeightedSponsor {
+  id: number;
+  name: string;
+  weight?: number | null;
+}
+
+export function sponsorRerollBucket(now = new Date()): number {
   return Math.floor(now.getTime() / SPONSOR_REROLL_MS);
 }
 
-function fnv1a(input) {
+function fnv1a(input: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < input.length; i++) {
     hash ^= input.charCodeAt(i);
@@ -13,17 +19,20 @@ function fnv1a(input) {
   return hash >>> 0;
 }
 
-function seededUnit(bucket, sponsor) {
+function seededUnit(bucket: number, sponsor: WeightedSponsor): number {
   const hash = fnv1a(`${bucket}|${sponsor.id}|${sponsor.name}`);
   return (hash + 1) / 4294967297;
 }
 
-function weightedKey(bucket, sponsor) {
+function weightedKey(bucket: number, sponsor: WeightedSponsor): number {
   const weight = Math.max(1, sponsor.weight ?? 1);
   return seededUnit(bucket, sponsor) ** (1 / weight);
 }
 
-export function orderPublicSponsors(sponsors, now = new Date()) {
+export function orderPublicSponsors<T extends WeightedSponsor>(
+  sponsors: T[],
+  now = new Date(),
+): T[] {
   const bucket = sponsorRerollBucket(now);
   return [...sponsors]
     .map((sponsor) => ({ sponsor, key: weightedKey(bucket, sponsor) }))

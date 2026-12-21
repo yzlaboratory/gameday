@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sanitizeNewsHtml, sanitizeSvg } from "../../server/sanitize.mjs";
+import { sanitizeNewsHtml, sanitizeSvg } from "../../server/sanitize.ts";
 
 describe("sanitizeNewsHtml", () => {
   it("strips script tags", () => {

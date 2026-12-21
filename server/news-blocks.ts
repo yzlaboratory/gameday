@@ -1,6 +1,6 @@
-
 import { z } from "zod";
-import { sanitizeNewsHtml } from "./sanitize.mjs";
+import { sanitizeNewsHtml } from "./sanitize.ts";
+import type { Db } from "./types.ts";
 
 export const BLOCK_KINDS = [
   "heading",
@@ -9,9 +9,10 @@ export const BLOCK_KINDS = [
   "image",
   "quote",
   "callout",
-];
+] as const;
 
-export const CALLOUT_TONES = ["primary", "accent", "warn"];
+export const CALLOUT_TONES = ["primary", "accent", "warn"] as const;
+export type CalloutTone = (typeof CALLOUT_TONES)[number];
 
 export const blockSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -46,8 +47,27 @@ export const blockSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const blocksSchema = z.array(blockSchema).max(200);
+export type NewsBlock = z.infer<typeof blockSchema>;
 
-function esc(s) {
+export type BlockInput = {
+  kind?: string;
+  level?: number;
+  text?: string;
+  attr?: string;
+  tone?: string;
+  mediaId?: number | null;
+  caption?: string;
+  credit?: string;
+  srcHint?: string;
+};
+
+export interface BlockMedia {
+  variants?: Record<string, string>;
+}
+
+export type MediaMap = Map<number, BlockMedia>;
+
+function esc(s: unknown): string {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -56,13 +76,16 @@ function esc(s) {
     .replace(/'/g, "&#39;");
 }
 
-function textToHtml(text) {
+function textToHtml(text: unknown): string {
   const trimmed = String(text ?? "").trim();
   if (!trimmed) return "";
   return esc(trimmed).replace(/\r?\n/g, "<br>");
 }
 
-export function blockToHtml(b, mediaById = new Map()) {
+export function blockToHtml(
+  b: BlockInput | null | undefined,
+  mediaById: MediaMap = new Map(),
+): string {
   switch (b?.kind) {
     case "heading": {
       const lvl = b.level === 1 ? "h1" : b.level === 3 ? "h3" : "h2";
@@ -73,13 +96,13 @@ export function blockToHtml(b, mediaById = new Map()) {
     case "paragraph":
       return `<p>${textToHtml(b.text)}</p>`;
     case "quote": {
-      const attr = b.attr
-        ? `<cite>${esc(b.attr)}</cite>`
-        : "";
+      const attr = b.attr ? `<cite>${esc(b.attr)}</cite>` : "";
       return `<blockquote>${textToHtml(b.text)}${attr}</blockquote>`;
     }
     case "callout": {
-      const tone = CALLOUT_TONES.includes(b.tone) ? b.tone : "primary";
+      const tone = CALLOUT_TONES.includes(b.tone as CalloutTone)
+        ? (b.tone as CalloutTone)
+        : "primary";
       return `<aside class="callout callout-${tone}">${textToHtml(b.text)}</aside>`;
     }
     case "image": {
@@ -90,11 +113,12 @@ export function blockToHtml(b, mediaById = new Map()) {
       const src = v["1600w"] || v["800w"] || v["400w"] || v.fallbackJpg || "";
       if (!src) return "";
       const alt = b.caption || "";
-      const figcaption = b.caption || b.credit
-        ? `<figcaption>${b.caption ? esc(b.caption) : ""}${
-            b.credit ? ` <span class="credit">${esc(b.credit)}</span>` : ""
-          }</figcaption>`
-        : "";
+      const figcaption =
+        b.caption || b.credit
+          ? `<figcaption>${b.caption ? esc(b.caption) : ""}${
+              b.credit ? ` <span class="credit">${esc(b.credit)}</span>` : ""
+            }</figcaption>`
+          : "";
       return `<figure><img src="${esc(src)}" alt="${esc(alt)}">${figcaption}</figure>`;
     }
     default:
@@ -102,21 +126,27 @@ export function blockToHtml(b, mediaById = new Map()) {
   }
 }
 
-export function compileBlocksToHtml(blocks, mediaById = new Map()) {
+export function compileBlocksToHtml(
+  blocks: unknown,
+  mediaById: MediaMap = new Map(),
+): string {
   if (!Array.isArray(blocks)) return "";
   return sanitizeNewsHtml(
-    blocks.map((b) => blockToHtml(b, mediaById)).filter(Boolean).join("\n"),
+    (blocks as (BlockInput | null)[])
+      .map((b) => blockToHtml(b, mediaById))
+      .filter(Boolean)
+      .join("\n"),
   );
 }
 
-export function htmlToBlocks(html) {
+export function htmlToBlocks(html: unknown): BlockInput[] {
   const s = String(html ?? "").trim();
   if (!s) return [];
 
-  const blocks = [];
+  const blocks: BlockInput[] = [];
   const blockRegex =
     /<(h1|h2|h3|p|blockquote|ul|ol)\b[^>]*>([\s\S]*?)<\/\1>|<img\b([^>]*)\/?>/gi;
-  let m;
+  let m: RegExpExecArray | null;
   let matched = false;
   while ((m = blockRegex.exec(s)) !== null) {
     matched = true;
@@ -137,8 +167,7 @@ export function htmlToBlocks(html) {
     const inner = m[2] ?? "";
     if (tag === "ul" || tag === "ol") {
       const items = [...inner.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
-        (mm, i) =>
-          `${tag === "ol" ? `${i + 1}. ` : "• "}${stripInline(mm[1])}`,
+        (mm, i) => `${tag === "ol" ? `${i + 1}. ` : "• "}${stripInline(mm[1])}`,
       );
       if (items.length)
         blocks.push({ kind: "paragraph", text: items.join("\n") });
@@ -167,7 +196,7 @@ export function htmlToBlocks(html) {
   return blocks;
 }
 
-function stripInline(html) {
+function stripInline(html: unknown): string {
   return String(html ?? "")
     .replace(/<br\s*\/?>(\s*)/gi, "\n")
     .replace(/<\/(p|div|li)>/gi, "\n")
@@ -182,15 +211,13 @@ function stripInline(html) {
     .trim();
 }
 
-export function backfillNewsBlocks(db) {
+export function backfillNewsBlocks(db: Db): number {
   const rows = db
-    .prepare(
-      "SELECT id, long_html FROM news WHERE blocks_json IS NULL",
-    )
-    .all();
+    .prepare("SELECT id, long_html FROM news WHERE blocks_json IS NULL")
+    .all() as { id: number; long_html: string | null }[];
   if (!rows.length) return 0;
   const update = db.prepare("UPDATE news SET blocks_json = ? WHERE id = ?");
-  const tx = db.transaction((batch) => {
+  const tx = db.transaction((batch: { id: number; long_html: string | null }[]) => {
     for (const r of batch) {
       const blocks = htmlToBlocks(r.long_html || "");
       update.run(JSON.stringify(blocks), r.id);

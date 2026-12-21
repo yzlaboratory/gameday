@@ -2,11 +2,12 @@ import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { backfillNewsBlocks } from "./news-blocks.mjs";
+import { backfillNewsBlocks } from "./news-blocks.ts";
+import type { Db } from "./types.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export function openDb(filePath) {
+export function openDb(filePath: string): Db {
   const db = new Database(filePath);
   db.pragma("journal_mode = WAL");
   db.pragma("synchronous = NORMAL");
@@ -17,24 +18,27 @@ export function openDb(filePath) {
   return db;
 }
 
-function runMigrations(db) {
+function runMigrations(db: Db): void {
   db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
     name TEXT PRIMARY KEY,
     applied_at TEXT NOT NULL
   )`);
 
   const schemaDir = path.join(__dirname, "schema");
-  const files = fs.readdirSync(schemaDir).filter((f) => f.endsWith(".sql")).sort();
-  const applied = new Set(
-    db.prepare("SELECT name FROM schema_migrations").all().map((r) => r.name),
-  );
+  const files = fs
+    .readdirSync(schemaDir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+  const appliedRows = db
+    .prepare("SELECT name FROM schema_migrations")
+    .all() as { name: string }[];
+  const applied = new Set(appliedRows.map((r) => r.name));
 
-  const apply = db.transaction((name, sql) => {
+  const apply = db.transaction((name: string, sql: string) => {
     db.exec(sql);
-    db.prepare("INSERT INTO schema_migrations (name, applied_at) VALUES (?, ?)").run(
-      name,
-      new Date().toISOString(),
-    );
+    db.prepare(
+      "INSERT INTO schema_migrations (name, applied_at) VALUES (?, ?)",
+    ).run(name, new Date().toISOString());
   });
 
   for (const file of files) {
@@ -44,10 +48,10 @@ function runMigrations(db) {
   }
 }
 
-export function dbPath() {
+export function dbPath(): string {
   return process.env.DB_PATH || "/var/lib/clubsoft/app.db";
 }
 
-export function mediaRoot() {
+export function mediaRoot(): string {
   return process.env.MEDIA_ROOT || "/var/lib/clubsoft/media";
 }

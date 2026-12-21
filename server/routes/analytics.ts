@@ -1,7 +1,13 @@
-import express from "express";
+import express, { type Router } from "express";
 import rateLimit from "express-rate-limit";
-import { requireAuth } from "../middleware.mjs";
-import { TAB_BUCKETS, bucketForPath, utcDay } from "../tab-views.mjs";
+import { requireAuth } from "../middleware.ts";
+import {
+  TAB_BUCKETS,
+  bucketForPath,
+  utcDay,
+  type TabBucket,
+} from "../tab-views.ts";
+import type { Db } from "../types.ts";
 
 const trackLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -10,11 +16,17 @@ const trackLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-function emptyCounts() {
-  return Object.fromEntries(TAB_BUCKETS.map((bucket) => [bucket, 0]));
+function emptyCounts(): Record<TabBucket, number> {
+  return Object.fromEntries(
+    TAB_BUCKETS.map((bucket) => [bucket, 0]),
+  ) as Record<TabBucket, number>;
 }
 
-export function recordPageview(db, pathname, now = new Date()) {
+export function recordPageview(
+  db: Db,
+  pathname: string,
+  now = new Date(),
+): TabBucket | null {
   const bucket = bucketForPath(pathname);
   if (!bucket) return null;
   db.prepare(
@@ -24,27 +36,37 @@ export function recordPageview(db, pathname, now = new Date()) {
   return bucket;
 }
 
-export function readTabCounts(db, days = 7, now = new Date()) {
+export function readTabCounts(
+  db: Db,
+  days = 7,
+  now = new Date(),
+): Record<TabBucket, number> & { total: number } {
   const cutoff = utcDay(new Date(now.getTime() - (days - 1) * 86400000));
   const rows = db
     .prepare(
       "SELECT bucket, SUM(count) AS total FROM pageviews WHERE day >= ? GROUP BY bucket",
     )
-    .all(cutoff);
+    .all(cutoff) as { bucket: string; total: number }[];
   const counts = emptyCounts();
   for (const row of rows) {
-    if (row.bucket in counts) counts[row.bucket] = Number(row.total);
+    if (row.bucket in counts) {
+      counts[row.bucket as TabBucket] = Number(row.total);
+    }
   }
   const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
   return { ...counts, total };
 }
 
-export default function analyticsRoutes(db) {
+export default function analyticsRoutes(db: Db): Router {
   const router = express.Router();
 
   router.post("/view", trackLimiter, (req, res) => {
-    const body = req.body && typeof req.body === "object" ? req.body : {};
-    const pathname = typeof body.path === "string" ? body.path.slice(0, 200) : "";
+    const body: unknown =
+      req.body && typeof req.body === "object" ? req.body : {};
+    const pathname =
+      typeof (body as { path?: unknown }).path === "string"
+        ? ((body as { path: string }).path).slice(0, 200)
+        : "";
     recordPageview(db, pathname);
     res.status(204).end();
   });

@@ -4,14 +4,14 @@ import cookieParser from "cookie-parser";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-import authRoutes from "../../server/routes/auth.mjs";
+import authRoutes from "../../server/routes/auth.ts";
 import analyticsRoutes, {
   readTabCounts,
   recordPageview,
-} from "../../server/routes/analytics.mjs";
-import { sessionMiddleware } from "../../server/middleware.mjs";
-import { hashPassword } from "../../server/auth.mjs";
-import { utcDay } from "../../server/tab-views.mjs";
+} from "../../server/routes/analytics.ts";
+import { sessionMiddleware } from "../../server/middleware.ts";
+import { hashPassword } from "../../server/auth.ts";
+import { utcDay } from "../../server/tab-views.ts";
 
 function app(db: any) {
   const a = express();

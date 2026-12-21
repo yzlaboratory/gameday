@@ -1,59 +1,74 @@
-import express from "express";
+import express, { type Router } from "express";
 import multer from "multer";
 import sharp from "sharp";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.mjs";
-import { mediaRoot } from "../db.mjs";
-import { sanitizeSvg } from "../sanitize.mjs";
+import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
+import { mediaRoot } from "../db.ts";
+import { sanitizeSvg } from "../sanitize.ts";
+import type { Db, MediaRow } from "../types.ts";
 
-const NEWS_VARIANTS = [
+interface VariantSpec {
+  key: string;
+  width: number;
+}
+
+const NEWS_VARIANTS: VariantSpec[] = [
   { key: "400w", width: 400 },
   { key: "800w", width: 800 },
   { key: "1600w", width: 1600 },
 ];
-const SPONSOR_VARIANTS = [
+const SPONSOR_VARIANTS: VariantSpec[] = [
   { key: "200w", width: 200 },
   { key: "400w", width: 400 },
 ];
-const VORSTAND_VARIANTS = [
+const VORSTAND_VARIANTS: VariantSpec[] = [
   { key: "160w", width: 160 },
   { key: "320w", width: 320 },
   { key: "640w", width: 640 },
 ];
 
-const MAX_SIZE = {
+const KINDS = ["news", "sponsor", "vorstand"] as const;
+type MediaKind = (typeof KINDS)[number];
+
+const MAX_SIZE: Record<MediaKind, number> = {
   news: 10 * 1024 * 1024,
   sponsor: 2 * 1024 * 1024,
   vorstand: 5 * 1024 * 1024,
 };
 
-const ALLOWED_MIMES = {
+const ALLOWED_MIMES: Record<MediaKind, string[]> = {
   news: ["image/png", "image/jpeg", "image/webp"],
   sponsor: ["image/png", "image/jpeg", "image/svg+xml"],
   vorstand: ["image/png", "image/jpeg", "image/webp"],
 };
 
-const KINDS = ["news", "sponsor", "vorstand"];
-const KIND_DIRS = { news: "news", sponsor: "sponsors", vorstand: "vorstand" };
+const KIND_DIRS: Record<MediaKind, string> = {
+  news: "news",
+  sponsor: "sponsors",
+  vorstand: "vorstand",
+};
 
-function variantsFor(kind) {
-  if (kind === "news") return NEWS_VARIANTS;
-  if (kind === "sponsor") return SPONSOR_VARIANTS;
-  if (kind === "vorstand") return VORSTAND_VARIANTS;
-  throw new Error("unknown kind");
+function isMediaKind(value: unknown): value is MediaKind {
+  return typeof value === "string" && (KINDS as readonly string[]).includes(value);
 }
 
-async function ensureDir(dir) {
+function variantsFor(kind: MediaKind): VariantSpec[] {
+  if (kind === "news") return NEWS_VARIANTS;
+  if (kind === "sponsor") return SPONSOR_VARIANTS;
+  return VORSTAND_VARIANTS;
+}
+
+async function ensureDir(dir: string): Promise<void> {
   await fs.promises.mkdir(dir, { recursive: true });
 }
 
-function rowToMedia(row) {
+function rowToMedia(row: MediaRow) {
   return {
     id: row.id,
     kind: row.kind,
-    variants: JSON.parse(row.variants_json),
+    variants: JSON.parse(row.variants_json) as Record<string, string>,
     mimeType: row.mime_type,
     filename: row.original_filename ?? null,
     uploadedAt: row.uploaded_at,
@@ -61,23 +76,26 @@ function rowToMedia(row) {
   };
 }
 
-function findReferrers(db, id) {
-  const news = db
-    .prepare("SELECT id, title FROM news WHERE hero_media_id = ?")
-    .all(id)
-    .map((r) => ({ kind: "news", id: r.id, label: r.title }));
-  const sponsors = db
-    .prepare("SELECT id, name FROM sponsors WHERE logo_media_id = ?")
-    .all(id)
-    .map((r) => ({ kind: "sponsor", id: r.id, label: r.name }));
-  const vorstand = db
-    .prepare("SELECT id, name FROM vorstand WHERE portrait_media_id = ?")
-    .all(id)
-    .map((r) => ({ kind: "vorstand", id: r.id, label: r.name }));
+function findReferrers(db: Db, id: number) {
+  const news = (
+    db
+      .prepare("SELECT id, title FROM news WHERE hero_media_id = ?")
+      .all(id) as { id: number; title: string }[]
+  ).map((r) => ({ kind: "news", id: r.id, label: r.title }));
+  const sponsors = (
+    db
+      .prepare("SELECT id, name FROM sponsors WHERE logo_media_id = ?")
+      .all(id) as { id: number; name: string }[]
+  ).map((r) => ({ kind: "sponsor", id: r.id, label: r.name }));
+  const vorstand = (
+    db
+      .prepare("SELECT id, name FROM vorstand WHERE portrait_media_id = ?")
+      .all(id) as { id: number; name: string }[]
+  ).map((r) => ({ kind: "vorstand", id: r.id, label: r.name }));
   return [...news, ...sponsors, ...vorstand];
 }
 
-export default function mediaRoutes(db) {
+export default function mediaRoutes(db: Db): Router {
   const router = express.Router();
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -109,10 +127,11 @@ export default function mediaRoutes(db) {
 
   router.get("/", requireAuth, (req, res) => {
     const kind = typeof req.query.kind === "string" ? req.query.kind : null;
-    if (kind && !KINDS.includes(kind)) {
-      return errorEnvelope(res, 400, "bad_request", "Unbekannter Medientyp.");
+    if (kind && !isMediaKind(kind)) {
+      errorEnvelope(res, 400, "bad_request", "Unbekannter Medientyp.");
+      return;
     }
-    const rows = kind ? listByKindStmt.all(kind) : listStmt.all();
+    const rows = (kind ? listByKindStmt.all(kind) : listStmt.all()) as MediaRow[];
     res.json(rows.map(rowToMedia));
   });
 
@@ -122,64 +141,61 @@ export default function mediaRoutes(db) {
     requireCsrf,
     upload.single("file"),
     async (req, res) => {
-      const kind = (req.body.kind || "").trim();
-      if (!KINDS.includes(kind)) {
-        return errorEnvelope(res, 400, "bad_request", "Unbekannter Medientyp.");
+      const rawKind: unknown = req.body?.kind;
+      const kind = typeof rawKind === "string" ? rawKind.trim() : "";
+      if (!isMediaKind(kind)) {
+        errorEnvelope(res, 400, "bad_request", "Unbekannter Medientyp.");
+        return;
       }
-      if (!req.file)
-        return errorEnvelope(
-          res,
-          400,
-          "bad_request",
-          "Keine Datei hochgeladen.",
-        );
-      if (req.file.size > MAX_SIZE[kind]) {
-        return errorEnvelope(
+      const file = req.file;
+      if (!file) {
+        errorEnvelope(res, 400, "bad_request", "Keine Datei hochgeladen.");
+        return;
+      }
+      if (file.size > MAX_SIZE[kind]) {
+        errorEnvelope(
           res,
           413,
           "too_large",
           "Datei überschreitet die Größenbeschränkung.",
         );
+        return;
       }
-      if (!ALLOWED_MIMES[kind].includes(req.file.mimetype)) {
-        return errorEnvelope(
-          res,
-          415,
-          "unsupported_type",
-          "Dateityp nicht erlaubt.",
-        );
+      if (!ALLOWED_MIMES[kind].includes(file.mimetype)) {
+        errorEnvelope(res, 415, "unsupported_type", "Dateityp nicht erlaubt.");
+        return;
       }
 
       const uuid = crypto.randomUUID();
       const dir = path.join(mediaRoot(), KIND_DIRS[kind], uuid);
       await ensureDir(dir);
 
-      const variantsJson = {};
-      let originalPath;
+      const variantsJson: Record<string, string> = {};
+      let originalPath: string;
 
-      if (req.file.mimetype === "image/svg+xml") {
-        const sanitized = sanitizeSvg(req.file.buffer.toString("utf8"));
+      if (file.mimetype === "image/svg+xml") {
+        const sanitized = sanitizeSvg(file.buffer.toString("utf8"));
         originalPath = path.join(dir, "original.svg");
         await fs.promises.writeFile(originalPath, sanitized);
         variantsJson.svg = `/media/${KIND_DIRS[kind]}/${uuid}/original.svg`;
       } else {
         const ext = "webp";
         originalPath = path.join(dir, `original.${ext}`);
-        const img = sharp(req.file.buffer, { failOn: "error" });
+        const img = sharp(file.buffer, { failOn: "error" });
         const meta = await img.metadata();
-        const makeVariant = async (v) => {
-          const outPath = path.join(dir, `${v.key}.webp`);
-          await sharp(req.file.buffer)
-            .resize({ width: v.width, withoutEnlargement: true })
+        const makeVariant = async (variant: VariantSpec) => {
+          const outPath = path.join(dir, `${variant.key}.webp`);
+          await sharp(file.buffer)
+            .resize({ width: variant.width, withoutEnlargement: true })
             .webp({ quality: 82 })
             .toFile(outPath);
-          variantsJson[v.key] =
-            `/media/${KIND_DIRS[kind]}/${uuid}/${v.key}.webp`;
+          variantsJson[variant.key] =
+            `/media/${KIND_DIRS[kind]}/${uuid}/${variant.key}.webp`;
         };
         await Promise.all(variantsFor(kind).map(makeVariant));
         if (kind === "news") {
           const fallback = path.join(dir, "fallback.jpg");
-          await sharp(req.file.buffer)
+          await sharp(file.buffer)
             .resize({
               width: Math.min(meta.width || 1600, 1600),
               withoutEnlargement: true,
@@ -188,11 +204,11 @@ export default function mediaRoutes(db) {
             .toFile(fallback);
           variantsJson.fallbackJpg = `/media/news/${uuid}/fallback.jpg`;
         }
-        await sharp(req.file.buffer).webp({ quality: 90 }).toFile(originalPath);
+        await sharp(file.buffer).webp({ quality: 90 }).toFile(originalPath);
       }
 
       const now = new Date().toISOString();
-      const filename = req.file.originalname || null;
+      const filename = file.originalname || null;
       const info = db
         .prepare(
           `INSERT INTO media (kind, original_path, variants_json, mime_type, original_filename, uploaded_at, uploaded_by)
@@ -202,50 +218,56 @@ export default function mediaRoutes(db) {
           kind,
           originalPath,
           JSON.stringify(variantsJson),
-          req.file.mimetype,
+          file.mimetype,
           filename,
           now,
-          req.admin.id,
+          req.admin!.id,
         );
       res.status(201).json({
         id: info.lastInsertRowid,
         kind,
         variants: variantsJson,
-        mimeType: req.file.mimetype,
+        mimeType: file.mimetype,
         filename,
         uploadedAt: now,
-        uploadedBy: req.admin.email,
+        uploadedBy: req.admin!.email,
       });
     },
   );
 
   router.get("/:id", requireAuth, (req, res) => {
-    const row = getStmt.get(Number(req.params.id));
-    if (!row)
-      return errorEnvelope(res, 404, "not_found", "Medium nicht gefunden.");
+    const row = getStmt.get(Number(req.params.id)) as MediaRow | undefined;
+    if (!row) {
+      errorEnvelope(res, 404, "not_found", "Medium nicht gefunden.");
+      return;
+    }
     res.json(rowToMedia(row));
   });
 
   router.delete("/:id", requireAuth, requireCsrf, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isFinite(id)) {
-      return errorEnvelope(res, 400, "bad_request", "Ungültige ID.");
+      errorEnvelope(res, 400, "bad_request", "Ungültige ID.");
+      return;
     }
-    const row = getStmt.get(id);
-    if (!row)
-      return errorEnvelope(res, 404, "not_found", "Medium nicht gefunden.");
+    const row = getStmt.get(id) as MediaRow | undefined;
+    if (!row) {
+      errorEnvelope(res, 404, "not_found", "Medium nicht gefunden.");
+      return;
+    }
 
     const refs = findReferrers(db, id);
     if (refs.length) {
-      return res.status(409).json({
+      res.status(409).json({
         code: "in_use",
         message: "Medium ist noch verknüpft und kann nicht gelöscht werden.",
         references: refs,
       });
+      return;
     }
 
     db.prepare("DELETE FROM media WHERE id = ?").run(id);
-    const dir = path.dirname(row.original_path);
+    const dir = path.dirname(row.original_path || "");
     try {
       await fs.promises.rm(dir, { recursive: true, force: true });
     } catch (err) {

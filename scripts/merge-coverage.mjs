@@ -130,7 +130,7 @@ const coverageOptions = {
     }
     if (/(^|\/)assets\/[^/]+\.(m?js|css)$/.test(p)) return false;
     if (/\.test\.[tj]sx?$|\.test\.mjs$/.test(p)) return false;
-    return /(^|\/)(src|server|scripts|infrastructure)\//.test(p);
+    return /(^|\/)(src|server|scripts|infrastructure)\//.test(p) || p === "server.ts";
   },
   sourcePath: (filePath) => normaliseReportPath(filePath),
   cleanCache: true,

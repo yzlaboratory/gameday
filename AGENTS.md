@@ -59,16 +59,18 @@ Website for SV Alemannia Thalexweiler (German sports club) — a Vite + React 19
 - The regression threshold lives in `package.json` at `coverage.threshold` (default `0`, meaning any per-file `lines.pct` drop fails). Tune there rather than editing scripts.
 - The pre-commit hook runs `shh check --staged`: TS/JS code must contain zero comments.
 - **Test placement is mechanical (ADR 0014):** if a test file imports React (directly or via `@testing-library/react`), it belongs in the **`browser`** Vitest project — colocate it next to the source under `src/**/*.test.tsx`. Otherwise it belongs in the **`node`** project — put it under `tests/unit/**/*.test.ts`. No jsdom anywhere; the `browser` project runs in real Chromium via the Playwright provider, headless.
-- Node 22 or newer (`engines.node` in `package.json`). `npm run typecheck` covers `src/`; server `.mjs` files are untyped.
+- Node 22 or newer (`engines.node` in `package.json`). `npm run typecheck` covers `src/`, the typed server (`server.ts`, `server/**/*.ts`), unit tests, and Playwright e2e. Scripts that run TypeScript directly use `tsx`.
 
 ### Commands
 
 ```bash
 npm run dev            # Vite dev server (port 4321, proxies /api and /media to 4322)
-npm run build          # Production build → ./dist
+npm run build          # Production build: SPA → ./dist, server → ./dist-server
+npm run build:server   # Compile typed server to ./dist-server
+npm run dev:api        # Run the TypeScript API server with tsx
 npm run preview        # Preview the built SPA (port 4321)
-npm run serve          # Serve built app: node --env-file=.runtime.env server.mjs
-npm run typecheck      # tsc --noEmit
+npm run serve          # Run server.ts with .runtime.env via tsx
+npm run typecheck      # tsc --noEmit (src, server, tests, e2e)
 npm test               # Run Vitest unit tests once
 npm run test:watch     # Vitest watch mode
 npm run test:coverage  # Run Vitest with V8 coverage (writes coverage/coverage-summary.json)
@@ -80,7 +82,7 @@ npm run test:admin     # As test:e2e, but also seeds an admin user from ~/.crede
 
 ### Local e2e
 
-The Playwright suite under `e2e/` runs against the real Express server, booted by `scripts/run-e2e.mjs`. The wrapper provisions a fresh per-run SQLite DB and media root under `/tmp/clubsoft-e2e/` (override with `E2E_DATA_DIR`), seeds public demo data, rebuilds the SPA with sourcemaps unless `E2E_SKIP_BUILD=1`, traps `SIGTERM` so V8 flushes the server-side coverage dump, and forwards extra CLI args to `playwright test`.
+The Playwright suite under `e2e/` runs against the real Express server, booted by `scripts/run-e2e.mjs`. The wrapper provisions a fresh per-run SQLite DB and media root under `/tmp/clubsoft-e2e/` (override with `E2E_DATA_DIR`), seeds public demo data with `tsx`, starts the typed server through `tsx`, rebuilds the SPA with sourcemaps unless `E2E_SKIP_BUILD=1`, traps `SIGTERM` so V8 flushes the server-side coverage dump, and forwards extra CLI args to `playwright test`.
 
 ```bash
 # Public-only run — no admin login needed.
@@ -101,7 +103,7 @@ Playwright browser coverage is recorded by `e2e/support/fixtures.ts` and merged 
 
 ### Architecture
 
-**Vite + React 19 SPA** with client-side routing via `react-router-dom` v7. Production is served by Express (`server.mjs`) which serves the static build with compression and immutable caching for hashed assets, injects route-aware title/description/Open Graph tags into `index.html` (`server/site-meta.mjs`), serves `/sitemap.xml` and uploaded media, and exposes the API. There is no SSR.
+**Vite + React 19 SPA** with client-side routing via `react-router-dom` v7. Production is served by Express (`server.ts`) which serves the static build with compression and immutable caching for hashed assets, injects route-aware title/description/Open Graph tags into `index.html` (`server/site-meta.ts`), serves `/sitemap.xml` and uploaded media, and exposes the API. There is no SSR.
 
 Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is lazy-loaded behind `Suspense` in `src/App.tsx` so admin code does not ship in the main bundle.
 
@@ -115,13 +117,14 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 - `src/utilities/publicData.ts` — Typed public data fetchers (`/api/news/public`, `/api/sponsors/public`, `/api/vorstand/public`). `fetchJson` keeps a module-level in-flight/promise cache keyed by URL so components such as `PartnersSection` and `Footer` share one sponsors request. Sponsor order from the API is preserved as-is.
 - `src/styles/` — Tailwind v4 entry (`global.css`), public theme (`public.css`), admin theme (`admin.css`), and self-hosted fonts (`fonts.css`).
 - `src/assets/` — Images and fonts imported by the app or used by the local seed/backfill scripts.
-- `server.mjs` — Express server: static build, meta injection, sitemap, `/media`, API routers, FuPa proxy, Instagram endpoint.
-- `server/fupa.mjs` — FuPa fixtures/standings handler proxied by `/api/fupa/*`.
-- `server/routes/` — JSON API routers for `auth`, `analytics`, `media`, `news`, `sponsors`, `vorstand`, `training`.
-- `server/schema/` — Numbered SQLite migrations, applied in order by `server/db.mjs`.
-- `server/sponsor-order.mjs` — Weighted public sponsor ordering (Efraimidis–Spirakis exponential key, deterministic per 10-minute bucket).
-- `server/auth.mjs`, `server/middleware.mjs` — Argon2 admin auth, cookie sessions, CSRF, Helmet/security headers.
-- `scripts/` — E2E lifecycle wrapper, coverage merge/verify/baseline tools, `seed-local-demo.mjs` (demo DB + media), `backfill.mjs` (legacy asset import).
+- `server.ts` — Typed Express 5 server: static build, meta injection, sitemap, `/media`, API routers, FuPa proxy, Instagram endpoint. Compiled by `tsconfig.server.json` to `dist-server/` for production; `npm run build:server` also copies `server/schema/` SQL files next to the compiled `db.js`.
+- `server/fupa.ts` — FuPa fixtures/standings handler proxied by `/api/fupa/*`.
+- `server/routes/` — Typed JSON API routers for `auth`, `analytics`, `media`, `news`, `sponsors`, `vorstand`, `training`.
+- `server/schema/` — Numbered SQLite migrations, applied in order by `server/db.ts`.
+- `server/sponsor-order.ts` — Weighted public sponsor ordering (Efraimidis–Spirakis exponential key, deterministic per 10-minute bucket).
+- `server/auth.ts`, `server/middleware.ts` — Argon2 admin auth, cookie sessions, CSRF, Helmet/security headers, Express request typing for `session`/`admin`.
+- `server/types.ts` — Shared row/domain types (`Db`, `AdminRow`, `NewsRow`, `SponsorRow`, `VorstandRow`, `TrainingSlotRow`, etc.).
+- `scripts/` — E2E lifecycle wrapper, coverage merge/verify/baseline tools, `seed-local-demo.mjs` (demo DB + media, run via `tsx`), `backfill.mjs` (legacy asset import, run via `tsx`), `copy-server-assets.mjs`.
 - `e2e/` — Playwright specs and `support/fixtures.ts` (coverage capture).
 - `tests/unit/` — Node-project Vitest tests for server modules and routes.
 
@@ -130,12 +133,12 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 - All editable content (news, sponsors, Vorstand, training) lives in SQLite (`DB_PATH`, default `/var/lib/clubsoft/app.db`); uploaded/sanitized media lives under `MEDIA_ROOT` (default `/var/lib/clubsoft/media`) and is served at `/media/*`.
 - Admin API mutations require a session cookie plus CSRF token. Public read endpoints are `/api/news/public`, `/api/news/public/:slug`, `/api/sponsors/public`, `/api/vorstand/public`, `/api/training/public`, `/api/fupa/fixtures`, `/api/fupa/standings`, `/api/instagram`.
 - Page views per tab are recorded first-party via `POST /api/analytics/view`; admins read counts via `GET /api/analytics/tabs`.
-- News bodies are sanitized HTML blocks (TipTap editor in admin, `server/news-blocks.mjs`, `server/sanitize.mjs`); sponsor logos and Vorstand portraits go through the `sharp`/`svgo` media pipeline in `server/routes/media.mjs`.
+- News bodies are structured editor blocks (`src/admin/pages/news-editor/`) compiled and sanitized into HTML by `server/news-blocks.ts` and `server/sanitize.ts`; sponsor logos and Vorstand portraits go through the `sharp`/`svgo` media pipeline in `server/routes/media.ts`.
 
 #### External integrations
 
-- **Instagram Graph API v22.0**: `GET /api/instagram` proxies the club feed using `IG_ACCESS_TOKEN`. On missing/placeholder token or any error it returns `[]`; the frontend shows a calm fallback link instead of failing. User id is hardcoded in `server.mjs`.
-- **FuPa**: `/api/fupa/fixtures` and `/api/fupa/standings` proxy FuPa through `server/fupa.mjs`; failures return an empty snapshot so sections degrade gracefully.
+- **Instagram Graph API v22.0**: `GET /api/instagram` proxies the club feed using `IG_ACCESS_TOKEN`. On missing/placeholder token or any error it returns `[]`; the frontend shows a calm fallback link instead of failing. User id is hardcoded in `server.ts`.
+- **FuPa**: `/api/fupa/fixtures` and `/api/fupa/standings` proxy FuPa through `server/fupa.ts`; failures return an empty snapshot so sections degrade gracefully.
 - **AWS infrastructure** (`infrastructure/`): Terraform stack for the single EC2 app host, EBS data volume, S3 SQLite backups, DLM snapshots, and a Lambda (`infrastructure/lambda/refresh.mjs`) that refreshes the Instagram long-lived token into Secrets Manager. See `infrastructure/RUNBOOK.md`.
 
 #### Styling
@@ -147,20 +150,20 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 ### Testing and coverage
 
 - `vitest.config.ts` defines two projects: `node` (server/scripts) and `browser` (React components, real Chromium).
-- `npm run verify` runs typecheck, Vitest with coverage, Playwright e2e (rebuilding `dist` with sourcemaps), merges browser + node + server coverage with `scripts/merge-coverage.mjs`, and gates per-file coverage via `scripts/verify-coverage.mjs --tier=full`.
+- `npm run verify` runs typecheck (including server and tests), Vitest with coverage, Playwright e2e (rebuilding `dist` with sourcemaps and running the server through `tsx`), merges browser + node + server coverage with `scripts/merge-coverage.mjs`, and gates per-file coverage via `scripts/verify-coverage.mjs --tier=full`.
 - Coverage baselines are cached in `.git/last-good-coverage*.json` (local) and uploaded as GitHub artifacts by `.github/workflows/coverage.yml` (CI).
 
 ### Deployment
 
 - Push to `main` triggers `.github/workflows/deploy.yml`: install with `npm ci --legacy-peer-deps`, `npm run typecheck`, `npm test`, then an SSM command on the EC2 instance (`/opt/clubsoft`) running `git checkout --force <sha>` and `docker compose up -d --build`.
-- `Dockerfile` builds the SPA and runs `node server.mjs` on port 4321 inside the container.
+- `Dockerfile` builds the SPA (`dist/`) and typed server (`dist-server/`) in the builder stage and runs `node dist-server/server.js` on port 4321 inside the container.
 - `docker-compose.yml` runs the app behind Traefik v3.3 with Let's Encrypt SSL; Traefik exposes only 80/443 and the app port is internal to the compose network.
 - Domains: `svthalexweiler.de` / `www.svthalexweiler.de`.
 - `.runtime.env` holds production environment variables (not committed); Docker Compose loads it via `env_file`.
 
 ### Environment variables
 
-- `IG_ACCESS_TOKEN` — Instagram Graph API token read by `server.mjs`. If missing or equal to `"placeholder"`, `/api/instagram` returns `[]`.
+- `IG_ACCESS_TOKEN` — Instagram Graph API token read by `server.ts`. If missing or equal to `"placeholder"`, `/api/instagram` returns `[]`.
 - `PORT` — server port (default 4321).
 - `DB_PATH` — SQLite file path (default `/var/lib/clubsoft/app.db`).
 - `MEDIA_ROOT` — uploaded media directory (default `/var/lib/clubsoft/media`).

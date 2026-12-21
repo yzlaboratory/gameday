@@ -1,4 +1,4 @@
-import express from "express";
+import express, { type Router } from "express";
 import { z } from "zod";
 import {
   attemptLogin,
@@ -8,7 +8,7 @@ import {
   hashPassword,
   markResetUsed,
   validatePassword,
-} from "../auth.mjs";
+} from "../auth.ts";
 import {
   CSRF_COOKIE,
   SESSION_COOKIE,
@@ -18,11 +18,12 @@ import {
   loginRateLimiter,
   requireAuth,
   requireCsrf,
-} from "../middleware.mjs";
+} from "../middleware.ts";
+import type { Db } from "../types.ts";
 
 const ABS_MS = 24 * 60 * 60 * 1000;
 
-export default function authRoutes(db) {
+export default function authRoutes(db: Db): Router {
   const router = express.Router();
 
   const loginSchema = z.object({
@@ -32,19 +33,29 @@ export default function authRoutes(db) {
 
   router.post("/login", loginRateLimiter, async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
-    if (!parsed.success) return errorEnvelope(res, 400, "bad_request", "Ungültige Anmeldedaten.");
+    if (!parsed.success) {
+      errorEnvelope(res, 400, "bad_request", "Ungültige Anmeldedaten.");
+      return;
+    }
     const { email, password } = parsed.data;
     const result = await attemptLogin(db, email.toLowerCase(), password);
     if (!result.ok) {
       if (result.reason === "locked") {
-        return errorEnvelope(
+        errorEnvelope(
           res,
           423,
           "locked",
           "Konto vorübergehend gesperrt. Bitte in 15 Minuten erneut versuchen.",
         );
+        return;
       }
-      return errorEnvelope(res, 401, "invalid_credentials", "E-Mail oder Passwort stimmt nicht.");
+      errorEnvelope(
+        res,
+        401,
+        "invalid_credentials",
+        "E-Mail oder Passwort stimmt nicht.",
+      );
+      return;
     }
     res.cookie(SESSION_COOKIE, result.session.id, cookieOptions(ABS_MS));
     res.cookie(CSRF_COOKIE, result.session.csrf, csrfCookieOptions(ABS_MS));
@@ -56,14 +67,17 @@ export default function authRoutes(db) {
   });
 
   router.post("/logout", requireAuth, requireCsrf, (req, res) => {
-    destroySession(db, req.session.id);
+    destroySession(db, req.session!.id);
     res.clearCookie(SESSION_COOKIE, cookieOptions(0));
     res.clearCookie(CSRF_COOKIE, csrfCookieOptions(0));
     res.json({ ok: true });
   });
 
   router.get("/me", (req, res) => {
-    if (!req.session) return res.status(401).json({ code: "unauthenticated" });
+    if (!req.session || !req.admin) {
+      res.status(401).json({ code: "unauthenticated" });
+      return;
+    }
     res.json({
       admin: { id: req.admin.id, email: req.admin.email },
       csrfToken: req.session.csrf_token,
@@ -73,11 +87,22 @@ export default function authRoutes(db) {
   const issueResetSchema = z.object({ email: z.string().email() });
   router.post("/reset-link", requireAuth, requireCsrf, (req, res) => {
     const parsed = issueResetSchema.safeParse(req.body);
-    if (!parsed.success) return errorEnvelope(res, 400, "bad_request", "Ungültige E-Mail.");
+    if (!parsed.success) {
+      errorEnvelope(res, 400, "bad_request", "Ungültige E-Mail.");
+      return;
+    }
     const target = db
       .prepare("SELECT id FROM admins WHERE email = ?")
-      .get(parsed.data.email.toLowerCase());
-    if (!target) return errorEnvelope(res, 404, "not_found", "Kein Administrator mit dieser E-Mail.");
+      .get(parsed.data.email.toLowerCase()) as { id: number } | undefined;
+    if (!target) {
+      errorEnvelope(
+        res,
+        404,
+        "not_found",
+        "Kein Administrator mit dieser E-Mail.",
+      );
+      return;
+    }
     const token = createPasswordResetToken(db, target.id);
     res.json({ token });
   });
@@ -88,12 +113,32 @@ export default function authRoutes(db) {
   });
   router.post("/reset-consume", async (req, res) => {
     const parsed = consumeSchema.safeParse(req.body);
-    if (!parsed.success) return errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.");
-    const result = consumePasswordResetToken(db, parsed.data.token, parsed.data.newPassword);
+    if (!parsed.success) {
+      errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.");
+      return;
+    }
+    const result = consumePasswordResetToken(
+      db,
+      parsed.data.token,
+      parsed.data.newPassword,
+    );
     if (!result.ok) {
-      if (result.reason === "policy")
-        return errorEnvelope(res, 422, "password_policy", result.message);
-      return errorEnvelope(res, 400, "invalid_token", "Reset-Link ungültig oder abgelaufen.");
+      if (result.reason === "policy") {
+        errorEnvelope(
+          res,
+          422,
+          "password_policy",
+          result.message || "Ungültiges Passwort.",
+        );
+        return;
+      }
+      errorEnvelope(
+        res,
+        400,
+        "invalid_token",
+        "Reset-Link ungültig oder abgelaufen.",
+      );
+      return;
     }
     const hash = await hashPassword(parsed.data.newPassword);
     db.prepare(
@@ -111,13 +156,22 @@ export default function authRoutes(db) {
   });
   router.post("/admins", requireAuth, requireCsrf, async (req, res) => {
     const parsed = createAdminSchema.safeParse(req.body);
-    if (!parsed.success) return errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.");
+    if (!parsed.success) {
+      errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.");
+      return;
+    }
     const policy = validatePassword(parsed.data.password);
-    if (policy) return errorEnvelope(res, 422, "password_policy", policy);
+    if (policy) {
+      errorEnvelope(res, 422, "password_policy", policy);
+      return;
+    }
     const exists = db
       .prepare("SELECT 1 FROM admins WHERE email = ?")
       .get(parsed.data.email.toLowerCase());
-    if (exists) return errorEnvelope(res, 409, "already_exists", "E-Mail bereits vergeben.");
+    if (exists) {
+      errorEnvelope(res, 409, "already_exists", "E-Mail bereits vergeben.");
+      return;
+    }
     const hash = await hashPassword(parsed.data.password);
     const now = new Date().toISOString();
     const info = db
@@ -125,13 +179,24 @@ export default function authRoutes(db) {
         `INSERT INTO admins (email, password_hash, must_change_password, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?)`,
       )
-      .run(parsed.data.email.toLowerCase(), hash, parsed.data.mustChangePassword ? 1 : 0, now, now);
-    res.status(201).json({ id: info.lastInsertRowid, email: parsed.data.email.toLowerCase() });
+      .run(
+        parsed.data.email.toLowerCase(),
+        hash,
+        parsed.data.mustChangePassword ? 1 : 0,
+        now,
+        now,
+      );
+    res.status(201).json({
+      id: info.lastInsertRowid,
+      email: parsed.data.email.toLowerCase(),
+    });
   });
 
   router.get("/admins", requireAuth, (_req, res) => {
     const rows = db
-      .prepare("SELECT id, email, must_change_password, created_at FROM admins ORDER BY email")
+      .prepare(
+        "SELECT id, email, must_change_password, created_at FROM admins ORDER BY email",
+      )
       .all();
     res.json(rows);
   });

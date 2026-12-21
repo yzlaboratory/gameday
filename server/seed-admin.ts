@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
-import { openDb, dbPath } from "./db.mjs";
-import { hashPassword, validatePassword } from "./auth.mjs";
+import { openDb, dbPath } from "./db.ts";
+import { hashPassword, validatePassword } from "./auth.ts";
+import type { AdminRow } from "./types.ts";
 
-async function main() {
+async function main(): Promise<void> {
   const [email, password] = process.argv.slice(2);
   if (!email || !password) {
     console.error("Usage: seed-admin <email> <password>");
@@ -17,7 +18,9 @@ async function main() {
   const db = openDb(dbPath());
   const hash = await hashPassword(password);
   const now = new Date().toISOString();
-  const existing = db.prepare("SELECT id FROM admins WHERE email = ?").get(email.toLowerCase());
+  const existing = db
+    .prepare("SELECT id FROM admins WHERE email = ?")
+    .get(email.toLowerCase()) as Pick<AdminRow, "id"> | undefined;
   if (existing) {
     db.prepare(
       "UPDATE admins SET password_hash = ?, failed_attempts = 0, locked_until = NULL, updated_at = ? WHERE id = ?",
@@ -31,7 +34,7 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+main().catch((err: unknown) => {
   console.error(err);
   process.exit(3);
 });
