@@ -6,7 +6,7 @@
 
 ## Why this document exists
 
-The `specs/` folder describes user behavior, deliberately not implementation. Several planned specs surface architectural questions that need answers — but answering them now, before each feature is prioritized, produces dead requirements.
+The specs folder that used to describe user behaviour was removed from the repo; the architectural questions it surfaced still need answers, but answering them now, before each feature is prioritized, produces dead requirements.
 
 This file is the place those questions live until a feature is committed to. When one is, the relevant question(s) graduate into a proper ADR that supersedes its entry here.
 
@@ -24,9 +24,9 @@ Each entry is a **reminder that something is unknown**, not a blueprint of what 
 
 ## Backlog
 
-### B8 — Contact form delivery (`contact-form.md`)
+### B8 — Contact form delivery
 
-Resolved at spec level: MTA is AWS SES; server-side retention is zero (validate → forward → forget); topic→recipient mapping is an admin-editable table in the admin area (the admin area now exists, so the feature is no longer blocked on it).
+Resolved at product level: MTA is AWS SES; server-side retention is zero (validate → forward → forget); topic→recipient mapping is an admin-editable table in the admin area (the admin area now exists, so the feature is no longer blocked on it).
 
 Open architectural questions:
 
@@ -40,7 +40,7 @@ SPF/DKIM/DMARC posture is part of the SES umbrella; not a separate question.
 
 ## How to use this file
 
-- A new planned feature with architectural unknowns adds an entry here, not a paragraph in the spec.
+- A new planned feature with architectural unknowns adds an entry here.
 - When a feature is scheduled for build, the relevant entry is converted into a real ADR in this directory and the entry here is replaced with a pointer to it.
 - When a question is answered by a broader ADR (for example B1's API-shape question, now owned by ADR 0006), remove it — don't leave a stale entry.
 - Entries are not commitments. They are reminders of what is *unknown*, not blueprints of what will be built.

@@ -5,11 +5,11 @@
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** `specs/shipped/admin-sponsor-editor.md`, `specs/sponsor-display.md`, ADR 0007 (SQLite), ADR 0010 (shared media table).
+- **Related:** ADR 0007 (SQLite), ADR 0010 (shared media table).
 
 ## Context
 
-`specs/shipped/admin-sponsor-editor.md` fixes the admin experience: CRUD over the sponsor roster with status (Aktiv / Pausiert / Archiviert), weighted rotation, logo upload, fixed colour palette for card backgrounds, soft-archive pattern. Architecture — schema shape, logo upload safety, tracking, CSV, UTM — was deferred to this ADR. ADR 0003 tracked them in B5.
+The admin sponsor experience is fixed as follows: CRUD over the sponsor roster with status (Aktiv / Pausiert / Archiviert), weighted rotation, logo upload, fixed colour palette for card backgrounds, soft-archive pattern. Architecture — schema shape, logo upload safety, tracking, CSV, UTM — was deferred to this ADR. ADR 0003 tracked them in B5.
 
 Impression/click tracking, UTM tagging, and CSV import/export are cut from the MVP: the first two are infrastructure for reporting the club has not asked for; the third is a convenience for a roster that fits on one screen. Add them when a concrete ask appears.
 

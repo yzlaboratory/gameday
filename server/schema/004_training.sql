@@ -1,6 +1,5 @@
--- Admin-editable training schedule (replaces hardcoded src/data/training.ts).
--- Per ADR/spec at specs/planned/training-times.md: "An admin-editable data
--- source, so a coaching change does not require a deploy."
+-- Admin-editable training schedule (replaces hardcoded src/data/training.ts),
+-- so a coaching change does not require a deploy.
 --
 -- No display_order on training_slots: slots within a day always sort by
 -- (day, time_from). Manual ordering would have no real use case here.

@@ -5,11 +5,11 @@
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** `specs/shipped/admin-auth.md`, ADR 0007 (SQLite as the datastore).
+- **Related:** ADR 0007 (SQLite as the datastore).
 
 ## Context
 
-`specs/shipped/admin-auth.md` fixes the admin-auth experience: a small set of trusted board members, bare login screen, session-based auth, no self-serve signup, no magic links, no third-party identity. The spec deferred the concrete mechanics (hashing algorithm, session storage, timeouts, security headers) to this ADR. ADR 0003 tracked them in backlog entry B3.
+The admin-auth experience is fixed as follows: a small set of trusted board members, bare login screen, session-based auth, no self-serve signup, no magic links, no third-party identity. The concrete mechanics were deferred (hashing algorithm, session storage, timeouts, security headers) to this ADR. ADR 0003 tracked them in backlog entry B3.
 
 The decisions below are scoped to what an admin-MVP needs. Audit logging, originally listed in B3, is out of scope — the MVP does not record an audit trail. Revisit if a compliance or incident-response need appears.
 

@@ -48,7 +48,6 @@ npm run verify:fast    # Faster gate: typecheck + coverage diff
 - `scripts/` — E2E wrapper, coverage tooling, local demo seed and legacy backfill scripts.
 - `e2e/` — Playwright specs.
 - `tests/unit/` — Server-side Vitest tests.
-- `specs/` — User-facing behaviour specs: current behaviour at the top level, shipped features under `specs/shipped/`, unimplemented features under `specs/planned/`.
 - `docs/adr/` — Architecture decision records.
 - `infrastructure/` — Terraform for the EC2 host, backups, and Instagram token refresh Lambda; see `infrastructure/RUNBOOK.md`.
 

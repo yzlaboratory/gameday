@@ -5,11 +5,11 @@
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** `specs/shipped/admin-vorstand-editor.md`, `specs/vorstand.md`, ADR 0007 (SQLite), ADR 0010 (shared media table).
+- **Related:** ADR 0007 (SQLite), ADR 0010 (shared media table).
 
 ## Context
 
-`specs/shipped/admin-vorstand-editor.md` fixes the admin experience: a card-grid view that mirrors the public Vorstand section, create/edit dialog with portrait upload, drag-to-reorder, soft delete to an `Ehemalig` archive. Architecture — schema, reorder persistence, portrait crop, vCard generation, consent tracking — was deferred to this ADR. ADR 0003 tracked them in B6.
+The admin Vorstand experience is fixed as follows: a card-grid view that mirrors the public Vorstand section, create/edit dialog with portrait upload, drag-to-reorder, soft delete to an `Ehemalig` archive. Architecture — schema, reorder persistence, portrait crop, vCard generation, consent tracking — was deferred to this ADR. ADR 0003 tracked them in B6.
 
 Per-member DSGVO consent tracking and the hard-erase / audit-scrub flow are cut from the MVP. The public Vorstand roster ships on the legal basis of **legitimate interest** (Art. 6(1)(f) DSGVO): board members publish their official contact data as part of their representative role. This is a defensible basis for office-bearers acting in that capacity; it is weaker for purely private mobile numbers, which the Datenschutzerklärung should make clear. If the club later wants explicit consent tracking, add a `consent_given_at` column at that time.
 

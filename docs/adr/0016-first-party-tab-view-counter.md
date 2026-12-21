@@ -5,7 +5,7 @@
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** ADR 0009 (auth mechanics), `specs/navigation-and-chrome.md`, `AGENTS.md`.
+- **Related:** ADR 0009 (auth mechanics), `AGENTS.md`.
 
 ## Context
 

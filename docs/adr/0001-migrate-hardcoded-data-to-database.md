@@ -26,7 +26,7 @@ Consequences observed:
 - Time-to-publish for a routine news post is measured in "whenever the webmaster has time" — typically hours to days — against an ideal of minutes.
 - The Vorstand has no self-service way to correct their own data, announce event updates, or rotate sponsors. That is a real operational bottleneck for a club whose news cadence is tied to weekend matches and seasonal festivities.
 - Inactive sponsors are preserved as commented-out blocks in the source, a de-facto archive that is error-prone and invisible to the Vorstand.
-- The `specs/planned/` folder already describes a full admin surface (news, sponsors, Vorstand, auth, audit) that the current data layout cannot support.
+- The planned admin surface (news, sponsors, Vorstand, auth, audit) cannot be supported by the current data layout.
 
 ## Decision
 
@@ -38,7 +38,7 @@ Specifically:
 
 2. **Backend (CRUD).** The existing Express app (`server.ts`, typed TypeScript compiled to `dist-server/`) grows a versioned API surface for news, sponsors, Vorstand, training, and media. API shape (REST/JSON) is fixed in ADR 0006. Public reads are served from SQLite with no CDN (ADR 0008); writes are authenticated (per ADR 0009) and audit logging was explicitly deferred in ADR 0009. Media (images) is stored on the app host's EBS volume under `MEDIA_ROOT` (`/var/lib/clubsoft/media`) and referenced through stable ids; uploads go through the admin media API with server-side sanitization/variant generation (ADR 0010).
 
-3. **Admin UI.** A single-page admin area under `/admin` implements the editor flows already specified in `specs/shipped/admin-{auth,news-editor,sponsor-editor,vorstand-editor}.md`. The UI consumes only the backend API — no direct DB access from the browser, no shared secrets in the client bundle.
+3. **Admin UI.** A single-page admin area under `/admin` implements the auth, news, sponsor, and Vorstand editor flows. The UI consumes only the backend API — no direct DB access from the browser, no shared secrets in the client bundle.
 
 4. **Frontend.** The public site replaces its build-time JSON imports and hardcoded arrays with runtime fetches against the public read endpoints. The first-paint strategy (inlined at request time vs. skeleton-first fetch) is tracked in `docs/adr/0003-architecture-backlog.md` B1 — both patterns are already in the codebase and the choice per section can be made when each migration phase lands.
 
@@ -66,7 +66,7 @@ Specifically:
 
 - Operational surface grows: database backups, migrations, connection pooling, secrets rotation, log retention, and DSGVO data-lifecycle rules now live in this project.
 - Hosting cost increases by the price of a small managed database and slightly more compute/memory for the Express app. Concrete figures live in ADR 0004 and ADR 0005.
-- Authentication and authorization become non-optional before the admin UI can ship. `specs/shipped/admin-auth.md` was a blocker, not a nice-to-have; audit logging was explicitly cut from the MVP in ADR 0009.
+- Authentication and authorization were non-negotiable prerequisites before the admin UI could ship; audit logging was explicitly cut from the MVP in ADR 0009.
 - First-paint performance requires care: public reads use skeleton-first client fetches with reserved space to avoid layout shift (ADR 0003 B1).
 - A backfill and cutover window was needed to migrate the existing news, sponsors, and Vorstand data without losing slugs, image references, or display order; the one-time import now lives in `scripts/backfill.mjs`.
 - All content changes now require an online path to the database; a prolonged DB outage makes content editable only via emergency DB access.

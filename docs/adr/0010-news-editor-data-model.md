@@ -5,13 +5,13 @@
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
 - **Superseded by:** none
-- **Related:** `specs/shipped/admin-news-editor.md`, ADR 0007 (SQLite), ADR 0008 (single EC2).
+- **Related:** ADR 0007 (SQLite), ADR 0008 (single EC2).
 
 ## Context
 
-`specs/shipped/admin-news-editor.md` fixes the admin experience: browser-based CRUD, title + tag + date + short + long body + hero image, scheduled publish, soft delete. The spec pinned long-body storage as sanitized HTML and pinned a one-time image backfill at cutover. The concrete mechanics — editor library, sanitization library, image pipeline, versioning — were deferred to this ADR. ADR 0003 tracked them in B4.
+The admin news experience is fixed as follows: browser-based CRUD, title + tag + date + short + long body + hero image, scheduled publish, soft delete. Long-body storage is pinned as sanitized HTML, with a one-time image backfill at cutover. The concrete mechanics — editor library, sanitization library, image pipeline, versioning — were deferred to this ADR. ADR 0003 tracked them in B4.
 
-Versioning, originally listed in the spec MVP and in B4, is cut from the MVP. A board member's ability to undo is "write the post again, correctly." Add versioning back if edit-regret becomes a real complaint.
+Versioning, originally listed in the original MVP outline and in B4, is cut from the MVP. A board member's ability to undo is "write the post again, correctly." Add versioning back if edit-regret becomes a real complaint.
 
 ## Decision
 

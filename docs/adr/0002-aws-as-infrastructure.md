@@ -40,7 +40,7 @@ This ADR is an **umbrella decision**: it fixes the vendor, the region, and a sma
 
 6. **Secrets.** **AWS Secrets Manager** (already in use for `IG_ACCESS_TOKEN`) extended to hold the database URL, session signing secret, SES credentials, and any future admin integrations. Rotation enabled where services support it.
 
-7. **Email.** **Amazon SES** planned for the contact-form router (`specs/planned/contact-form.md`) and any future notifications; password reset links are currently issued by the admin API and shown to the admin rather than emailed.
+7. **Email.** **Amazon SES** planned for the contact-form router and any future notifications; password reset links are currently issued by the admin API and shown to the admin rather than emailed.
 
 8. **Scheduled jobs.** **EventBridge Scheduler → Lambda** for the IG token refresher, the SFV scrape (if that path is chosen — see `docs/adr/0003-architecture-backlog.md` B2), and housekeeping jobs (audit-log pruning, soft-delete purges).
 

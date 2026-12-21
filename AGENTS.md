@@ -173,5 +173,4 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 ### Working notes and decisions
 
 - Architectural decisions live in `docs/adr/` (start with the relevant numbered ADR before changing auth, data models, coverage, or deployment).
-- User-facing behaviour specs live in `specs/` (`specs/planned/` for unimplemented features).
 - Local-only issues and PRDs live as markdown under `docs/ephemeral/` (gitignored).
