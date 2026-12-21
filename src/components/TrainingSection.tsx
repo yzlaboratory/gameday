@@ -101,9 +101,13 @@ function SlotCard({ slot }: { slot: TrainingSlot }) {
 
 interface Props {
   hideHeading?: boolean;
+  onLoaded?: (loaded: boolean) => void;
 }
 
-export default function TrainingSection({ hideHeading = false }: Props) {
+export default function TrainingSection({
+  hideHeading = false,
+  onLoaded,
+}: Props) {
   const [slots, setSlots] = useState<TrainingSlot[]>([]);
   const [banner, setBanner] = useState<SeasonalBanner>({ message: null });
   const [loaded, setLoaded] = useState(false);
@@ -119,12 +123,15 @@ export default function TrainingSection({ hideHeading = false }: Props) {
       })
       .catch(() => {})
       .finally(() => {
-        if (!cancelled) setLoaded(true);
+        if (!cancelled) {
+          setLoaded(true);
+          onLoaded?.(true);
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [onLoaded]);
 
   return (
     <section className="trainingsection flex w-full flex-col">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Footer from "../components/Footer";
 import {
   FixtureCard,
+  FixtureCardSkeleton,
   type Fixture,
   type FixturesPayload,
 } from "../components/NextFixturesSection";
@@ -64,12 +65,11 @@ export default function SchedulePage() {
         </header>
 
         {!loaded && (
-          <p
-            className="px-6 text-[13px] md:px-20"
-            style={{ color: "var(--ink-3)" }}
-          >
-            Spielplan wird geladen …
-          </p>
+          <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <FixtureCardSkeleton key={index} />
+            ))}
+          </div>
         )}
 
         {loaded && byMonth.length === 0 && (
@@ -97,7 +97,7 @@ export default function SchedulePage() {
           </section>
         ))}
 
-        <Footer />
+        {loaded && <Footer />}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import logo from "../assets/logo.svg";
 
 export default function Footer() {
   const allSponsors = usePublicSponsors();
+  const sponsorsLoading = allSponsors === null;
   const visibleSponsors = (allSponsors ?? []).filter(
     (sponsor) => sponsor.ImageUrl !== logo,
   );
@@ -17,32 +18,41 @@ export default function Footer() {
         color: "var(--ink-2)",
       }}
     >
-      {visibleSponsors.length > 0 && (
+      {(sponsorsLoading || visibleSponsors.length > 0) && (
         <div className="flex flex-col gap-3">
           <span className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
             Partner &amp; Förderer
           </span>
           <div className="allsponsors grid w-full grid-cols-2 gap-2 min-[380px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 md:gap-3 lg:grid-cols-7">
-            {visibleSponsors.map((sponsor) => (
-              <a
-                key={sponsor.Name}
-                href={sponsor.Link}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Website von ${sponsor.Name}`}
-                title={sponsor.Name}
-                className="cs-focus relative aspect-[3/2] w-full overflow-hidden rounded-md transition-opacity duration-200 hover:opacity-85"
-                style={{ background: "#f2f1ee" }}
-              >
-                <img
-                  src={sponsor.ImageUrl}
-                  alt={`Logo ${sponsor.Name}`}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-contain p-1.5 md:p-2"
-                />
-              </a>
-            ))}
+            {sponsorsLoading
+              ? Array.from({ length: 20 }).map((_, index) => (
+                  <div
+                    key={index}
+                    aria-hidden="true"
+                    className="relative aspect-[3/2] w-full overflow-hidden rounded-md"
+                    style={{ background: "var(--paper-3)" }}
+                  />
+                ))
+              : visibleSponsors.map((sponsor) => (
+                  <a
+                    key={sponsor.Name}
+                    href={sponsor.Link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Website von ${sponsor.Name}`}
+                    title={sponsor.Name}
+                    className="cs-focus relative aspect-[3/2] w-full overflow-hidden rounded-md transition-opacity duration-200 hover:opacity-85"
+                    style={{ background: "#f2f1ee" }}
+                  >
+                    <img
+                      src={sponsor.ImageUrl}
+                      alt={`Logo ${sponsor.Name}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-contain p-1.5 md:p-2"
+                    />
+                  </a>
+                ))}
           </div>
         </div>
       )}

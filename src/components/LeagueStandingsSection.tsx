@@ -71,7 +71,7 @@ export default function LeagueStandingsSection({ hideHeading = false }: Props) {
 
       <div className="mt-4 w-full px-4 md:px-20">
         <div className="cs-card w-full overflow-hidden p-0">
-          <table className="leaguetable w-full border-collapse text-[12.5px] md:text-[13px]">
+          <table className="leaguetable w-full table-fixed border-collapse text-[12.5px] md:text-[13px]">
             <thead>
               <tr
                 className={HEAD_CLASS}
@@ -80,23 +80,23 @@ export default function LeagueStandingsSection({ hideHeading = false }: Props) {
                   color: "var(--ink-3)",
                 }}
               >
-                <th className="w-8 py-2.5 pr-1 pl-2 text-right">#</th>
+                <th className="w-10 py-2.5 pr-1 pl-2 text-right">#</th>
                 <th className="py-2.5 pl-3 text-left">Team</th>
-                <th className="w-9 py-2.5 text-center">Sp</th>
-                <th className="hidden w-9 py-2.5 text-center md:table-cell">
+                <th className="w-11 py-2.5 text-center">Sp</th>
+                <th className="hidden w-11 py-2.5 text-center md:table-cell">
                   S
                 </th>
-                <th className="hidden w-9 py-2.5 text-center md:table-cell">
+                <th className="hidden w-11 py-2.5 text-center md:table-cell">
                   U
                 </th>
-                <th className="hidden w-9 py-2.5 text-center md:table-cell">
+                <th className="hidden w-11 py-2.5 text-center md:table-cell">
                   N
                 </th>
-                <th className="hidden py-2.5 text-center md:table-cell">
+                <th className="hidden w-20 py-2.5 text-center md:table-cell">
                   Tore
                 </th>
-                <th className="w-12 py-2.5 text-center">Diff.</th>
-                <th className="w-9 py-2.5 pr-3 text-right">P</th>
+                <th className="w-14 py-2.5 text-center">Diff.</th>
+                <th className="w-11 py-2.5 pr-3 text-right">P</th>
               </tr>
             </thead>
             <tbody>

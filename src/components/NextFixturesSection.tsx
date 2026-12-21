@@ -35,6 +35,51 @@ export interface FixturesPayload {
 const GRID_CLASS =
   "grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3";
 
+export function FixtureCardSkeleton({
+  featured = false,
+}: {
+  featured?: boolean;
+}) {
+  const bar = { bgcolor: "var(--paper-3)" };
+  return (
+    <div className="cs-tile flex w-full flex-col gap-3 p-3">
+      {featured && (
+        <Skeleton
+          variant="rounded"
+          width={112}
+          height={22}
+          sx={{ ...bar, borderRadius: "999px" }}
+        />
+      )}
+      <div className="flex items-center justify-between gap-2">
+        <Skeleton variant="text" width={96} sx={bar} />
+        <Skeleton variant="text" width={40} sx={bar} />
+      </div>
+      <div className="flex flex-col gap-2.5">
+        {[0, 1].map((row) => (
+          <div key={row} className="flex items-center gap-3">
+            <Skeleton variant="circular" width={24} height={24} sx={bar} />
+            <Skeleton
+              variant="text"
+              width={row === 0 ? "55%" : "70%"}
+              sx={bar}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="rule-t flex items-center justify-between gap-2 pt-3">
+        <Skeleton
+          variant="rounded"
+          width={58}
+          height={22}
+          sx={{ ...bar, borderRadius: 6 }}
+        />
+        <Skeleton variant="text" width={96} sx={bar} />
+      </div>
+    </div>
+  );
+}
+
 export function FixtureCard({
   fixture,
   featured = false,
@@ -188,32 +233,19 @@ export default function NextFixturesSection({
       {!loaded && (
         <div className={GRID_CLASS}>
           {Array.from({ length: limit }).map((_, i) => (
-            <div
-              key={`sk-${i}`}
-              className="cs-tile flex w-full flex-col gap-3 p-4"
-            >
-              <Skeleton
-                variant="text"
-                width="60%"
-                sx={{ bgcolor: "var(--paper-3)" }}
-              />
-              <Skeleton
-                variant="text"
-                width="80%"
-                sx={{ bgcolor: "var(--paper-3)" }}
-              />
-              <Skeleton
-                variant="text"
-                width="80%"
-                sx={{ bgcolor: "var(--paper-3)" }}
-              />
-              <Skeleton
-                variant="text"
-                width="40%"
-                sx={{ bgcolor: "var(--paper-3)" }}
-              />
-            </div>
+            <FixtureCardSkeleton key={`sk-${i}`} featured={i === 0} />
           ))}
+        </div>
+      )}
+      {!loaded && (
+        <div
+          className="mt-4 px-4 text-right text-sm md:px-20"
+          aria-hidden="true"
+        >
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium opacity-0">
+            Alle Spiele
+            <span>→</span>
+          </span>
         </div>
       )}
       {loaded && fixtures.length === 0 && (
