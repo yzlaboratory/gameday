@@ -6,8 +6,10 @@ import SocialsSection from "../components/SocialsSection";
 import TrainingSection from "../components/TrainingSection";
 import VorstandSection from "../components/VorstandSection";
 import { usePublicNews } from "../utilities/publicData";
+import { CLUB_NAME, usePageTitle } from "../utilities/pageTitle";
 
 export default function HomePage() {
+  usePageTitle(CLUB_NAME);
   const news = usePublicNews();
   const newsItems = (news ?? []).map((item) => ({
     path: item.path,

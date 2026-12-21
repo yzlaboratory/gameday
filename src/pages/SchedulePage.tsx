@@ -5,6 +5,7 @@ import {
   type Fixture,
   type FixturesPayload,
 } from "../components/NextFixturesSection";
+import { pageTitle, usePageTitle } from "../utilities/pageTitle";
 
 const MONTHS = [
   "Januar",
@@ -28,6 +29,7 @@ function monthKey(iso: string): string {
 }
 
 export default function SchedulePage() {
+  usePageTitle(pageTitle("Spiele"));
   const [data, setData] = useState<FixturesPayload | null>(null);
   const [loaded, setLoaded] = useState(false);
 

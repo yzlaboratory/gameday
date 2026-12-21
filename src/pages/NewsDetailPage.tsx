@@ -2,10 +2,18 @@ import { useParams } from "react-router-dom";
 import Footer from "../components/Footer";
 import NewsDetail from "../components/NewsDetail";
 import { usePublicNewsBySlug } from "../utilities/publicData";
+import { CLUB_NAME, pageTitle, usePageTitle } from "../utilities/pageTitle";
 
 export default function NewsDetailPage() {
   const { path } = useParams<{ path: string }>();
   const data = usePublicNewsBySlug(path);
+  usePageTitle(
+    data === undefined
+      ? CLUB_NAME
+      : data === null
+        ? pageTitle("Artikel nicht gefunden")
+        : pageTitle(data.title),
+  );
 
   if (data === undefined) {
     return (

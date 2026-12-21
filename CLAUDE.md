@@ -52,7 +52,7 @@ The wrapper is the single canonical entry point for both local `npm run verify` 
 
 ## Architecture
 
-**Vite + React 19 SPA** with client-side routing via `react-router-dom` v7. Production is served by a small Express app (`server.mjs`) that serves the static build and exposes one API route (`/api/instagram`) as a thin proxy to the Instagram Graph API. There is no SSR.
+**Vite + React 19 SPA** with client-side routing via `react-router-dom` v7. Production is served by a small Express app (`server.mjs`) that serves the static build with compression and immutable caching for hashed assets, injects route-aware title/description/Open Graph tags into `index.html` (`server/site-meta.mjs`), serves `/sitemap.xml`, and exposes the API routes. There is no SSR.
 
 ### Key directories
 
@@ -81,8 +81,8 @@ The wrapper is the single canonical entry point for both local `npm run verify` 
 
 - Tailwind CSS v4 via `@tailwindcss/vite`.
 - MUI v7 (`@mui/material`) with Emotion for a few primitives (`Card`, `IconButton`, `Skeleton`).
-- Dark theme: background `#121212`, primary color is oklch purple/blue.
-- Inter font (Google Fonts), Material Symbols Rounded icons.
+- Dark theme: background `#0e0e12`, club-blue primary derived from the crest (`#20294e`).
+- Fonts are self-hosted (`src/assets/fonts`, `src/styles/fonts.css`); icons are inline SVG components in `src/components/icons.tsx`.
 
 ### Deployment
 

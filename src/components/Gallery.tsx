@@ -1,6 +1,7 @@
 import { useRef, useEffect, useCallback, type ReactNode } from "react";
 import IconButton from "@mui/material/IconButton";
 import Frontpageheader from "./Frontpageheader";
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 interface Props {
   headerTitle: string;
@@ -124,15 +125,10 @@ export default function Gallery({
       >
         <IconButton
           disableRipple
-          sx={{ color: "inherit", p: 0 }}
+          sx={{ color: "var(--ink-2)", p: 0 }}
           aria-label="Next"
         >
-          <span
-            className="material-symbols-rounded material-symbols-rounded-light z-10 text-5xl!"
-            style={{ color: "var(--ink-2)" }}
-          >
-            arrow_forward_ios
-          </span>
+          <ChevronRightIcon className="relative z-10 h-8 w-8" />
         </IconButton>
       </div>
       <div
@@ -145,15 +141,10 @@ export default function Gallery({
       >
         <IconButton
           disableRipple
-          sx={{ color: "inherit", p: 0 }}
+          sx={{ color: "var(--ink-2)", p: 0 }}
           aria-label="Previous"
         >
-          <span
-            className="material-symbols-rounded material-symbols-rounded-light z-10 text-5xl!"
-            style={{ color: "var(--ink-2)" }}
-          >
-            arrow_back_ios_new
-          </span>
+          <ChevronLeftIcon className="relative z-10 h-8 w-8" />
         </IconButton>
       </div>
     </div>

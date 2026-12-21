@@ -1,4 +1,5 @@
 import Footer from "../components/Footer";
+import { pageTitle, usePageTitle } from "../utilities/pageTitle";
 
 const DATENSCHUTZ_HTML = `
         <h1 class="font-display">
@@ -579,59 +580,20 @@ const DATENSCHUTZ_HTML = `
         <h2 class="font-display">
           6. Plugins und Tools
         </h2>
-        <h3 class="font-display">Google Fonts</h3>
+        <h3 class="font-display">Schriftarten</h3>
         <p>
-          Diese Seite nutzt zur einheitlichen Darstellung von Schriftarten so
-          genannte Google Fonts, die von Google bereitgestellt werden. Beim
-          Aufruf einer Seite l&auml;dt Ihr Browser die ben&ouml;tigten Fonts in
-          ihren Browsercache, um Texte und Schriftarten korrekt anzuzeigen.
+          Diese Seite nutzt zur einheitlichen Darstellung von Schriftarten die
+          Schriftarten Geist, Geist Mono und Newsreader. Diese werden lokal auf
+          dem Server dieser Website gespeichert und von dort ausgeliefert.
         </p>
         <p>
-          Zu diesem Zweck muss der von Ihnen verwendete Browser Verbindung zu
-          den Servern von Google aufnehmen. Hierdurch erlangt Google Kenntnis
-          dar&uuml;ber, dass &uuml;ber Ihre IP-Adresse diese Website aufgerufen
-          wurde. Die Nutzung von Google Fonts erfolgt auf Grundlage von Art. 6
-          Abs. 1 lit. f DSGVO. Der Websitebetreiber hat ein berechtigtes
-          Interesse an der einheitlichen Darstellung des Schriftbildes auf
-          seiner Website. Sofern eine entsprechende Einwilligung abgefragt
-          wurde, erfolgt die Verarbeitung ausschlie&szlig;lich auf Grundlage von
-          Art. 6 Abs. 1 lit. a DSGVO und &sect; 25 Abs. 1 TDDDG, soweit die
-          Einwilligung die Speicherung von Cookies oder den Zugriff auf
-          Informationen im Endger&auml;t des Nutzers (z.&nbsp;B.
-          Device-Fingerprinting) im Sinne des TDDDG umfasst. Die Einwilligung
-          ist jederzeit widerrufbar.
+          Beim Aufruf einer Seite l&auml;dt Ihr Browser die ben&ouml;tigten
+          Fonts vom Server dieser Website; eine Verbindung zu Servern von
+          Google oder anderen Dritten findet dabei nicht statt.
         </p>
         <p>
-          Wenn Ihr Browser Google Fonts nicht unterst&uuml;tzt, wird eine
+          Wenn Ihr Browser die Schriftarten nicht unterst&uuml;tzt, wird eine
           Standardschrift von Ihrem Computer genutzt.
-        </p>
-        <p>
-          Weitere Informationen zu Google Fonts finden Sie unter <a
-            href="https://developers.google.com/fonts/faq"
-            target="_blank"
-            rel="noopener noreferrer">https://developers.google.com/fonts/faq</a
-          > und in der Datenschutzerkl&auml;rung von Google: <a
-            href="https://policies.google.com/privacy?hl=de"
-            target="_blank"
-            rel="noopener noreferrer"
-            >https://policies.google.com/privacy?hl=de</a
-          >.
-        </p>
-        <p>
-          Das Unternehmen verf&uuml;gt &uuml;ber eine Zertifizierung nach dem
-          &bdquo;EU-US Data Privacy Framework&ldquo; (DPF). Der DPF ist ein
-          &Uuml;bereinkommen zwischen der Europ&auml;ischen Union und den USA,
-          der die Einhaltung europ&auml;ischer Datenschutzstandards bei
-          Datenverarbeitungen in den USA gew&auml;hrleisten soll. Jedes nach dem
-          DPF zertifizierte Unternehmen verpflichtet sich, diese
-          Datenschutzstandards einzuhalten. Weitere Informationen hierzu
-          erhalten Sie vom Anbieter unter folgendem Link:
-          <a
-            href="https://www.dataprivacyframework.gov/participant/5780"
-            target="_blank"
-            rel="noopener noreferrer"
-            >https://www.dataprivacyframework.gov/participant/5780</a
-          >.
         </p>
         <p>
           Quelle: <a href="https://www.e-recht24.de">https://www.e-recht24.de</a>
@@ -639,6 +601,7 @@ const DATENSCHUTZ_HTML = `
 `;
 
 export default function DatenschutzPage() {
+  usePageTitle(pageTitle("Datenschutzerklärung"));
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
       <div className="mt-10 flex w-full flex-col gap-10 md:mt-16">

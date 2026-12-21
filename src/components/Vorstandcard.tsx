@@ -1,3 +1,5 @@
+import { MailIcon, PhoneIcon } from "./icons";
+
 interface Props {
   name: string;
   title: string;
@@ -42,9 +44,7 @@ export default function Vorstandcard({
               className="cs-focus inline-flex items-center gap-1.5 truncate"
               style={{ color: "var(--ink-2)" }}
             >
-              <span className="material-symbols-rounded text-[14px]!">
-                mail
-              </span>
+              <MailIcon className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{mail}</span>
             </a>
             <a
@@ -52,9 +52,7 @@ export default function Vorstandcard({
               className="cs-focus inline-flex items-center gap-1.5"
               style={{ color: "var(--ink-2)" }}
             >
-              <span className="material-symbols-rounded text-[14px]!">
-                phone
-              </span>
+              <PhoneIcon className="h-3.5 w-3.5 shrink-0" />
               <span>{phone}</span>
             </a>
           </div>

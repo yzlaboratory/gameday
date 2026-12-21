@@ -1,9 +1,16 @@
 import express from "express";
+import compression from "compression";
 import cookieParser from "cookie-parser";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
 import { handler as fupaHandler } from "./infrastructure/lambda/fupa.mjs";
+import {
+  SITE_ORIGIN,
+  injectMeta,
+  resolvePageMeta,
+  sitemapXml,
+} from "./server/site-meta.mjs";
 import { openDb, dbPath, mediaRoot } from "./server/db.mjs";
 import { sweepExpiredSessions } from "./server/auth.mjs";
 import { helmetMiddleware, sessionMiddleware } from "./server/middleware.mjs";
@@ -24,6 +31,7 @@ const db = openDb(dbPath());
 
 app.set("trust proxy", 1);
 app.use(helmetMiddleware());
+app.use(compression());
 app.use(express.json({ limit: "512kb" }));
 app.use(cookieParser());
 app.use(sessionMiddleware(db));
@@ -87,9 +95,72 @@ app.get("/api/instagram", async (_req, res) => {
   }
 });
 
-app.use(express.static(path.join(__dirname, "dist")));
-app.get("/{*splat}", (_req, res) => {
-  res.type("html").send(fs.readFileSync(path.join(__dirname, "dist", "index.html")));
+const distDir = path.join(__dirname, "dist");
+const indexTemplate = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+const assetDir = `${path.sep}assets${path.sep}`;
+
+app.get("/sitemap.xml", (_req, res) => {
+  const rows = db
+    .prepare(
+      "SELECT slug, publish_at, updated_at FROM news WHERE status = 'published' AND (publish_at IS NULL OR publish_at <= ?) ORDER BY COALESCE(publish_at, created_at) DESC",
+    )
+    .all(new Date().toISOString());
+  res.type("application/xml").send(sitemapXml(SITE_ORIGIN, rows));
+});
+
+app.use(
+  express.static(distDir, {
+    index: false,
+    setHeaders(res, filePath) {
+      res.setHeader(
+        "Cache-Control",
+        filePath.includes(assetDir)
+          ? "public, max-age=31536000, immutable"
+          : "public, max-age=3600",
+      );
+    },
+  }),
+);
+
+function loadNewsMeta(slug) {
+  try {
+    const row = db
+      .prepare(
+        "SELECT slug, title, short, publish_at, hero_media_id FROM news WHERE slug = ? AND status = 'published' AND (publish_at IS NULL OR publish_at <= ?)",
+      )
+      .get(slug, new Date().toISOString());
+    if (!row) return { news: null, heroVariants: null };
+    let heroVariants = null;
+    if (row.hero_media_id) {
+      const media = db
+        .prepare("SELECT variants_json FROM media WHERE id = ?")
+        .get(row.hero_media_id);
+      if (media) heroVariants = JSON.parse(media.variants_json);
+    }
+    return { news: row, heroVariants };
+  } catch {
+    return { news: null, heroVariants: null };
+  }
+}
+
+app.get("/{*splat}", (req, res) => {
+  if (path.extname(req.path)) {
+    return res.status(404).type("text/plain").send("Not found");
+  }
+  let meta;
+  const newsMatch = req.path.match(/^\/news\/([^/]+)\/?$/);
+  if (newsMatch) {
+    let slug = newsMatch[1];
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {}
+    const { news, heroVariants } = loadNewsMeta(slug);
+    meta = resolvePageMeta({ pathname: req.path, news, heroVariants });
+  } else {
+    meta = resolvePageMeta({ pathname: req.path });
+  }
+  res.setHeader("Cache-Control", "no-cache");
+  res.type("html").send(injectMeta(indexTemplate, meta));
 });
 
 setInterval(() => {

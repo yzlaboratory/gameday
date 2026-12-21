@@ -10,10 +10,10 @@ test.describe("Gallery Components", () => {
     test("has navigation arrows on desktop", async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await expect(
-        page
-          .locator("[class*='news']")
-          .locator("span.material-symbols-rounded")
-          .first(),
+        page.locator(".newsNextButton button[aria-label='Next'] svg"),
+      ).toBeAttached();
+      await expect(
+        page.locator(".newsPrevButton button[aria-label='Previous'] svg"),
       ).toBeAttached();
     });
 

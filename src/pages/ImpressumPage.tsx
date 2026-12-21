@@ -1,6 +1,8 @@
 import Footer from "../components/Footer";
+import { pageTitle, usePageTitle } from "../utilities/pageTitle";
 
 export default function ImpressumPage() {
+  usePageTitle(pageTitle("Impressum"));
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
       <div className="mt-10 flex w-full flex-col gap-14 md:mt-16">
