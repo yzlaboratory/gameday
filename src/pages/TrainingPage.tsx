@@ -18,9 +18,10 @@ export default function TrainingPage() {
             className="max-w-3xl text-[14px] md:text-[15.5px]"
             style={{ color: "var(--ink-2)" }}
           >
-            Hier finden Sie die wöchentlichen Trainingszeiten des SV Alemannia
-            Thalexweiler. Rufen Sie gerne die verantwortliche Trainerin oder
-            den Trainer direkt an, bevor Sie zum ersten Mal vorbeikommen.
+            Hier finden Sie die wöchentlichen Trainingszeiten unserer
+            Mannschaften. Bei Fragen können Sie die verantwortliche Trainerin
+            oder den Trainer anrufen, per WhatsApp schreiben – oder einfach
+            beim Training vorbeikommen und Hallo sagen.
           </p>
         </header>
         <TrainingSection hideHeading />

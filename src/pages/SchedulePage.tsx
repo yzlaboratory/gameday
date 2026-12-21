@@ -65,9 +65,9 @@ export default function SchedulePage() {
             className="max-w-3xl text-[14px] md:text-[15.5px]"
             style={{ color: "var(--ink-2)" }}
           >
-            Hier finden Sie die kommenden Spiele unserer ersten Mannschaft.
-            Abgesagte, verlegte oder Geisterspiele sind ausgeblendet –
-            aufgeführt ist nur, was tatsächlich stattfindet.
+            Hier sehen Sie alle kommenden Spiele unserer ersten Mannschaft. Die
+            Termine werden automatisch aktualisiert; abgesagte oder verlegte
+            Begegnungen werden dabei entfernt.
           </p>
         </header>
 
