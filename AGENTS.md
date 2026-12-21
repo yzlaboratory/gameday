@@ -15,7 +15,7 @@ The homepage is a low-maintenance overview of the important, at-a-glance informa
 - what is happening / when the next matches are (auto-updated from fupa),
 - where the club sits in the table (auto-updated from fupa),
 - what the club is posting right now (auto-updated from Instagram),
-- training times and the board directory (entered in the admin when they change).
+- training times, sponsors and the board directory (entered in the admin when they change).
 
 Because the site is updated rarely, the homepage works with **small texts and links**: short teasers, dates, contact lines, and overviews. The bigger texts live behind paths and links — a news card on the homepage links to the full article at `/news/:slug`.
 

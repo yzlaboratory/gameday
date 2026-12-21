@@ -84,6 +84,57 @@ const standingsPayload = {
 };
 
 test.describe("Homepage layout", () => {
+  test("renders a dedicated Partner & Förderer section before Instagram with named cards", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockPublicData(page);
+    await page.goto("/");
+    const partners = page.locator(".partners .partnercard");
+    await partners.first().scrollIntoViewIfNeeded();
+    await expect(page.locator(".partners h2")).toHaveText(
+      /partner & förderer/i,
+    );
+    await expect(partners).toHaveCount(8);
+    await expect(partners.nth(0)).toContainText("Sponsor 1");
+    await expect(partners.nth(0)).toContainText("Demo-Tagline 1");
+    await expect(partners.nth(0)).toHaveAttribute(
+      "aria-label",
+      "Website von Sponsor 1",
+    );
+    await expect(partners.nth(0).locator("img")).toHaveAttribute(
+      "alt",
+      "Logo Sponsor 1",
+    );
+    await expect(partners.nth(0).locator("h3")).toHaveText("Sponsor 1");
+    const first = await partners.nth(0).boundingBox();
+    const second = await partners.nth(1).boundingBox();
+    const third = await partners.nth(2).boundingBox();
+    expect(Math.abs(second!.y - first!.y)).toBeLessThan(2);
+    expect(third!.y).toBeGreaterThan(first!.y + 50);
+    expect(first!.width).toBeGreaterThan(150);
+    const order = await page.evaluate(() => {
+      const sections = [
+        ...document.querySelectorAll("section.partners, section.socials"),
+      ];
+      return sections.map((s) => s.className.split(" ")[0]);
+    });
+    expect(order).toEqual(["partners", "socials"]);
+  });
+
+  test("partner grid expands to four columns on desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await mockPublicData(page);
+    await page.goto("/");
+    const partners = page.locator(".partners .partnercard");
+    await partners.first().scrollIntoViewIfNeeded();
+    const y0 = (await partners.nth(0).boundingBox())!.y;
+    const y3 = (await partners.nth(3).boundingBox())!.y;
+    const y4 = (await partners.nth(4).boundingBox())!.y;
+    expect(Math.abs(y3 - y0)).toBeLessThan(2);
+    expect(y4).toBeGreaterThan(y0 + 50);
+  });
+
   test("shows the Instagram follow card when the feed is empty", async ({
     page,
   }) => {

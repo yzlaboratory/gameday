@@ -27,7 +27,7 @@ export default function Footer() {
           <span className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
             Partner &amp; Förderer
           </span>
-          <div className="allsponsors grid w-full grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 md:gap-3 lg:grid-cols-6">
+          <div className="allsponsors grid w-full grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 md:gap-3 lg:grid-cols-5">
             {visibleSponsors.map((sponsor) => (
               <a
                 key={sponsor.Name}
@@ -36,14 +36,15 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 aria-label={`Website von ${sponsor.Name}`}
                 title={sponsor.Name}
-                className="cs-focus flex h-16 w-full items-center justify-center overflow-hidden rounded-md px-3 py-2 transition-opacity duration-200 hover:opacity-85 lg:h-20 lg:px-4"
+                className="cs-focus flex h-20 w-full items-center justify-center overflow-hidden rounded-md px-3 py-2 transition-opacity duration-200 hover:opacity-85 lg:h-24 lg:px-4"
                 style={{ background: "#f2f1ee" }}
               >
                 <img
                   src={sponsor.ImageUrl}
                   alt={`Logo ${sponsor.Name}`}
                   loading="lazy"
-                  className="max-h-8 w-auto max-w-full object-contain lg:max-h-10"
+                  decoding="async"
+                  className="max-h-10 w-auto max-w-full object-contain lg:max-h-12"
                 />
               </a>
             ))}

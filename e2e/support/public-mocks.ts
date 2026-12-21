@@ -91,7 +91,7 @@ function makeSponsors(): ServerSponsor[] {
   return Array.from({ length: 8 }).map((_, i) => ({
     id: i + 1,
     name: `Sponsor ${i + 1}`,
-    tagline: null,
+    tagline: `Demo-Tagline ${i + 1}`,
     linkUrl: "https://example.com",
     cardPalette: "transparent",
     logoHasOwnBackground: false,

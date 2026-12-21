@@ -2,6 +2,7 @@ import Footer from "../components/Footer";
 import LeagueStandingsSection from "../components/LeagueStandingsSection";
 import NewsSection from "../components/NewsSection";
 import NextFixturesSection from "../components/NextFixturesSection";
+import PartnersSection from "../components/PartnersSection";
 import SocialsSection from "../components/SocialsSection";
 import TrainingSection from "../components/TrainingSection";
 import VorstandSection from "../components/VorstandSection";
@@ -28,6 +29,7 @@ export default function HomePage() {
         <h1 className="sr-only">{CLUB_NAME}</h1>
         <NextFixturesSection />
         <LeagueStandingsSection />
+        <PartnersSection />
         <SocialsSection />
         <TrainingSection />
         <NewsSection newsItems={newsItems} />
