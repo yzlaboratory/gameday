@@ -1,7 +1,7 @@
 # Multi-stage so devDeps (Vite, Vitest, Cypress, types, …) never enter the
 # runtime image. The previous single-stage Dockerfile baked Cypress into the
 # production image and exhausted the EC2 host's 16GB disk after a few deploys.
-FROM node:lts AS builder
+FROM node:22 AS builder
 WORKDIR /clubsoft-website
 ENV CYPRESS_INSTALL_BINARY=0
 COPY package.json package-lock.json ./
@@ -9,7 +9,7 @@ RUN npm ci --legacy-peer-deps
 COPY . .
 RUN npm run build
 
-FROM node:lts AS runtime
+FROM node:22 AS runtime
 WORKDIR /clubsoft-website
 ENV CYPRESS_INSTALL_BINARY=0
 COPY package.json package-lock.json ./
