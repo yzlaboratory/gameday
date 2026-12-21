@@ -203,12 +203,3 @@ export function usePublicVorstand(): PublicVorstandMember[] | null {
   }, []);
   return data;
 }
-
-export function orderSponsors(sponsors: PublicSponsor[]): PublicSponsor[] {
-  return [...sponsors].sort(
-    (a, b) =>
-      (b.money || 0) - (a.money || 0) ||
-      (a.order || 0) - (b.order || 0) ||
-      a.Name.localeCompare(b.Name, "de"),
-  );
-}

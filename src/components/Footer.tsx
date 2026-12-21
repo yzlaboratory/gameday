@@ -1,15 +1,10 @@
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { orderSponsors, usePublicSponsors } from "../utilities/publicData";
+import { usePublicSponsors } from "../utilities/publicData";
 import logo from "../assets/logo.svg";
 
 export default function Footer() {
   const allSponsors = usePublicSponsors();
-  const sponsors = useMemo(
-    () => (allSponsors ? orderSponsors(allSponsors) : []),
-    [allSponsors],
-  );
-  const visibleSponsors = sponsors.filter(
+  const visibleSponsors = (allSponsors ?? []).filter(
     (sponsor) => sponsor.ImageUrl !== logo,
   );
 

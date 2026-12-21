@@ -1,7 +1,7 @@
 import Frontpageheader from "./Frontpageheader";
 import CarouselRail from "./CarouselRail";
 import logo from "../assets/logo.svg";
-import { orderSponsors, usePublicSponsors } from "../utilities/publicData";
+import { usePublicSponsors } from "../utilities/publicData";
 
 const ITEM_CLASS =
   "w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1.5rem)/3)] md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]";
@@ -11,7 +11,7 @@ const GRID_CLASS =
 export default function PartnersSection() {
   const allSponsors = usePublicSponsors();
   const sponsors = allSponsors
-    ? orderSponsors(allSponsors).filter((sponsor) => sponsor.ImageUrl !== logo)
+    ? allSponsors.filter((sponsor) => sponsor.ImageUrl !== logo)
     : [];
 
   if (sponsors.length === 0) return null;

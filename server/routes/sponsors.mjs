@@ -1,6 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.mjs";
+import { orderPublicSponsors } from "../sponsor-order.mjs";
 
 export const CARD_PALETTES = [
   "transparent",
@@ -86,7 +87,11 @@ export default function sponsorRoutes(db) {
          ORDER BY display_order, id`,
       )
       .all(now, now);
-    res.json(rows.map((r) => toPublic(r, loadLogo(db, r.logo_media_id))));
+    res.json(
+      orderPublicSponsors(rows, new Date()).map((r) =>
+        toPublic(r, loadLogo(db, r.logo_media_id)),
+      ),
+    );
   });
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {
