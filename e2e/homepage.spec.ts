@@ -57,6 +57,12 @@ test.describe("Homepage", () => {
     await expect(page.getByText("66822 Lebach").first()).toBeAttached();
   });
 
+  test("footer shows the current year and full club name", async ({ page }) => {
+    await expect(
+      page.getByText(`© ${new Date().getFullYear()} SV Alemannia Thalexweiler`),
+    ).toBeAttached();
+  });
+
   test("footer contains navigation links", async ({ page }) => {
     await expect(page.locator("a[href='/']").first()).toBeAttached();
     await expect(page.locator("a[href='/Impressum']").first()).toBeAttached();

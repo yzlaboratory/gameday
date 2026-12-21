@@ -62,7 +62,6 @@ export default function Footer() {
               src={logo}
               alt=""
               className="h-8 w-8 rounded-md"
-              style={{ boxShadow: "0 0 14px var(--glow)" }}
             />
             <span className="flex flex-col leading-[1.05]">
               <span className="text-[12px] font-semibold tracking-[0.04em]">
@@ -164,7 +163,7 @@ export default function Footer() {
         className="rule-t flex flex-col items-start justify-between gap-2 pt-6 text-[11px] md:flex-row md:items-center"
         style={{ color: "var(--ink-3)" }}
       >
-        <span>&copy; 2025 SV Thalexweiler</span>
+        <span>&copy; {new Date().getFullYear()} SV Alemannia Thalexweiler</span>
         <span className="font-mono">svthalexweiler.de</span>
       </div>
     </footer>
