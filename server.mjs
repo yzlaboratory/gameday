@@ -4,7 +4,7 @@ import cookieParser from "cookie-parser";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
-import { handler as fupaHandler } from "./infrastructure/lambda/fupa.mjs";
+import { handler as fupaHandler } from "./server/fupa.mjs";
 import {
   SITE_ORIGIN,
   injectMeta,

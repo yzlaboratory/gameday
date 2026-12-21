@@ -3,7 +3,6 @@ services:
     # The official v3 Traefik docker image
     image: traefik:v3.3
     # Enables the web UI and tells Traefik to listen to docker
-    # TODO CHANGE API INSECURE
     command: 
       - "--api=true"
       - "--providers.docker"
@@ -26,8 +25,6 @@ services:
     ports:
       # The HTTP port
       - "80:80"
-      # The Web UI (enabled by --api.insecure=true)
-      - "8080:8080"
       - "443:443"
     volumes:
       # So that Traefik can listen to the Docker events
@@ -66,5 +63,3 @@ services:
       # issues a single cert with www as a SAN.
       - traefik.http.routers.clubsoft.tls.domains[0].main=svthalexweiler.de
       - traefik.http.routers.clubsoft.tls.domains[0].sans=www.svthalexweiler.de
-    ports:
-      - "4321:4321"
