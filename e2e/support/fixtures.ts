@@ -16,13 +16,13 @@ const test = base.extend({
       await use("autoCoverage");
 
       if (isChromium) {
-        const [jsCoverage, cssCoverage] = await Promise.all([
+        const [jsCoverage] = await Promise.all([
           page.coverage.stopJSCoverage(),
           page.coverage.stopCSSCoverage(),
         ]);
-        void cssCoverage;
-        const coverageList = [...jsCoverage];
-        await addCoverageReport(coverageList, test.info());
+        if (jsCoverage.length > 0) {
+          await addCoverageReport(jsCoverage, test.info());
+        }
       }
     },
     { scope: "test", auto: true },

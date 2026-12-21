@@ -56,9 +56,8 @@ if (existsSync(dumpDir)) {
 }
 mkdirSync(dumpDir, { recursive: true });
 
-const distIndex = resolve(repoRoot, "dist", "index.html");
-if (!existsSync(distIndex) && process.env.E2E_SKIP_BUILD !== "1") {
-  console.log("[run-e2e] dist/index.html missing — running vite build...");
+if (process.env.E2E_SKIP_BUILD !== "1") {
+  console.log("[run-e2e] building SPA with sourcemaps for coverage...");
   const build = spawnSync("npx", ["vite", "build", "--sourcemap=true"], {
     cwd: repoRoot,
     stdio: "inherit",

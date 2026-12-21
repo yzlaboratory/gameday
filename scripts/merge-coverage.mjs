@@ -89,6 +89,13 @@ function normaliseSourcePath(filePath) {
   return p;
 }
 
+function normaliseReportPath(filePath) {
+  let p = normaliseSourcePath(filePath);
+  const local = p.match(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/(.*)$/);
+  if (local) p = local[1].replace(/^\/+/, "");
+  return p;
+}
+
 const coverageOptions = {
   name: "Clubsoft unified coverage",
   inputDir,
@@ -111,23 +118,21 @@ const coverageOptions = {
   },
   sourceFilter: (sourcePath) => {
     if (!sourcePath) return false;
-    if (sourcePath.includes("node_modules/")) return false;
-    if (sourcePath.includes("/dist/")) return false;
-    if (sourcePath.includes("/coverage/")) return false;
-    if (/\.css(\?.*)?$/.test(sourcePath)) return false;
+    const p = normaliseReportPath(sourcePath);
+    if (p.includes("node_modules/")) return false;
+    if (p.includes("/dist/")) return false;
+    if (p.includes("/coverage/")) return false;
+    if (/\.css(\?.*)?$/.test(p)) return false;
     if (
-      /\.(svg|png|jpe?g|gif|webp|ico|avif|woff2?|ttf|otf|eot|json)$/.test(
-        sourcePath,
-      )
+      /\.(svg|png|jpe?g|gif|webp|ico|avif|woff2?|ttf|otf|eot|json)$/.test(p)
     ) {
       return false;
     }
-    if (/(^|\/)localhost[-:.]?\d*\//.test(sourcePath)) return false;
-    if (/(^|\/)assets\/[^/]+\.(m?js|css)$/.test(sourcePath)) return false;
-    if (/\.test\.[tj]sx?$|\.test\.mjs$/.test(sourcePath)) return false;
-    return /(^|\/)(src|server|scripts|infrastructure)\//.test(sourcePath);
+    if (/(^|\/)assets\/[^/]+\.(m?js|css)$/.test(p)) return false;
+    if (/\.test\.[tj]sx?$|\.test\.mjs$/.test(p)) return false;
+    return /(^|\/)(src|server|scripts|infrastructure)\//.test(p);
   },
-  sourcePath: (filePath) => normaliseSourcePath(filePath),
+  sourcePath: (filePath) => normaliseReportPath(filePath),
   cleanCache: true,
   clean: true,
 };
