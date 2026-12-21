@@ -46,8 +46,8 @@ export function ChevronRightIcon({ className }: IconProps) {
 export function PauseIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>
-      <rect x="6" y="5" width="4" height="14" rx="1" />
-      <rect x="14" y="5" width="4" height="14" rx="1" />
+      <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none" />
+      <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none" />
     </StrokeIcon>
   );
 }
@@ -55,7 +55,7 @@ export function PauseIcon({ className }: IconProps) {
 export function PlayIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>
-      <path d="m8 5 11 7-11 7V5z" />
+      <path d="m8 5 11 7-11 7V5z" fill="currentColor" stroke="none" />
     </StrokeIcon>
   );
 }
