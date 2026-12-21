@@ -31,8 +31,26 @@ test.describe("News Detail Page", () => {
     await expect(page.getByText("FESTLICHKEIT").first()).toBeVisible();
   });
 
-  test("displays the article image", async ({ page }) => {
-    await expect(page.locator("img[alt='Portrait']").first()).toBeVisible();
+  test("displays the article image as a 16:9 hero", async ({ page }) => {
+    const img = page.locator("article img").first();
+    await expect(img).toBeVisible();
+    const box = await img.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.width / box!.height).toBeGreaterThan(1.6);
+    expect(box!.width / box!.height).toBeLessThan(1.9);
+  });
+
+  test("has a back link to the start page", async ({ page }) => {
+    const back = page.getByRole("link", { name: /zur startseite/i }).first();
+    await expect(back).toBeVisible();
+    await expect(back).toHaveAttribute("href", "/");
+  });
+
+  test("uses one h1 for the title and no h1 headings in the body", async ({
+    page,
+  }) => {
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator(".article-body h1")).toHaveCount(0);
   });
 
   test("displays the long-form article text", async ({ page }) => {

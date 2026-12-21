@@ -168,7 +168,10 @@ export async function mockPublicData(
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ blocks: [], note: null }),
+      body: JSON.stringify({
+        slots: [],
+        banner: { message: null, updatedAt: "1970-01-01T00:00:00.000Z" },
+      }),
     });
   });
   await page.route("**/api/instagram", async (route) => {

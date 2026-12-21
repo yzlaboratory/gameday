@@ -3,25 +3,42 @@ import { test, expect } from "./support/fixtures";
 
 test.describe("Training times", () => {
   test.describe("homepage", () => {
-    test("renders the TRAINING section between NEWS and SOCIALS", async ({
+    test("renders the Training section between Instagram and Alemannia News", async ({
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/");
 
-      await expect(page.getByText("ALEMANNIA NEWS").first()).toBeVisible();
-      await expect(page.getByText("TRAINING").first()).toBeVisible();
-      await expect(page.getByText("SOCIALS").first()).toBeVisible();
-
       const headings = await page
-        .locator("h1")
+        .locator("h2")
         .evaluateAll((nodes) => nodes.map((n) => (n.textContent ?? "").trim()));
-      const news = headings.indexOf("ALEMANNIA NEWS");
-      const training = headings.indexOf("TRAINING");
-      const socials = headings.indexOf("SOCIALS");
-      expect(news).toBeGreaterThan(-1);
-      expect(training).toBeGreaterThan(news);
-      expect(socials).toBeGreaterThan(training);
+      const socials = headings.indexOf("Instagram");
+      const training = headings.indexOf("Training");
+      const news = headings.indexOf("Alemannia News");
+      expect(socials).toBeGreaterThan(-1);
+      expect(training).toBeGreaterThan(socials);
+      expect(news).toBeGreaterThan(training);
+    });
+
+    test("shows a calm message instead of placeholder boxes when no slots exist", async ({
+      page,
+    }) => {
+      await page.route("**/api/training/public", async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            slots: [],
+            banner: { message: null, updatedAt: "1970-01-01T00:00:00.000Z" },
+          }),
+        });
+      });
+      await page.goto("/");
+      const section = page.locator(".trainingsection");
+      await expect(
+        section.getByText("Trainingszeiten werden gerade aktualisiert."),
+      ).toBeVisible();
+      await expect(section.locator(".trainingslot")).toHaveCount(0);
     });
 
     test("shows weekday headers for all seven days", async ({ page }) => {
@@ -47,8 +64,15 @@ test.describe("Training times", () => {
       await page.goto("/training");
     });
 
-    test("has a TRAINING page heading", async ({ page }) => {
-      await expect(page.locator("h1", { hasText: "TRAINING" })).toBeVisible();
+    test("has a Training page heading", async ({ page }) => {
+      await expect(page.locator("h1", { hasText: /training/i })).toBeVisible();
+    });
+
+    test("groups days under the single h1 with h3 day headings", async ({
+      page,
+    }) => {
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator(".trainingsection h3").first()).toBeVisible();
     });
 
     test("renders slot cards with time, trainer and visibility chip", async ({
@@ -103,18 +127,27 @@ test.describe("Training times", () => {
       expect(dims.scrollWidth).toBeLessThanOrEqual(dims.clientWidth);
     });
 
-    test("training grid is horizontally scrollable on mobile", async ({
+    test("training days stack vertically without horizontal scrolling", async ({
       page,
     }) => {
       await expect(page.locator(".trainingslot").first()).toBeVisible();
       const dims = await page
-        .locator(".trainingsection .hidescrollbar")
+        .locator(".trainingsection")
         .first()
         .evaluate((el) => ({
           scrollWidth: el.scrollWidth,
           clientWidth: el.clientWidth,
         }));
-      expect(dims.scrollWidth).toBeGreaterThan(dims.clientWidth);
+      expect(dims.scrollWidth).toBeLessThanOrEqual(dims.clientWidth + 1);
+      const dayBlocks = page.locator(".trainingsection .trainingday:visible");
+      expect(await dayBlocks.count()).toBeGreaterThanOrEqual(1);
+      await expect(dayBlocks.first()).toBeVisible();
+      const boxes = await dayBlocks.evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().y),
+      );
+      for (let i = 1; i < boxes.length; i++) {
+        expect(boxes[i]).toBeGreaterThan(boxes[i - 1]);
+      }
     });
   });
 });

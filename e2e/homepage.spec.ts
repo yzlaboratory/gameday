@@ -16,13 +16,13 @@ test.describe("Homepage", () => {
   });
 
   test("displays the club logo in the header", async ({ page }) => {
-    const logo = page.locator("header img, div img").first();
+    const logo = page.locator("header a[href='/'] img").first();
     await expect(logo).toBeVisible();
-    await expect(logo).toHaveAttribute("alt", "Club Logo.");
+    await expect(logo).toHaveAttribute("alt", "");
   });
 
-  test("displays the ALEMANNIA NEWS section", async ({ page }) => {
-    await expect(page.getByText("ALEMANNIA NEWS").first()).toBeVisible();
+  test("displays the Alemannia News section", async ({ page }) => {
+    await expect(page.locator(".news h2")).toHaveText(/alemannia news/i);
   });
 
   test("displays news cards", async ({ page }) => {
@@ -31,16 +31,18 @@ test.describe("Homepage", () => {
     expect(await cards.count()).toBeGreaterThanOrEqual(1);
   });
 
-  test("displays the SOCIALS section", async ({ page }) => {
-    const socials = page.getByText("SOCIALS").first();
+  test("displays the Instagram section", async ({ page }) => {
+    const socials = page.locator(".socials h2");
     await socials.scrollIntoViewIfNeeded();
     await expect(socials).toBeVisible();
+    await expect(socials).toHaveText(/instagram/i);
   });
 
-  test("displays the VORSTAND section", async ({ page }) => {
-    const vorstand = page.getByText("VORSTAND").first();
+  test("displays the Vorstand section", async ({ page }) => {
+    const vorstand = page.locator(".vorstand h2");
     await vorstand.scrollIntoViewIfNeeded();
     await expect(vorstand).toBeVisible();
+    await expect(vorstand).toHaveText(/vorstand/i);
   });
 
   test("displays board member cards", async ({ page }) => {
@@ -75,6 +77,23 @@ test.describe("Homepage", () => {
     const sponsorImgs = page.locator(".allsponsors img");
     await sponsorImgs.first().scrollIntoViewIfNeeded();
     expect(await sponsorImgs.count()).toBeGreaterThanOrEqual(5);
+  });
+
+  test("has exactly one h1 and section-level h2 headings", async ({ page }) => {
+    await expect(page.locator("h1")).toHaveCount(1);
+    const h1 = page.locator("h1").first();
+    await expect(h1).toHaveText("SV Alemannia Thalexweiler");
+    const headings = await page
+      .locator("h2")
+      .evaluateAll((nodes) => nodes.map((n) => (n.textContent ?? "").trim()));
+    expect(headings).toEqual([
+      "Nächste Spiele",
+      "Tabelle",
+      "Instagram",
+      "Training",
+      "Alemannia News",
+      "Vorstand",
+    ]);
   });
 
   test("has Instagram link in header", async ({ page }) => {

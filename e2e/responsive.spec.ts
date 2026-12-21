@@ -29,7 +29,8 @@ for (const [name, width, height] of viewports) {
     });
 
     test("news section is visible", async ({ page }) => {
-      await expect(page.getByText("ALEMANNIA NEWS").first()).toBeVisible();
+      await expect(page.locator(".news h2")).toHaveText(/alemannia news/i);
+      await expect(page.locator(".newscardcontainer").first()).toBeVisible();
     });
 
     test("footer is present", async ({ page }) => {

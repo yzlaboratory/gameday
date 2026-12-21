@@ -131,7 +131,7 @@ test.describe("FuPa standings + fixtures", () => {
   });
 
   test.describe("homepage order", () => {
-    test("renders sections in the canonical order (news → fixtures → standings → training → socials → vorstand)", async ({
+    test("renders sections in the self-updating-first order (fixtures → table → socials → training → news → vorstand)", async ({
       page,
     }) => {
       await mockFupa(page);
@@ -141,23 +141,16 @@ test.describe("FuPa standings + fixtures", () => {
       await expect(page.locator(".leaguetable")).toBeVisible();
 
       const titles = await page
-        .locator("h1")
+        .locator("h2")
         .evaluateAll((nodes) => nodes.map((n) => (n.textContent ?? "").trim()));
-      const order = [
-        "ALEMANNIA NEWS",
-        "NÄCHSTE SPIELE",
-        "TABELLE",
-        "TRAINING",
-        "SOCIALS",
-        "VORSTAND",
-      ];
-      const indices = order.map((t) => titles.indexOf(t));
-      for (let i = 0; i < indices.length; i++) {
-        expect(indices[i]).toBeGreaterThan(-1);
-      }
-      for (let i = 1; i < indices.length; i++) {
-        expect(indices[i]).toBeGreaterThan(indices[i - 1]);
-      }
+      expect(titles).toEqual([
+        "Nächste Spiele",
+        "Tabelle",
+        "Instagram",
+        "Training",
+        "Alemannia News",
+        "Vorstand",
+      ]);
     });
   });
 
@@ -202,19 +195,35 @@ test.describe("FuPa standings + fixtures", () => {
     }) => {
       await expect(page.locator(".fixturecard")).toHaveCount(2);
       const firstCard = page.locator(".fixturecard").first();
-      await expect(firstCard).toContainText("So. 19.04.26");
+      await expect(firstCard).toContainText("So., 19.04.2026");
       await expect(firstCard).toContainText("15:00");
       await expect(firstCard).toContainText("SG Thalex./Aschbach");
       await expect(firstCard).toContainText("SC Heiligenwald");
-      await expect(firstCard).toContainText("H");
-      await expect(firstCard).toContainText("Liga");
+      await expect(firstCard).toContainText("Heim");
+      await expect(firstCard).toContainText("Bezirksliga Ill/Theel");
+    });
+
+    test("marks only the first upcoming fixture as the next match", async ({
+      page,
+    }) => {
+      const cards = page.locator(".fixturecard");
+      await expect(cards.nth(0)).toHaveAttribute("data-featured", "true");
+      await expect(cards.nth(0)).toContainText("Nächstes Spiel");
+      await expect(cards.nth(1)).not.toHaveAttribute("data-featured", "true");
+    });
+
+    test("shows Heim/Auswärts labels instead of single-letter chips", async ({
+      page,
+    }) => {
+      const cards = page.locator(".fixturecard");
+      await expect(cards.nth(0)).toContainText("Heim");
+      await expect(cards.nth(1)).toContainText("Auswärts");
     });
 
     test("links to /spiele via 'Alle Spiele'", async ({ page }) => {
-      await expect(page.getByText("Alle Spiele")).toHaveAttribute(
-        "href",
-        "/spiele",
-      );
+      const link = page.getByRole("link", { name: /alle spiele/i });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", "/spiele");
     });
   });
 
@@ -225,10 +234,10 @@ test.describe("FuPa standings + fixtures", () => {
       await expect(page.locator(".fixturecard").first()).toBeVisible();
     });
 
-    test("has a SPIELE heading and lists fixtures grouped by month", async ({
+    test("has a Spiele heading and lists fixtures grouped by month", async ({
       page,
     }) => {
-      await expect(page.locator("h1", { hasText: "SPIELE" })).toBeVisible();
+      await expect(page.locator("h1", { hasText: /spiele/i })).toBeVisible();
       await expect(page.getByText("April 2026")).toBeVisible();
       await expect(page.locator(".fixturecard")).toHaveCount(2);
     });
@@ -247,7 +256,7 @@ test.describe("FuPa standings + fixtures", () => {
       });
       await page.goto("/");
       await expect(
-        page.getByText("Tabelle derzeit nicht verfügbar"),
+        page.getByText("Die Tabelle ist derzeit nicht verfügbar."),
       ).toBeVisible();
     });
 
@@ -262,7 +271,7 @@ test.describe("FuPa standings + fixtures", () => {
       });
       await page.goto("/");
       await expect(
-        page.getByText("Derzeit keine anstehenden Spiele"),
+        page.getByText("Derzeit sind keine Spiele angesetzt."),
       ).toBeVisible();
     });
   });

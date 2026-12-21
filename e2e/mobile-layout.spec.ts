@@ -13,7 +13,7 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
       page,
     }) => {
       await page.goto("/");
-      await expect(page.locator("img[alt='Club Logo.']")).toBeVisible();
+      await expect(page.locator("header a[href='/'] img")).toBeVisible();
       await expect(page.getByText("SVALEMANNIA").first()).toBeVisible();
       await expect(page.getByText("THALEXWEILER").first()).toBeVisible();
     });
@@ -27,13 +27,14 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
       expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
     });
 
-    test("login button is hidden on mobile", async ({ page }) => {
+    test("has no login button in the header; Anmeldung lives in the footer", async ({
+      page,
+    }) => {
       await page.goto("/");
-      const visibleCount = await page
-        .getByText("LOGIN", { exact: true })
-        .filter({ visible: true })
-        .count();
-      expect(visibleCount).toBe(0);
+      await expect(page.locator("header a[href='/admin']")).toHaveCount(0);
+      const login = page.locator("footer a[href='/admin']");
+      await login.scrollIntoViewIfNeeded();
+      await expect(login).toHaveText("Anmeldung");
     });
 
     test("instagram link is visible on mobile", async ({ page }) => {
@@ -54,7 +55,7 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
     });
 
     test("news section title is visible", async ({ page }) => {
-      await expect(page.getByText("ALEMANNIA NEWS").first()).toBeVisible();
+      await expect(page.locator(".news h2")).toHaveText(/alemannia news/i);
     });
 
     test("news cards are at least 75% viewport width on mobile", async ({
@@ -116,7 +117,7 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
   test.describe("Impressum page", () => {
     test("heading fits on screen without overflow", async ({ page }) => {
       await page.goto("/Impressum");
-      await expect(page.getByText("IMPRESSUM").first()).toBeVisible();
+      await expect(page.locator("h1", { hasText: /impressum/i })).toBeVisible();
       const { scrollWidth, clientWidth } = await page.evaluate(() => ({
         scrollWidth: document.body.scrollWidth,
         clientWidth: document.body.clientWidth,
@@ -169,7 +170,7 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
       page,
     }) => {
       await page.goto("/news/dreikampf2026-02-14");
-      const img = page.locator("img[alt='Portrait']").first();
+      const img = page.locator("article img").first();
       await expect(img).toBeVisible();
       const box = await img.boundingBox();
       expect(box).not.toBeNull();
@@ -223,7 +224,7 @@ test.describe("Small tablet layout (768x1024 - iPad)", () => {
 
   test("news detail page image and text stack vertically", async ({ page }) => {
     await page.goto("/news/dreikampf2026-02-14");
-    await expect(page.locator("img[alt='Portrait']").first()).toBeVisible();
+    await expect(page.locator("article img").first()).toBeVisible();
     const text = page.getByText("Dreikampf").first();
     await text.scrollIntoViewIfNeeded();
     await expect(text).toBeVisible();

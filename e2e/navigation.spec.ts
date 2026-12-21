@@ -8,7 +8,7 @@ test.describe("Navigation", () => {
     await page.goto("/");
     await page.locator("a[href='/Impressum']").first().click();
     await expect(page).toHaveURL(/\/Impressum/);
-    await expect(page.getByText("IMPRESSUM").first()).toBeVisible();
+    await expect(page.locator("h1", { hasText: /impressum/i })).toBeVisible();
   });
 
   test("navigates from homepage to Datenschutzerklaerung via footer link", async ({
@@ -31,7 +31,7 @@ test.describe("Navigation", () => {
     page,
   }) => {
     await page.goto("/");
-    const firstCard = page.locator(".newscardcontainer a").first();
+    const firstCard = page.locator(".newscardcontainer").first();
     await expect(firstCard).toBeVisible();
     await firstCard.click();
     await expect(page).toHaveURL(/\/news\//);

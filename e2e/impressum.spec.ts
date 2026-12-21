@@ -10,8 +10,8 @@ test.describe("Impressum Page", () => {
     await expect(page.locator("body")).toBeVisible();
   });
 
-  test("displays the IMPRESSUM heading", async ({ page }) => {
-    await expect(page.locator("h1")).toContainText("IMPRESSUM");
+  test("displays the Impressum heading", async ({ page }) => {
+    await expect(page.locator("h1")).toContainText(/impressum/i);
   });
 
   test("shows the responsible person", async ({ page }) => {
@@ -23,16 +23,18 @@ test.describe("Impressum Page", () => {
     await expect(page.getByText("66822 Lebach").first()).toBeVisible();
   });
 
-  test("displays the KONTAKT section", async ({ page }) => {
-    await expect(page.getByText("KONTAKT")).toBeVisible();
+  test("displays the Kontakt section", async ({ page }) => {
+    await expect(page.locator("h2", { hasText: /kontakt/i })).toBeVisible();
     await expect(page.getByText("0151 2222 8048")).toBeVisible();
     await expect(
       page.getByText("throwaway.relock977@passinbox.com"),
     ).toBeVisible();
   });
 
-  test("displays the REDAKTIONELL VERANTWORTLICH section", async ({ page }) => {
-    await expect(page.getByText("REDAKTIONELL VERANTWORTLICH")).toBeVisible();
+  test("displays the Redaktionell verantwortlich section", async ({ page }) => {
+    await expect(
+      page.locator("h2", { hasText: /redaktionell verantwortlich/i }),
+    ).toBeVisible();
   });
 
   test("includes the header", async ({ page }) => {
