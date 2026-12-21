@@ -150,10 +150,22 @@ function toPublicVorstand(v: ServerVorstand): PublicVorstandMember {
   };
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, { credentials: "same-origin" });
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  return res.json();
+const requestCache = new Map<string, Promise<unknown>>();
+
+function fetchJson<T>(url: string): Promise<T> {
+  const cached = requestCache.get(url);
+  if (cached) return cached as Promise<T>;
+  const request = fetch(url, { credentials: "same-origin" })
+    .then((res) => {
+      if (!res.ok) throw new Error(`${url}: ${res.status}`);
+      return res.json() as Promise<T>;
+    })
+    .catch((error) => {
+      requestCache.delete(url);
+      throw error;
+    });
+  requestCache.set(url, request);
+  return request;
 }
 
 export function usePublicNews(): PublicNewsItem[] | null {
