@@ -61,14 +61,6 @@ export default function SchedulePage() {
           >
             Spiele
           </h1>
-          <p
-            className="max-w-3xl text-[14px] md:text-[15.5px]"
-            style={{ color: "var(--ink-2)" }}
-          >
-            Hier sehen Sie alle kommenden Spiele unserer ersten Mannschaft. Die
-            Termine werden automatisch aktualisiert; abgesagte oder verlegte
-            Begegnungen werden dabei entfernt.
-          </p>
         </header>
 
         {!loaded && (
