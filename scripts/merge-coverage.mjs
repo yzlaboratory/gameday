@@ -84,8 +84,6 @@ function normaliseSourcePath(filePath) {
   if (p.startsWith(repoRoot + "/")) {
     p = relative(repoRoot, p);
   }
-  const worktreeMatch = p.match(/\.claude\/worktrees\/[^/]+\/(.*)$/);
-  if (worktreeMatch) p = worktreeMatch[1];
   return p;
 }
 
