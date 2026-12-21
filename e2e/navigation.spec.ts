@@ -36,4 +36,31 @@ test.describe("Navigation", () => {
     await firstCard.click();
     await expect(page).toHaveURL(/\/news\//);
   });
+
+  test("section eyebrow sits at the same top offset across pages", async ({
+    page,
+  }) => {
+    for (const vp of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(vp);
+      const tops: number[] = [];
+      for (const path of [
+        "/",
+        "/spiele",
+        "/training",
+        "/Impressum",
+        "/Datenschutzerklaerung",
+      ]) {
+        await page.goto(path);
+        const eyebrow = page.locator(".section-eyebrow").first();
+        await expect(eyebrow).toBeVisible();
+        const box = await eyebrow.boundingBox();
+        expect(box).not.toBeNull();
+        tops.push(Math.round(box!.y));
+      }
+      expect(new Set(tops).size).toBe(1);
+    }
+  });
 });
