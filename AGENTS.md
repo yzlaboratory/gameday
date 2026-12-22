@@ -69,7 +69,7 @@ npm run build          # Production build: SPA → ./dist, server → ./dist-ser
 npm run build:server   # Compile typed server to ./dist-server
 npm run dev:api        # Run the TypeScript API server with tsx
 npm run preview        # Preview the built SPA (port 4321)
-npm run serve          # Run backend/server.ts with .runtime.env via tsx
+npm run serve          # Run backend/server.ts with .env via tsx
 npm run typecheck      # tsc --noEmit (frontend, backend, scripts/tests, configs)
 npm test               # Run Vitest unit tests once
 npm run test:watch     # Vitest watch mode
@@ -162,7 +162,7 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 - `Dockerfile` builds the SPA (`dist/`) and typed server (`dist-server/`) in the builder stage and runs `node dist-server/server.js` on port 4321 inside the container.
 - `docker-compose.yml` runs the app behind Traefik v3.3 with Let's Encrypt SSL; Traefik exposes only 80/443 and the app port is internal to the compose network.
 - Domains: `svthalexweiler.de` / `www.svthalexweiler.de`.
-- `.runtime.env` holds production environment variables (not committed); Docker Compose loads it via `env_file`.
+- The deploy workflow injects `IG_ACCESS_TOKEN` from GitHub Actions into the service at deploy time; `.env` is local-only for `npm run serve` and is excluded from Docker builds via `.dockerignore`.
 
 ### Environment variables
 

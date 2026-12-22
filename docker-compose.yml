@@ -46,7 +46,8 @@ services:
       - "traefik.http.middlewares.auth.basicauth.users=kira:$$apr1$$jJPD/8dV$$qT02fiH3.pfzgEasFVIy3."
   clubsoft:
     build: .
-    env_file: .runtime.env
+    environment:
+      IG_ACCESS_TOKEN: ${IG_ACCESS_TOKEN:-}
     volumes:
       # SQLite DB + admin-uploaded media persist on the EBS data volume
       # mounted at /var/lib/clubsoft on the host. Without this bind mount,

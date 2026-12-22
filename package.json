@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build && npm run build:server",
     "preview": "vite preview",
-    "serve": "node --env-file=.runtime.env --import tsx backend/server.ts",
+    "serve": "node --env-file=.env --import tsx backend/server.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

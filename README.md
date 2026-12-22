@@ -29,7 +29,7 @@ npm run build          # Production build: SPA → dist/, server → dist-server
 npm run build:server   # Compile typed server to dist-server/
 npm run dev:api        # Run the TypeScript API server (backend/server.ts) with tsx
 npm run preview        # Preview the production build
-npm run serve          # Run backend/server.ts with .runtime.env via tsx
+npm run serve          # Run backend/server.ts with .env via tsx
 npm run seed:demo      # Seed a local demo SQLite DB + media
 npm run backfill       # One-time import of legacy fixture content
 npm run typecheck      # TypeScript check (frontend, backend, tests, e2e)
@@ -51,7 +51,7 @@ npm run verify:fast    # Faster gate: typecheck + coverage diff
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck and tests must pass, then GitHub Actions deploys to the EC2 instance via SSM (`/opt/clubsoft`, `docker compose up -d --build`). The Docker build compiles the SPA and server; production runs `node dist-server/server.js` in Docker Compose behind Traefik with Let's Encrypt. Runtime secrets live in `.runtime.env` on the host.
+Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck and tests must pass, then GitHub Actions deploys to the EC2 instance via SSM (`/opt/clubsoft`, `docker compose up -d --build`). The Docker build compiles the SPA and server; production runs `node dist-server/server.js` in Docker Compose behind Traefik with Let's Encrypt. The deploy workflow injects `IG_ACCESS_TOKEN` from GitHub Actions (repository `IG_ACCESS_TOKEN` secret or variable); `.env` is for local runs only and is excluded from Docker builds.
 
 The separate `Coverage` workflow runs the full `npm run verify` on pushes and pull requests and publishes coverage summaries as artifacts.
 

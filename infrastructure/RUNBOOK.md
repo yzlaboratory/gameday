@@ -127,25 +127,11 @@ chmod 600 /home/ec2-user/.ssh/config
 sudo -u ec2-user git clone git@github.com:yzlaboratory/probable-octo-spoon.git /opt/clubsoft
 ```
 
-### 2.4 Drop the runtime env file
+### 2.4 Runtime environment
 
-`server.mjs` loads `.runtime.env` via `node --env-file=`. Create it on the host — never commit it.
+Production env vars are injected by `.github/workflows/deploy.yml` at deploy time: the workflow reads `IG_ACCESS_TOKEN` from GitHub Actions (`IG_ACCESS_TOKEN` repository secret or variable) and passes it into the service via `docker compose`. No env file is baked into the image. `.env` is for local runs (`npm run serve`) only and is excluded from Docker builds by `.dockerignore`.
 
-```bash
-cat > /opt/clubsoft/.runtime.env <<EOF
-IG_ACCESS_TOKEN=$(aws secretsmanager get-secret-value \
-  --secret-id svthalexweiler/ig-access-token \
-  --query SecretString --output text --region eu-central-1)
-PORT=4321
-DB_PATH=/var/lib/clubsoft/app.db
-MEDIA_ROOT=/var/lib/clubsoft/media
-SESSION_SECRET=$(openssl rand -hex 32)
-EOF
-chown ec2-user:ec2-user /opt/clubsoft/.runtime.env
-chmod 600 /opt/clubsoft/.runtime.env
-```
-
-`DB_PATH`, `MEDIA_ROOT`, and `SESSION_SECRET` are only read by the admin-mvp branch; they're harmless on pre-admin-mvp code.
+If upgrading a host that still has `/opt/clubsoft/.runtime.env` from the old setup, remove it after confirming the GitHub Actions `IG_ACCESS_TOKEN` secret is configured.
 
 ### 2.5 Verify Traefik bind-mount targets
 

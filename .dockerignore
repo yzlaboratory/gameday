@@ -2,7 +2,7 @@
 node_modules
 dist
 dist-server
-.runtime.env
-.env*
+.env
+.env.*
 .git
 .github
