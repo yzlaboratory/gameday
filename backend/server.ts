@@ -24,6 +24,7 @@ import newsRoutes, { runPublishTick } from "./server/routes/news.ts";
 import sponsorRoutes from "./server/routes/sponsors.ts";
 import vorstandRoutes from "./server/routes/vorstand.ts";
 import trainingRoutes from "./server/routes/training.ts";
+import instagramRoutes from "./server/instagram.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -57,6 +58,7 @@ app.use("/api/news", newsRoutes(db));
 app.use("/api/sponsors", sponsorRoutes(db));
 app.use("/api/vorstand", vorstandRoutes(db));
 app.use("/api/training", trainingRoutes(db));
+app.use("/api/instagram", instagramRoutes());
 
 async function callFupa(req: Request, res: Response): Promise<void> {
   try {
@@ -73,46 +75,6 @@ async function callFupa(req: Request, res: Response): Promise<void> {
 
 app.get("/api/fupa/standings", callFupa);
 app.get("/api/fupa/fixtures", callFupa);
-
-interface InstagramListResponse {
-  data?: { id: string }[];
-}
-
-app.get("/api/instagram", async (_req: Request, res: Response) => {
-  try {
-    const token = process.env.IG_ACCESS_TOKEN;
-    if (!token || token === "placeholder") {
-      res.json([]);
-      return;
-    }
-
-    const userId = "17841429201354204";
-    const listUrl = `https://graph.instagram.com/v22.0/${userId}/media?access_token=${token}`;
-    const listRes = await fetch(listUrl);
-    const listData = (await listRes.json()) as InstagramListResponse;
-
-    if (!listData.data || !listData.data.length) {
-      res.json([]);
-      return;
-    }
-
-    const fields =
-      "caption,comments_count,id,like_count,media_url,permalink,thumbnail_url,timestamp,username,media_type,media_product_type,children{media_url,media_type}";
-
-    const details = await Promise.all(
-      listData.data.map(async (item) => {
-        const detailUrl = `https://graph.instagram.com/v22.0/${item.id}?fields=${fields}&access_token=${token}`;
-        const detailRes = await fetch(detailUrl);
-        return detailRes.json();
-      }),
-    );
-
-    res.json(details);
-  } catch (error) {
-    console.error("Instagram API error:", error);
-    res.json([]);
-  }
-});
 
 const distDir = path.join(rootDir, "dist");
 const indexTemplate = fs.readFileSync(

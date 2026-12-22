@@ -13,9 +13,7 @@ services:
       - "--certificatesresolvers.myresolver.acme.email=sophisticatedmemento@proton.me"
       - "--certificatesresolvers.myresolver.acme.storage=acme.json"
       - "--certificatesresolvers.myresolver.acme.tlschallenge=true"
-      - "--log.filePath=/traefik/logs/traefik.log"
       - "--accesslog=true"
-      - "--accesslog.filepath=/traefik/logs/access.log"
       - "--metrics.otlp=true"
       - "--metrics.otlp.http=true"
       - "--metrics.otlp.http.endpoint=http://localhost:4318/v1/metrics"
@@ -30,8 +28,11 @@ services:
       # So that Traefik can listen to the Docker events
       - /var/run/docker.sock:/var/run/docker.sock
       - /home/acme.json:/acme.json
-      - /var/log/traefik/traefik.log:/traefik/logs/traefik.log
-      - /var/log/traefik/access.log:/traefik/logs/access.log
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     restart: unless-stopped
     labels:
       - "traefik.http.routers.dashboard.rule=Host(`traefik.svthalexweiler.de`)"
@@ -54,6 +55,11 @@ services:
       # the DB lives in the container writable layer and is wiped on every
       # `docker compose up -d --build`.
       - /var/lib/clubsoft:/var/lib/clubsoft
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     restart: unless-stopped
     labels:
       - traefik.http.routers.clubsoft.rule=Host(`svthalexweiler.de`) || Host(`www.svthalexweiler.de`)

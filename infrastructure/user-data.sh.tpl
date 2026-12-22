@@ -47,13 +47,9 @@ mkdir -p /var/lib/clubsoft/media
 chown -R ec2-user:ec2-user /var/lib/clubsoft
 
 # --- Traefik bind-mount targets ---------------------------------------------
-# docker-compose.yml bind-mounts /home/acme.json and /var/log/traefik/*.log.
-# Pre-create them so Traefik can write, otherwise Docker creates them as
-# directories and Traefik fails to start.
+# docker-compose.yml bind-mounts /home/acme.json. Pre-create it so Traefik can
+# write; otherwise Docker creates it as a directory and Traefik fails to start.
 install -m 0600 /dev/null /home/acme.json
-install -d -m 0755 /var/log/traefik
-install -m 0644 /dev/null /var/log/traefik/traefik.log
-install -m 0644 /dev/null /var/log/traefik/access.log
 
 # --- App checkout area -------------------------------------------------------
 install -d -o ec2-user -g ec2-user /opt/clubsoft

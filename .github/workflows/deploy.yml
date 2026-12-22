@@ -102,6 +102,7 @@ jobs:
           commands = [
               "set -euo pipefail",
               "if [ ! -d /opt/clubsoft/.git ]; then echo 'bootstrap /opt/clubsoft manually before first deploy'; exit 1; fi",
+              "rm -f /var/log/traefik/traefik.log /var/log/traefik/access.log",
               "sudo -u ec2-user bash -lc " + shlex.quote(deploy),
           ]
           print(json.dumps({"commands": commands, "executionTimeout": ["900"]}))

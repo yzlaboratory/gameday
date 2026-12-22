@@ -139,7 +139,6 @@ Cloud-init pre-creates these, but double-check:
 
 ```bash
 ls -la /home/acme.json                      # 0600
-ls -la /var/log/traefik/                    # 0755, owned by root; logs 0644
 ```
 
 If missing (e.g. the cloud-init step was skipped), re-create with the install commands in `infrastructure/user-data.sh.tpl`.
@@ -284,7 +283,7 @@ docker logs -f clubsoft-clubsoft-1
 ### Tail Traefik access log
 
 ```bash
-tail -f /var/log/traefik/access.log
+sudo -u ec2-user bash -lc 'cd /opt/clubsoft && docker compose logs -f reverse-proxy'
 ```
 
 ### Inspect the SQLite DB

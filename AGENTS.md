@@ -140,7 +140,7 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 
 #### External integrations
 
-- **Instagram Graph API v22.0**: `GET /api/instagram` proxies the club feed using `IG_ACCESS_TOKEN`. On missing/placeholder token or any error it returns `[]`; the frontend shows a calm fallback link instead of failing. User id is hardcoded in `backend/server.ts`.
+- **Instagram Graph API v22.0**: `GET /api/instagram` fetches the club feed using `IG_ACCESS_TOKEN`; media URLs are rewritten to `GET /api/instagram/media?url=…`, a host-restricted proxy that serves Meta CDN images/videos through the backend so browsers never connect to Meta directly. On missing/placeholder token or any error the feed returns `[]`; the frontend shows a calm fallback link instead of failing.
 - **FuPa**: `/api/fupa/fixtures` and `/api/fupa/standings` proxy FuPa through `backend/server/fupa.ts`; failures return an empty snapshot so sections degrade gracefully.
 - **AWS infrastructure** (`infrastructure/`): Terraform stack for the single EC2 app host, EBS data volume, S3 SQLite backups, DLM snapshots, and a Lambda (`infrastructure/lambda/refresh.mjs`) that refreshes the Instagram long-lived token into Secrets Manager. See `infrastructure/RUNBOOK.md`.
 

@@ -81,10 +81,11 @@ const DATENSCHUTZ_HTML = `
           sicheren, stabilen und fehlerfreien Betrieb der Website sowie an der
           Aufkl&auml;rung von Angriffen und Missbrauch. Eine Zusammenf&uuml;hrung
           mit anderen Datenquellen oder eine Auswertung zu Werbezwecken findet
-          nicht statt. Die Logdaten werden gel&ouml;scht, sobald sie f&uuml;r
-          diese Zwecke nicht mehr erforderlich sind; die Speicherdauer betr&auml;gt
-          grunds&auml;tzlich h&ouml;chstens 30 Tage, sofern kein konkreter
-          Sicherheitsvorfall eine l&auml;ngere Aufbewahrung erfordert.
+          nicht statt. Die Protokolle werden automatisch rotiert: Pro Container
+          werden h&ouml;chstens f&uuml;nf Dateien mit jeweils maximal 10 MB
+          vorgehalten; &auml;ltere Dateien werden automatisch gel&ouml;scht. Die
+          Aufbewahrungsdauer richtet sich daher nach dem Logaufkommen und ist
+          auf das f&uuml;r den sicheren Betrieb erforderliche Ma&szlig; begrenzt.
         </p>
 
         <h2 class="font-display">4. Cookielose Zugriffsstatistik</h2>
@@ -184,38 +185,26 @@ const DATENSCHUTZ_HTML = `
           Auf der News-Seite binden wir Beitr&auml;ge unseres Instagram-Kanals
           ein. Die Beitr&auml;ge werden serverseitig &uuml;ber die Instagram
           Graph API der Meta Platforms Ireland Limited, Merrion Road, Dublin 4,
-          D04 X2K5, Irland, abgerufen. Dabei werden keine Daten unserer
-          Websitebesucher an Meta &uuml;bermittelt.
+          D04 X2K5, Irland, abgerufen. Die dabei geladenen Bilder und Videos
+          werden &uuml;ber unseren eigenen Server
+          (<code>/api/instagram/media</code>) ausgeliefert, sodass Ihr Browser
+          beim Aufruf unserer Website keine direkte Verbindung zu Servern von
+          Meta herstellt. Eine &Uuml;bermittlung personenbezogener Daten unserer
+          Websitebesucher an Meta findet dabei nicht statt.
         </p>
         <p>
-          Die Bilder und Videos der Beitr&auml;ge werden jedoch direkt von
-          Servern von Meta geladen, wenn Sie die News-Seite aufrufen. Dabei
-          werden technisch notwendige Verbindungsdaten wie Ihre IP-Adresse,
-          Browserinformationen, Zeitpunkt und gegebenenfalls die zuvor besuchte
-          Seite an Meta Platforms Ireland Limited &uuml;bertragen. Die
-          Einbindung erfolgt auf Grundlage unseres berechtigten Interesses an
-          der Darstellung unserer &ouml;ffentlichen Instagram-Inhalte (Art. 6
-          Abs. 1 lit. f DSGVO). Eine Einwilligung wird hierf&uuml;r nicht
-          abgefragt; Sie k&ouml;nnen der Verarbeitung nach Art. 21 DSGVO
-          widersprechen.
-        </p>
-        <p>
-          Meta Platforms Ireland Limited kann Daten in die USA &uuml;bermitteln.
-          Die &Uuml;bertragung st&uuml;tzt sich auf die
-          Standardvertragsklauseln der EU-Kommission und, soweit das
-          Unternehmen zertifiziert ist, auf das EU-US Data Privacy Framework
-          (DPF). Weitere Informationen finden Sie in der
-          Datenschutzerkl&auml;rung von Instagram:
+          Die Einbindung erfolgt auf Grundlage unseres berechtigten Interesses
+          an der Darstellung unserer &ouml;ffentlichen Instagram-Inhalte (Art.
+          6 Abs. 1 lit. f DSGVO). Wenn Sie einen Link zu Instagram anklicken,
+          verlassen Sie unsere Website; erst dann werden Daten an Instagram
+          &uuml;bermittelt. Es gelten die Datenschutzbestimmungen von
+          Instagram:
           <a
             href="https://privacycenter.instagram.com/policy/"
             target="_blank"
             rel="noopener noreferrer"
             >https://privacycenter.instagram.com/policy/</a
           >.
-        </p>
-        <p>
-          Soweit Sie einen reinen Link zu Instagram anklicken, werden Daten erst
-          nach dem Verlassen unserer Website an Instagram &uuml;bermittelt.
         </p>
 
         <h2 class="font-display">8. Spielplan und Tabelle (FuPa)</h2>
