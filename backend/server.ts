@@ -25,6 +25,7 @@ import sponsorRoutes from "./server/routes/sponsors.ts";
 import vorstandRoutes from "./server/routes/vorstand.ts";
 import trainingRoutes from "./server/routes/training.ts";
 import instagramRoutes from "./server/instagram.ts";
+import { redirectRoutes } from "./server/redirects.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -75,6 +76,8 @@ async function callFupa(req: Request, res: Response): Promise<void> {
 
 app.get("/api/fupa/standings", callFupa);
 app.get("/api/fupa/fixtures", callFupa);
+
+app.use(redirectRoutes());
 
 const distDir = path.join(rootDir, "dist");
 const indexTemplate = fs.readFileSync(

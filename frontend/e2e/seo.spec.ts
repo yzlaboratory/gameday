@@ -28,6 +28,14 @@ test.describe("SEO and delivery", () => {
     expect(missing.status()).toBe(404);
   });
 
+  test("redirects /spende to the PayPal payment page", async ({ request }) => {
+    const res = await request.get("/spende", { maxRedirects: 0 });
+    expect(res.status()).toBe(302);
+    expect(res.headers()["location"]).toBe(
+      "https://www.paypal.com/ncp/payment/YN53MVT9G9JK8",
+    );
+  });
+
   test("sitemap.xml lists static pages and published news", async ({
     request,
   }) => {
