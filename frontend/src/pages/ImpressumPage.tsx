@@ -48,7 +48,7 @@ export default function ImpressumPage() {
             <p className="text-[14px] leading-[1.6]">
               Telefon: 0151 2222 8048
               <br />
-              E-Mail: throwaway.relock977@passinbox.com
+              E-Mail: vorstand@svthalexweiler.de
             </p>
           </section>
 

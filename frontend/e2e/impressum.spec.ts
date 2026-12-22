@@ -27,7 +27,7 @@ test.describe("Impressum Page", () => {
     await expect(page.locator("h2", { hasText: /kontakt/i })).toBeVisible();
     await expect(page.getByText("0151 2222 8048")).toBeVisible();
     await expect(
-      page.getByText("throwaway.relock977@passinbox.com"),
+      page.getByText("vorstand@svthalexweiler.de"),
     ).toBeVisible();
   });
 

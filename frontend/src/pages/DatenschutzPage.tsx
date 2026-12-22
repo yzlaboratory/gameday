@@ -152,7 +152,7 @@ const DATENSCHUTZ_HTML = `
         </p>
         <p>
           Telefon: 0151 2222 8048<br />
-          E-Mail: throwaway.relock977@passinbox.com
+          E-Mail: vorstand@svthalexweiler.de
         </p>
         <p>
           Verantwortliche Stelle ist die nat&uuml;rliche oder juristische
