@@ -118,7 +118,7 @@ resource "aws_volume_attachment" "app_data" {
 }
 
 resource "aws_instance" "app" {
-  ami                         = data.aws_ami.al2023_arm64.id
+  ami                         = var.app_ami_id
   instance_type               = var.instance_type
   availability_zone           = data.aws_availability_zones.available.names[0]
   vpc_security_group_ids      = [aws_security_group.app.id]

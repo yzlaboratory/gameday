@@ -33,6 +33,12 @@ variable "alert_email" {
   default     = ""
 }
 
+variable "app_ami_id" {
+  description = "Pinned Amazon Linux 2023 ARM64 AMI ID for the app host (bump deliberately to re-image; avoids drift when newer AL2023 AMIs are published)"
+  type        = string
+  default     = "ami-03432a16e4a58e805"
+}
+
 variable "instance_type" {
   description = "EC2 instance type for the app host"
   type        = string

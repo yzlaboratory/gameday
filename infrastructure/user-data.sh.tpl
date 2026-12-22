@@ -7,7 +7,7 @@ set -euxo pipefail
 
 # --- System packages ---------------------------------------------------------
 dnf -y update
-dnf -y install docker git jq
+dnf -y install docker git jq sqlite
 systemctl enable --now docker
 
 # Docker Compose v2 plugin (AL2023 has no official package yet).
