@@ -22,6 +22,20 @@ test.describe("Datenschutzerklaerung Page", () => {
     await expect(page.getByText("Daten").first()).toBeAttached();
   });
 
+  test("names the controller, hosting provider and supervisory authority", async ({
+    page,
+  }) => {
+    await expect(
+      page.getByText("Sportverein Alemannia Thalexweiler e.V.").first(),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Amazon Web Services EMEA SARL/).first(),
+    ).toBeAttached();
+    await expect(
+      page.getByText(/Unabh&auml;ngiges Datenschutzzentrum Saarland|Unabhängiges Datenschutzzentrum Saarland/).first(),
+    ).toBeAttached();
+  });
+
   test("includes the header", async ({ page }) => {
     await expect(page.getByText("SVALEMANNIA").first()).toBeVisible();
   });

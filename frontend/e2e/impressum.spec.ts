@@ -23,6 +23,21 @@ test.describe("Impressum Page", () => {
     await expect(page.getByText("66822 Lebach").first()).toBeVisible();
   });
 
+  test("shows the provider and dynamically loaded Vorstand", async ({ page }) => {
+    await expect(
+      page.getByText("Sportverein Alemannia Thalexweiler e.V.").first(),
+    ).toBeVisible();
+    await expect(page.getByText("Alemaniastraße 21").first()).toBeVisible();
+    await expect(
+      page.getByText("Vereinsregister: Amtsgericht Lebach, VR 3205"),
+    ).toBeVisible();
+    await expect(
+      page.locator("h2", { hasText: /vertretungsberechtigter vorstand/i }),
+    ).toBeVisible();
+    await expect(page.getByText("Anne Treib").first()).toBeVisible();
+    await expect(page.getByText(/1\. Vorsitzende/)).toBeVisible();
+  });
+
   test("displays the Kontakt section", async ({ page }) => {
     await expect(page.locator("h2", { hasText: /kontakt/i })).toBeVisible();
     await expect(page.getByText("0151 2222 8048")).toBeVisible();

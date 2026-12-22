@@ -15,6 +15,7 @@ COPY --from=builder /clubsoft-website/dist ./dist
 COPY --from=builder /clubsoft-website/dist-server ./dist-server
 ENV HOST=0.0.0.0
 ENV PORT=4321
+ENV NODE_ENV=production
 ENV NPM_CONFIG_LOGLEVEL=info
 EXPOSE 4321
 # Env vars come from compose `environment:` (the deploy workflow injects

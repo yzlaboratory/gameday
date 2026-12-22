@@ -5,612 +5,308 @@ const DATENSCHUTZ_HTML = `
         <h1 class="font-display">
           Datenschutzerkl&auml;rung
         </h1>
-        <h2 class="font-display">
-          1. Datenschutz auf einen Blick
-        </h2>
-        <h3 class="font-display">
-          Allgemeine Hinweise
-        </h3>
         <p>
-          Die folgenden Hinweise geben einen einfachen &Uuml;berblick
-          dar&uuml;ber, was mit Ihren personenbezogenen Daten passiert, wenn Sie
-          diese Website besuchen. Personenbezogene Daten sind alle Daten, mit
-          denen Sie pers&ouml;nlich identifiziert werden k&ouml;nnen.
-          Ausf&uuml;hrliche Informationen zum Thema Datenschutz entnehmen Sie
-          unserer unter diesem Text aufgef&uuml;hrten Datenschutzerkl&auml;rung.
+          Der Schutz Ihrer personenbezogenen Daten ist uns ein wichtiges
+          Anliegen. Nachfolgend informieren wir Sie gem&auml;&szlig; Art. 13 und
+          14 der Datenschutz-Grundverordnung (DSGVO) dar&uuml;ber, welche Daten
+          beim Besuch dieser Website verarbeitet werden.
         </p>
-        <h3 class="font-display">
-          Datenerfassung auf dieser Website
-        </h3>
-        <h4 class="font-display">
-          Wer ist verantwortlich f&uuml;r die Datenerfassung auf dieser Website?
-        </h4>
+
+        <h2 class="font-display">1. Verantwortliche Stelle</h2>
         <p>
-          Die Datenverarbeitung auf dieser Website erfolgt durch den
-          Websitebetreiber. Dessen Kontaktdaten k&ouml;nnen Sie dem Abschnitt
-          &bdquo;Hinweis zur Verantwortlichen Stelle&ldquo; in dieser
-          Datenschutzerkl&auml;rung entnehmen.
-        </p>
-        <h4 class="font-display">
-          Wie erfassen wir Ihre Daten?
-        </h4>
-        <p>
-          Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese
-          mitteilen. Hierbei kann es sich z.&nbsp;B. um Daten handeln, die Sie
-          in ein Kontaktformular eingeben.
+          Verantwortlich f&uuml;r die Datenverarbeitung auf dieser Website ist:
         </p>
         <p>
-          Andere Daten werden automatisch oder nach Ihrer Einwilligung beim
-          Besuch der Website durch unsere IT-Systeme erfasst. Das sind vor allem
-          technische Daten (z.&nbsp;B. Internetbrowser, Betriebssystem oder
-          Uhrzeit des Seitenaufrufs). Die Erfassung dieser Daten erfolgt
-          automatisch, sobald Sie diese Website betreten.
-        </p>
-        <h4 class="font-display">
-          Wof&uuml;r nutzen wir Ihre Daten?
-        </h4>
-        <p>
-          Ein Teil der Daten wird erhoben, um eine fehlerfreie Bereitstellung
-          der Website zu gew&auml;hrleisten. Andere Daten k&ouml;nnen zur
-          Analyse Ihres Nutzerverhaltens verwendet werden. Sofern &uuml;ber die
-          Website Vertr&auml;ge geschlossen oder angebahnt werden k&ouml;nnen,
-          werden die &uuml;bermittelten Daten auch f&uuml;r Vertragsangebote,
-          Bestellungen oder sonstige Auftragsanfragen verarbeitet.
-        </p>
-        <h4 class="font-display">
-          Welche Rechte haben Sie bez&uuml;glich Ihrer Daten?
-        </h4>
-        <p>
-          Sie haben jederzeit das Recht, unentgeltlich Auskunft &uuml;ber
-          Herkunft, Empf&auml;nger und Zweck Ihrer gespeicherten
-          personenbezogenen Daten zu erhalten. Sie haben au&szlig;erdem ein
-          Recht, die Berichtigung oder L&ouml;schung dieser Daten zu verlangen.
-          Wenn Sie eine Einwilligung zur Datenverarbeitung erteilt haben,
-          k&ouml;nnen Sie diese Einwilligung jederzeit f&uuml;r die Zukunft
-          widerrufen. Au&szlig;erdem haben Sie das Recht, unter bestimmten
-          Umst&auml;nden die Einschr&auml;nkung der Verarbeitung Ihrer
-          personenbezogenen Daten zu verlangen. Des Weiteren steht Ihnen ein
-          Beschwerderecht bei der zust&auml;ndigen Aufsichtsbeh&ouml;rde zu.
+          Sportverein Alemannia Thalexweiler e.V.<br />
+          Alemaniastra&szlig;e 21<br />
+          66822 Lebach<br />
+          Deutschland
         </p>
         <p>
-          Hierzu sowie zu weiteren Fragen zum Thema Datenschutz k&ouml;nnen Sie
-          sich jederzeit an uns wenden.
-        </p>
-        <h3 class="font-display">
-          Analyse-Tools und Tools von Dritt&shy;anbietern
-        </h3>
-        <p>
-          Beim Besuch dieser Website kann Ihr Surf- Verhalten statistisch
-          ausgewertet werden. Das geschieht vor allem mit sogenannten
-          Analyseprogrammen.
-        </p>
-        <p>
-          Detaillierte Informationen zu diesen Analyseprogrammen finden Sie in
-          der folgenden Datenschutzerkl&auml;rung.
-        </p>
-        <h2 class="font-display">2. Hosting</h2>
-        <p>Wir hosten die Inhalte unserer Website bei folgendem Anbieter:</p>
-        <h3 class="font-display">Hetzner</h3>
-        <p>
-          Anbieter ist die Hetzner Online GmbH, Industriestr. 25, 91710
-          Gunzenhausen (nachfolgend Hetzner).
-        </p>
-        <p>
-          Details entnehmen Sie der Datenschutzerkl&auml;rung von Hetzner: <a
-            href="https://www.hetzner.com/de/legal/privacy-policy/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >https://www.hetzner.com/de/legal/privacy-policy/</a
-          >.
-        </p>
-        <p>
-          Die Verwendung von Hetzner erfolgt auf Grundlage von Art. 6 Abs. 1
-          lit. f DSGVO. Wir haben ein berechtigtes Interesse an einer
-          m&ouml;glichst zuverl&auml;ssigen Darstellung unserer Website. Sofern
-          eine entsprechende Einwilligung abgefragt wurde, erfolgt die
-          Verarbeitung ausschlie&szlig;lich auf Grundlage von Art. 6 Abs. 1 lit.
-          a DSGVO und &sect; 25 Abs. 1 TDDDG, soweit die Einwilligung die
-          Speicherung von Cookies oder den Zugriff auf Informationen im
-          Endger&auml;t des Nutzers (z.&nbsp;B. Device-Fingerprinting) im Sinne
-          des TDDDG umfasst. Die Einwilligung ist jederzeit widerrufbar.
-        </p>
-        <h2 class="font-display">
-          3. Allgemeine Hinweise und Pflicht&shy;informationen
-        </h2>
-        <h3 class="font-display">Datenschutz</h3>
-        <p>
-          Die Betreiber dieser Seiten nehmen den Schutz Ihrer pers&ouml;nlichen
-          Daten sehr ernst. Wir behandeln Ihre personenbezogenen Daten
-          vertraulich und entsprechend den gesetzlichen Datenschutzvorschriften
-          sowie dieser Datenschutzerkl&auml;rung.
-        </p>
-        <p>
-          Wenn Sie diese Website benutzen, werden verschiedene personenbezogene
-          Daten erhoben. Personenbezogene Daten sind Daten, mit denen Sie
-          pers&ouml;nlich identifiziert werden k&ouml;nnen. Die vorliegende
-          Datenschutzerkl&auml;rung erl&auml;utert, welche Daten wir erheben und
-          wof&uuml;r wir sie nutzen. Sie erl&auml;utert auch, wie und zu welchem
-          Zweck das geschieht.
-        </p>
-        <p>
-          Wir weisen darauf hin, dass die Daten&uuml;bertragung im Internet
-          (z.&nbsp;B. bei der Kommunikation per E-Mail) Sicherheitsl&uuml;cken
-          aufweisen kann. Ein l&uuml;ckenloser Schutz der Daten vor dem Zugriff
-          durch Dritte ist nicht m&ouml;glich.
-        </p>
-        <h3 class="font-display">
-          Hinweis zur verantwortlichen Stelle
-        </h3>
-        <p>
-          Die verantwortliche Stelle f&uuml;r die Datenverarbeitung auf dieser
-          Website ist:
-        </p>
-        <p>
-          Yannik Zeyer<br />
-          Zum Eisresch 36a<br />
-          66822 Lebach
-        </p>
-        <p>
+          Vertreten durch den Vorstand (die aktuellen Namen und &Auml;mter
+          finden Sie im <a href="/Impressum">Impressum</a>).<br />
           Telefon: 0151 2222 8048<br />
-          E-Mail: vorstand@svthalexweiler.de
+          E-Mail:
+          <a href="mailto:vorstand@svthalexweiler.de"
+            >vorstand@svthalexweiler.de</a
+          >
         </p>
         <p>
-          Verantwortliche Stelle ist die nat&uuml;rliche oder juristische
-          Person, die allein oder gemeinsam mit anderen &uuml;ber die Zwecke und
-          Mittel der Verarbeitung von personenbezogenen Daten (z.&nbsp;B. Namen,
-          E-Mail- Adressen o. &Auml;.) entscheidet.
+          Ein Datenschutzbeauftragter ist nicht bestellt, da die gesetzlichen
+          Voraussetzungen hierf&uuml;r (Art. 37 DSGVO, &sect; 38 BDSG) nicht
+          vorliegen.
         </p>
-        <h3 class="font-display">Speicherdauer</h3>
+
+        <h2 class="font-display">2. Allgemeine Hinweise</h2>
         <p>
-          Soweit innerhalb dieser Datenschutzerkl&auml;rung keine speziellere
-          Speicherdauer genannt wurde, verbleiben Ihre personenbezogenen Daten
-          bei uns, bis der Zweck f&uuml;r die Datenverarbeitung entf&auml;llt.
-          Wenn Sie ein berechtigtes L&ouml;schersuchen geltend machen oder eine
-          Einwilligung zur Datenverarbeitung widerrufen, werden Ihre Daten
-          gel&ouml;scht, sofern wir keine anderen rechtlich zul&auml;ssigen
-          Gr&uuml;nde f&uuml;r die Speicherung Ihrer personenbezogenen Daten
-          haben (z.&nbsp;B. steuer- oder handelsrechtliche
-          Aufbewahrungsfristen); im letztgenannten Fall erfolgt die
-          L&ouml;schung nach Fortfall dieser Gr&uuml;nde.
-        </p>
-        <h3 class="font-display">
-          Allgemeine Hinweise zu den Rechtsgrundlagen der Datenverarbeitung auf
-          dieser Website
-        </h3>
-        <p>
-          Sofern Sie in die Datenverarbeitung eingewilligt haben, verarbeiten
-          wir Ihre personenbezogenen Daten auf Grundlage von Art. 6 Abs. 1 lit.
-          a DSGVO bzw. Art. 9 Abs. 2 lit. a DSGVO, sofern besondere
-          Datenkategorien nach Art. 9 Abs. 1 DSGVO verarbeitet werden. Im Falle
-          einer ausdr&uuml;cklichen Einwilligung in die &Uuml;bertragung
-          personenbezogener Daten in Drittstaaten erfolgt die Datenverarbeitung
-          au&szlig;erdem auf Grundlage von Art. 49 Abs. 1 lit. a DSGVO. Sofern
-          Sie in die Speicherung von Cookies oder in den Zugriff auf
-          Informationen in Ihr Endger&auml;t (z.&nbsp;B. via
-          Device-Fingerprinting) eingewilligt haben, erfolgt die
-          Datenverarbeitung zus&auml;tzlich auf Grundlage von &sect; 25 Abs. 1
-          TDDDG. Die Einwilligung ist jederzeit widerrufbar. Sind Ihre Daten zur
-          Vertragserf&uuml;llung oder zur Durchf&uuml;hrung vorvertraglicher
-          Ma&szlig;nahmen erforderlich, verarbeiten wir Ihre Daten auf Grundlage
-          des Art. 6 Abs. 1 lit. b DSGVO. Des Weiteren verarbeiten wir Ihre
-          Daten, sofern diese zur Erf&uuml;llung einer rechtlichen Verpflichtung
-          erforderlich sind auf Grundlage von Art. 6 Abs. 1 lit. c DSGVO. Die
-          Datenverarbeitung kann ferner auf Grundlage unseres berechtigten
-          Interesses nach Art. 6 Abs. 1 lit. f DSGVO erfolgen. &Uuml;ber die
-          jeweils im Einzelfall einschl&auml;gigen Rechtsgrundlagen wird in den
-          folgenden Abs&auml;tzen dieser Datenschutzerkl&auml;rung informiert.
-        </p>
-        <h3 class="font-display">
-          Empf&auml;nger von personenbezogenen Daten
-        </h3>
-        <p>
-          Im Rahmen unserer Gesch&auml;ftst&auml;tigkeit arbeiten wir mit
-          verschiedenen externen Stellen zusammen. Dabei ist teilweise auch eine
-          &Uuml;bermittlung von personenbezogenen Daten an diese externen
-          Stellen erforderlich. Wir geben personenbezogene Daten nur dann an
-          externe Stellen weiter, wenn dies im Rahmen einer
-          Vertragserf&uuml;llung erforderlich ist, wenn wir gesetzlich hierzu
-          verpflichtet sind (z.&nbsp;B. Weitergabe von Daten an
-          Steuerbeh&ouml;rden), wenn wir ein berechtigtes Interesse nach Art. 6
-          Abs. 1 lit. f DSGVO an der Weitergabe haben oder wenn eine sonstige
-          Rechtsgrundlage die Datenweitergabe erlaubt. Beim Einsatz von
-          Auftragsverarbeitern geben wir personenbezogene Daten unserer Kunden
-          nur auf Grundlage eines g&uuml;ltigen Vertrags &uuml;ber
-          Auftragsverarbeitung weiter. Im Falle einer gemeinsamen Verarbeitung
-          wird ein Vertrag &uuml;ber gemeinsame Verarbeitung geschlossen.
-        </p>
-        <h3 class="font-display">
-          Widerruf Ihrer Einwilligung zur Datenverarbeitung
-        </h3>
-        <p>
-          Viele Datenverarbeitungsvorg&auml;nge sind nur mit Ihrer
-          ausdr&uuml;cklichen Einwilligung m&ouml;glich. Sie k&ouml;nnen eine
-          bereits erteilte Einwilligung jederzeit widerrufen. Die
-          Rechtm&auml;&szlig;igkeit der bis zum Widerruf erfolgten
-          Datenverarbeitung bleibt vom Widerruf unber&uuml;hrt.
-        </p>
-        <h3 class="font-display">
-          Widerspruchsrecht gegen die Datenerhebung in besonderen F&auml;llen
-          sowie gegen Direktwerbung (Art. 21 DSGVO)
-        </h3>
-        <p>
-          WENN DIE DATENVERARBEITUNG AUF GRUNDLAGE VON ART. 6 ABS. 1 LIT. E ODER
-          F DSGVO ERFOLGT, HABEN SIE JEDERZEIT DAS RECHT, AUS GR&Uuml;NDEN, DIE
-          SICH AUS IHRER BESONDEREN SITUATION ERGEBEN, GEGEN DIE VERARBEITUNG
-          IHRER PERSONENBEZOGENEN DATEN WIDERSPRUCH EINZULEGEN; DIES GILT AUCH
-          F&Uuml;R EIN AUF DIESE BESTIMMUNGEN GEST&Uuml;TZTES PROFILING. DIE
-          JEWEILIGE RECHTSGRUNDLAGE, AUF DENEN EINE VERARBEITUNG BERUHT,
-          ENTNEHMEN SIE DIESER DATENSCHUTZERKL&Auml;RUNG. WENN SIE WIDERSPRUCH
-          EINLEGEN, WERDEN WIR IHRE BETROFFENEN PERSONENBEZOGENEN DATEN NICHT
-          MEHR VERARBEITEN, ES SEI DENN, WIR K&Ouml;NNEN ZWINGENDE
-          SCHUTZW&Uuml;RDIGE GR&Uuml;NDE F&Uuml;R DIE VERARBEITUNG NACHWEISEN,
-          DIE IHRE INTERESSEN, RECHTE UND FREIHEITEN &Uuml;BERWIEGEN ODER DIE
-          VERARBEITUNG DIENT DER GELTENDMACHUNG, AUS&Uuml;BUNG ODER VERTEIDIGUNG
-          VON RECHTSANSPR&Uuml;CHEN (WIDERSPRUCH NACH ART. 21 ABS. 1 DSGVO).
+          Die &ouml;ffentliche Website verwendet keine Cookies zu Analyse-,
+          Marketing- oder Trackingzwecken. Wir setzen keine Werbenetzwerke,
+          keine Social-Media-Plugins mit eingebetteten Skripten und keine
+          externen Kartendienste ein. Schriftarten werden lokal von unserem
+          Server ausgeliefert. Aus diesem Grund ist kein Cookie-Banner
+          erforderlich.
         </p>
         <p>
-          WERDEN IHRE PERSONENBEZOGENEN DATEN VERARBEITET, UM DIREKTWERBUNG ZU
-          BETREIBEN, SO HABEN SIE DAS RECHT, JEDERZEIT WIDERSPRUCH GEGEN DIE
-          VERARBEITUNG SIE BETREFFENDER PERSONENBEZOGENER DATEN ZUM ZWECKE
-          DERARTIGER WERBUNG EINZULEGEN; DIES GILT AUCH F&Uuml;R DAS PROFILING,
-          SOWEIT ES MIT SOLCHER DIREKTWERBUNG IN VERBINDUNG STEHT. WENN SIE
-          WIDERSPRECHEN, WERDEN IHRE PERSONENBEZOGENEN DATEN ANSCHLIESSEND NICHT
-          MEHR ZUM ZWECKE DER DIREKTWERBUNG VERWENDET (WIDERSPRUCH NACH ART. 21
-          ABS. 2 DSGVO).
+          Eine Nutzung unserer Website ist grunds&auml;tzlich ohne Angabe
+          personenbezogener Daten m&ouml;glich. Soweit Sie uns freiwillig per
+          E-Mail oder Telefon kontaktieren, verarbeiten wir die von Ihnen
+          mitgeteilten Daten nur zur Bearbeitung Ihres Anliegens.
         </p>
-        <h3 class="font-display">
-          Beschwerde&shy;recht bei der zust&auml;ndigen
-          Aufsichts&shy;beh&ouml;rde
-        </h3>
+
+        <h2 class="font-display">3. Hosting und Server-Logfiles</h2>
         <p>
-          Im Falle von Verst&ouml;&szlig;en gegen die DSGVO steht den
-          Betroffenen ein Beschwerderecht bei einer Aufsichtsbeh&ouml;rde,
-          insbesondere in dem Mitgliedstaat ihres gew&ouml;hnlichen Aufenthalts,
-          ihres Arbeitsplatzes oder des Orts des mutma&szlig;lichen
-          Versto&szlig;es zu. Das Beschwerderecht besteht unbeschadet
-          anderweitiger verwaltungsrechtlicher oder gerichtlicher Rechtsbehelfe.
+          Die Website wird bei der Amazon Web Services EMEA SARL, 38 Avenue
+          John F. Kennedy, L-1855 Luxemburg, betrieben. Die eingesetzte
+          Infrastruktur (EC2, EBS und S3) befindet sich in der AWS-Region
+          eu-central-1 (Frankfurt am Main). Mit Amazon Web Services besteht
+          ein Vertrag &uuml;ber Auftragsverarbeitung gem&auml;&szlig; Art. 28
+          DSGVO.
         </p>
-        <h3 class="font-display">
-          Recht auf Daten&shy;&uuml;bertrag&shy;barkeit
-        </h3>
         <p>
-          Sie haben das Recht, Daten, die wir auf Grundlage Ihrer Einwilligung
-          oder in Erf&uuml;llung eines Vertrags automatisiert verarbeiten, an
-          sich oder an einen Dritten in einem g&auml;ngigen, maschinenlesbaren
-          Format aush&auml;ndigen zu lassen. Sofern Sie die direkte
-          &Uuml;bertragung der Daten an einen anderen Verantwortlichen
-          verlangen, erfolgt dies nur, soweit es technisch machbar ist.
+          Beim Aufruf unserer Website werden durch den Webserver und die
+          eingesetzte Reverse-Proxy-Software automatisch technische
+          Zugriffsdaten in Server-Logfiles erfasst. Dies sind insbesondere:
         </p>
-        <h3 class="font-display">
-          Auskunft, Berichtigung und L&ouml;schung
-        </h3>
+        <ul>
+          <li>IP-Adresse des anfragenden Endger&auml;ts,</li>
+          <li>Datum und Uhrzeit des Zugriffs,</li>
+          <li>aufgerufene Adresse und &uuml;bertragene Datenmenge,</li>
+          <li>HTTP-Statuscode und verwendete Methode,</li>
+          <li>Browser-, Betriebssystem- und Ger&auml;teinformationen (User-Agent),</li>
+          <li>gegebenenfalls die zuvor besuchte Seite (Referrer).</li>
+        </ul>
         <p>
-          Sie haben im Rahmen der geltenden gesetzlichen Bestimmungen jederzeit
-          das Recht auf unentgeltliche Auskunft &uuml;ber Ihre gespeicherten
-          personenbezogenen Daten, deren Herkunft und Empf&auml;nger und den
-          Zweck der Datenverarbeitung und ggf. ein Recht auf Berichtigung oder
-          L&ouml;schung dieser Daten. Hierzu sowie zu weiteren Fragen zum Thema
-          personenbezogene Daten k&ouml;nnen Sie sich jederzeit an uns wenden.
+          Die Verarbeitung dieser Daten erfolgt auf Grundlage unseres
+          berechtigten Interesses nach Art. 6 Abs. 1 lit. f DSGVO an einem
+          sicheren, stabilen und fehlerfreien Betrieb der Website sowie an der
+          Aufkl&auml;rung von Angriffen und Missbrauch. Eine Zusammenf&uuml;hrung
+          mit anderen Datenquellen oder eine Auswertung zu Werbezwecken findet
+          nicht statt. Die Logdaten werden gel&ouml;scht, sobald sie f&uuml;r
+          diese Zwecke nicht mehr erforderlich sind; die Speicherdauer betr&auml;gt
+          grunds&auml;tzlich h&ouml;chstens 30 Tage, sofern kein konkreter
+          Sicherheitsvorfall eine l&auml;ngere Aufbewahrung erfordert.
         </p>
-        <h3 class="font-display">
-          Recht auf Einschr&auml;nkung der Verarbeitung
-        </h3>
+
+        <h2 class="font-display">4. Cookielose Zugriffsstatistik</h2>
         <p>
-          Sie haben das Recht, die Einschr&auml;nkung der Verarbeitung Ihrer
-          personenbezogenen Daten zu verlangen. Hierzu k&ouml;nnen Sie sich
-          jederzeit an uns wenden. Das Recht auf Einschr&auml;nkung der
-          Verarbeitung besteht in folgenden F&auml;llen:
+          Wir z&auml;hlen ohne Cookies und ohne Personenbezug, wie oft die
+          Bereiche Startseite, Spiele, Training, News und einzelne
+          News-Artikel aufgerufen werden. Dazu sendet Ihr Browser beim Aufruf
+          dieser Routen einen Aufruf an unseren eigenen Server
+          (<code>/api/analytics/view</code>) mit dem Pfad der aufgerufenen
+          Seite. Der Server speichert ausschlie&szlig;lich Tages- und
+          Bereichssummen in unserer SQLite-Datenbank auf dem Server. IP-Adressen,
+          Ger&auml;te- oder Nutzerkennungen werden dabei nicht gespeichert und es
+          werden keine Nutzerprofile gebildet.
+        </p>
+        <p>
+          Zur Abwehr von Missbrauch und &uuml;berm&auml;&szlig;igen Zugriffen
+          begrenzt der Server die Anfrageh&auml;ufigkeit pro IP-Adresse
+          vor&uuml;bergehend im Arbeitsspeicher (300 Anfragen pro Minute). Diese
+          Information wird nicht dauerhaft gespeichert. Die Verarbeitung st&uuml;tzt
+          sich auf unser berechtigtes Interesse an einer anonymen
+          Reichweitenmessung und der Sicherheit unserer Website (Art. 6 Abs. 1
+          lit. f DSGVO). Die aggregierten Z&auml;hldaten enthalten keinen
+          Personenbezug und werden ohne Personenbezug vorgehalten.
+        </p>
+
+        <h2 class="font-display">5. Kontakt per E-Mail und Telefon</h2>
+        <p>
+          Auf dieser Website gibt es kein Kontaktformular. Wenn Sie uns per
+          E-Mail oder Telefon kontaktieren, verarbeiten wir die von Ihnen
+          mitgeteilten Angaben (z.&nbsp;B. Name, E-Mail-Adresse, Telefonnummer
+          und Inhalt der Anfrage), um Ihr Anliegen zu bearbeiten.
+        </p>
+        <p>
+          Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO,
+          soweit Ihre Anfrage auf die Anbahnung oder Durchf&uuml;hrung eines
+          Vertrags gerichtet ist, im &Uuml;brigen auf Grundlage unseres
+          berechtigten Interesses an der Beantwortung von Anfragen (Art. 6 Abs.
+          1 lit. f DSGVO). Eine Weitergabe an Dritte erfolgt nicht ohne Ihre
+          Einwilligung, es sei denn, wir sind gesetzlich dazu verpflichtet.
+        </p>
+        <p>
+          Die Daten werden gel&ouml;scht, sobald Ihr Anliegen abschlie&szlig;end
+          bearbeitet ist und keine gesetzlichen Aufbewahrungspflichten
+          entgegenstehen. Gesetzliche Aufbewahrungsfristen (z.&nbsp;B. aus dem
+          Steuer- und Handelsrecht) bleiben unber&uuml;hrt. Bitte beachten Sie,
+          dass die &Uuml;bertragung per E-Mail Sicherheitsl&uuml;cken aufweisen
+          kann und ein l&uuml;ckenloser Schutz vor dem Zugriff durch Dritte
+          nicht m&ouml;glich ist.
+        </p>
+
+        <h2 class="font-display">
+          6. Vorstand, Vereinskommunikation und Admin-Bereich
+        </h2>
+        <p>
+          Auf der Website ver&ouml;ffentlichen wir im Bereich &bdquo;Vorstand&ldquo;
+          sowie im Impressum Namen, &Auml;mter, E-Mail-Adressen, Telefonnummern
+          und Portr&auml;tfotos der Vorstands- und Ausschussmitglieder. Die
+          Ver&ouml;ffentlichung erfolgt auf Grundlage unseres berechtigten
+          Interesses nach Art. 6 Abs. 1 lit. f DSGVO an einer transparenten
+          Vereinsorganisation und der Erreichbarkeit der Vereinsvertreter. Sie
+          haben das Recht, aus Gr&uuml;nden Ihrer besonderen Situation
+          Widerspruch gegen diese Verarbeitung einzulegen (Art. 21 DSGVO);
+          wir entfernen die betroffenen Daten dann, soweit keine zwingenden
+          Gr&uuml;nde entgegenstehen. Nach Beendigung des Amts werden die
+          Daten aus dem &ouml;ffentlichen Bereich entfernt und gel&ouml;scht,
+          soweit keine gesetzlichen Aufbewahrungspflichten bestehen.
+        </p>
+        <p>
+          F&uuml;r die Pflege der Inhalte betreiben wir einen gesch&uuml;tzten
+          Admin-Bereich unter <code>/admin</code>. Zugangsberechtigte
+          Vorstandsmitglieder erhalten dort ein Benutzerkonto mit
+          E-Mail-Adresse und Argon2id-gehashtem Passwort. Bei der Anmeldung
+          werden zwei technisch notwendige Cookies gesetzt:
         </p>
         <ul>
           <li>
-            Wenn Sie die Richtigkeit Ihrer bei uns gespeicherten
-            personenbezogenen Daten bestreiten, ben&ouml;tigen wir in der Regel
-            Zeit, um dies zu &uuml;berpr&uuml;fen. F&uuml;r die Dauer der
-            Pr&uuml;fung haben Sie das Recht, die Einschr&auml;nkung der
-            Verarbeitung Ihrer personenbezogenen Daten zu verlangen.
+            <code>clubsoft_sid</code> &ndash; Sitzungskennung (HttpOnly, Secure,
+            SameSite=Strict, Laufzeit bis zu 24 Stunden),
           </li>
           <li>
-            Wenn die Verarbeitung Ihrer personenbezogenen Daten
-            unrechtm&auml;&szlig;ig geschah/geschieht, k&ouml;nnen Sie statt der
-            L&ouml;schung die Einschr&auml;nkung der Datenverarbeitung
-            verlangen.
-          </li>
-          <li>
-            Wenn wir Ihre personenbezogenen Daten nicht mehr ben&ouml;tigen, Sie
-            sie jedoch zur Aus&uuml;bung, Verteidigung oder Geltendmachung von
-            Rechtsanspr&uuml;chen ben&ouml;tigen, haben Sie das Recht, statt der
-            L&ouml;schung die Einschr&auml;nkung der Verarbeitung Ihrer
-            personenbezogenen Daten zu verlangen.
-          </li>
-          <li>
-            Wenn Sie einen Widerspruch nach Art. 21 Abs. 1 DSGVO eingelegt
-            haben, muss eine Abw&auml;gung zwischen Ihren und unseren Interessen
-            vorgenommen werden. Solange noch nicht feststeht, wessen Interessen
-            &uuml;berwiegen, haben Sie das Recht, die Einschr&auml;nkung der
-            Verarbeitung Ihrer personenbezogenen Daten zu verlangen.
+            <code>clubsoft_csrf</code> &ndash; Schutz vor Cross-Site-Request-Forgery
+            (SameSite=Strict, Laufzeit bis zu 24 Stunden).
           </li>
         </ul>
         <p>
-          Wenn Sie die Verarbeitung Ihrer personenbezogenen Daten
-          eingeschr&auml;nkt haben, d&uuml;rfen diese Daten &ndash; von ihrer
-          Speicherung abgesehen &ndash; nur mit Ihrer Einwilligung oder zur
-          Geltendmachung, Aus&uuml;bung oder Verteidigung von
-          Rechtsanspr&uuml;chen oder zum Schutz der Rechte einer anderen
-          nat&uuml;rlichen oder juristischen Person oder aus Gr&uuml;nden eines
-          wichtigen &ouml;ffentlichen Interesses der Europ&auml;ischen Union
-          oder eines Mitgliedstaats verarbeitet werden.
+          Die Sitzung endet sp&auml;testens nach 30 Minuten Inaktivit&auml;t
+          oder nach 24 Stunden. Diese Cookies sind f&uuml;r den sicheren Betrieb
+          des Admin-Bereichs unbedingt erforderlich und werden auf Grundlage
+          von &sect; 25 Abs. 2 TDDDG sowie Art. 6 Abs. 1 lit. f DSGVO
+          verarbeitet. Eine Einwilligung ist hierf&uuml;r nicht erforderlich.
+          Die Konten- und Sitzungsdaten werden bis zur L&ouml;schung des Kontos
+          bzw. zum Ablauf der Sitzung gespeichert.
         </p>
-        <h3 class="font-display">
-          SSL- bzw. TLS-Verschl&uuml;sselung
-        </h3>
+
+        <h2 class="font-display">7. Instagram</h2>
         <p>
-          Diese Seite nutzt aus Sicherheitsgr&uuml;nden und zum Schutz der
-          &Uuml;bertragung vertraulicher Inhalte, wie zum Beispiel Bestellungen
-          oder Anfragen, die Sie an uns als Seitenbetreiber senden, eine SSL-
-          bzw. TLS-Verschl&uuml;sselung. Eine verschl&uuml;sselte Verbindung
-          erkennen Sie daran, dass die Adresszeile des Browsers von
-          &bdquo;http://&ldquo; auf &bdquo;https://&ldquo; wechselt und an dem
-          Schloss-Symbol in Ihrer Browserzeile.
+          Auf der News-Seite binden wir Beitr&auml;ge unseres Instagram-Kanals
+          ein. Die Beitr&auml;ge werden serverseitig &uuml;ber die Instagram
+          Graph API der Meta Platforms Ireland Limited, Merrion Road, Dublin 4,
+          D04 X2K5, Irland, abgerufen. Dabei werden keine Daten unserer
+          Websitebesucher an Meta &uuml;bermittelt.
         </p>
         <p>
-          Wenn die SSL- bzw. TLS-Verschl&uuml;sselung aktiviert ist, k&ouml;nnen
-          die Daten, die Sie an uns &uuml;bermitteln, nicht von Dritten
-          mitgelesen werden.
-        </p>
-        <h2 class="font-display">
-          4. Datenerfassung auf dieser Website
-        </h2>
-        <h3 class="font-display">Cookies</h3>
-        <p>
-          Unsere Internetseiten verwenden so genannte &bdquo;Cookies&ldquo;.
-          Cookies sind kleine Datenpakete und richten auf Ihrem Endger&auml;t
-          keinen Schaden an. Sie werden entweder vor&uuml;bergehend f&uuml;r die
-          Dauer einer Sitzung (Session-Cookies) oder dauerhaft (permanente
-          Cookies) auf Ihrem Endger&auml;t gespeichert. Session-Cookies werden
-          nach Ende Ihres Besuchs automatisch gel&ouml;scht. Permanente Cookies
-          bleiben auf Ihrem Endger&auml;t gespeichert, bis Sie diese selbst
-          l&ouml;schen oder eine automatische L&ouml;schung durch Ihren
-          Webbrowser erfolgt.
+          Die Bilder und Videos der Beitr&auml;ge werden jedoch direkt von
+          Servern von Meta geladen, wenn Sie die News-Seite aufrufen. Dabei
+          werden technisch notwendige Verbindungsdaten wie Ihre IP-Adresse,
+          Browserinformationen, Zeitpunkt und gegebenenfalls die zuvor besuchte
+          Seite an Meta Platforms Ireland Limited &uuml;bertragen. Die
+          Einbindung erfolgt auf Grundlage unseres berechtigten Interesses an
+          der Darstellung unserer &ouml;ffentlichen Instagram-Inhalte (Art. 6
+          Abs. 1 lit. f DSGVO). Eine Einwilligung wird hierf&uuml;r nicht
+          abgefragt; Sie k&ouml;nnen der Verarbeitung nach Art. 21 DSGVO
+          widersprechen.
         </p>
         <p>
-          Cookies k&ouml;nnen von uns (First-Party-Cookies) oder von
-          Drittunternehmen stammen (sog. Third-Party-Cookies).
-          Third-Party-Cookies erm&ouml;glichen die Einbindung bestimmter
-          Dienstleistungen von Drittunternehmen innerhalb von Webseiten
-          (z.&nbsp;B. Cookies zur Abwicklung von Zahlungsdienstleistungen).
-        </p>
-        <p>
-          Cookies haben verschiedene Funktionen. Zahlreiche Cookies sind
-          technisch notwendig, da bestimmte Webseitenfunktionen ohne diese nicht
-          funktionieren w&uuml;rden (z.&nbsp;B. die Warenkorbfunktion oder die
-          Anzeige von Videos). Andere Cookies k&ouml;nnen zur Auswertung des
-          Nutzerverhaltens oder zu Werbezwecken verwendet werden.
-        </p>
-        <p>
-          Cookies, die zur Durchf&uuml;hrung des elektronischen
-          Kommunikationsvorgangs, zur Bereitstellung bestimmter, von Ihnen
-          erw&uuml;nschter Funktionen (z.&nbsp;B. f&uuml;r die
-          Warenkorbfunktion) oder zur Optimierung der Website (z.&nbsp;B.
-          Cookies zur Messung des Webpublikums) erforderlich sind (notwendige
-          Cookies), werden auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO
-          gespeichert, sofern keine andere Rechtsgrundlage angegeben wird. Der
-          Websitebetreiber hat ein berechtigtes Interesse an der Speicherung von
-          notwendigen Cookies zur technisch fehlerfreien und optimierten
-          Bereitstellung seiner Dienste. Sofern eine Einwilligung zur
-          Speicherung von Cookies und vergleichbaren
-          Wiedererkennungstechnologien abgefragt wurde, erfolgt die Verarbeitung
-          ausschlie&szlig;lich auf Grundlage dieser Einwilligung (Art. 6 Abs. 1
-          lit. a DSGVO und &sect; 25 Abs. 1 TDDDG); die Einwilligung ist
-          jederzeit widerrufbar.
-        </p>
-        <p>
-          Sie k&ouml;nnen Ihren Browser so einstellen, dass Sie &uuml;ber das
-          Setzen von Cookies informiert werden und Cookies nur im Einzelfall
-          erlauben, die Annahme von Cookies f&uuml;r bestimmte F&auml;lle oder
-          generell ausschlie&szlig;en sowie das automatische L&ouml;schen der
-          Cookies beim Schlie&szlig;en des Browsers aktivieren. Bei der
-          Deaktivierung von Cookies kann die Funktionalit&auml;t dieser Website
-          eingeschr&auml;nkt sein.
-        </p>
-        <p>
-          Welche Cookies und Dienste auf dieser Website eingesetzt werden,
-          k&ouml;nnen Sie dieser Datenschutzerkl&auml;rung entnehmen.
-        </p>
-        <h3 class="font-display">
-          Kontaktformular
-        </h3>
-        <p>
-          Wenn Sie uns per Kontaktformular Anfragen zukommen lassen, werden Ihre
-          Angaben aus dem Anfrageformular inklusive der von Ihnen dort
-          angegebenen Kontaktdaten zwecks Bearbeitung der Anfrage und f&uuml;r
-          den Fall von Anschlussfragen bei uns gespeichert. Diese Daten geben
-          wir nicht ohne Ihre Einwilligung weiter.
-        </p>
-        <p>
-          Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1
-          lit. b DSGVO, sofern Ihre Anfrage mit der Erf&uuml;llung eines
-          Vertrags zusammenh&auml;ngt oder zur Durchf&uuml;hrung
-          vorvertraglicher Ma&szlig;nahmen erforderlich ist. In allen
-          &uuml;brigen F&auml;llen beruht die Verarbeitung auf unserem
-          berechtigten Interesse an der effektiven Bearbeitung der an uns
-          gerichteten Anfragen (Art. 6 Abs. 1 lit. f DSGVO) oder auf Ihrer
-          Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) sofern diese abgefragt
-          wurde; die Einwilligung ist jederzeit widerrufbar.
-        </p>
-        <p>
-          Die von Ihnen im Kontaktformular eingegebenen Daten verbleiben bei
-          uns, bis Sie uns zur L&ouml;schung auffordern, Ihre Einwilligung zur
-          Speicherung widerrufen oder der Zweck f&uuml;r die Datenspeicherung
-          entf&auml;llt (z.&nbsp;B. nach abgeschlossener Bearbeitung Ihrer
-          Anfrage). Zwingende gesetzliche Bestimmungen &ndash; insbesondere
-          Aufbewahrungsfristen &ndash; bleiben unber&uuml;hrt.
-        </p>
-        <h3 class="font-display">
-          Anfrage per E-Mail, Telefon oder Telefax
-        </h3>
-        <p>
-          Wenn Sie uns per E-Mail, Telefon oder Telefax kontaktieren, wird Ihre
-          Anfrage inklusive aller daraus hervorgehenden personenbezogenen Daten
-          (Name, Anfrage) zum Zwecke der Bearbeitung Ihres Anliegens bei uns
-          gespeichert und verarbeitet. Diese Daten geben wir nicht ohne Ihre
-          Einwilligung weiter.
-        </p>
-        <p>
-          Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1
-          lit. b DSGVO, sofern Ihre Anfrage mit der Erf&uuml;llung eines
-          Vertrags zusammenh&auml;ngt oder zur Durchf&uuml;hrung
-          vorvertraglicher Ma&szlig;nahmen erforderlich ist. In allen
-          &uuml;brigen F&auml;llen beruht die Verarbeitung auf unserem
-          berechtigten Interesse an der effektiven Bearbeitung der an uns
-          gerichteten Anfragen (Art. 6 Abs. 1 lit. f DSGVO) oder auf Ihrer
-          Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) sofern diese abgefragt
-          wurde; die Einwilligung ist jederzeit widerrufbar.
-        </p>
-        <p>
-          Die von Ihnen an uns per Kontaktanfragen &uuml;bersandten Daten
-          verbleiben bei uns, bis Sie uns zur L&ouml;schung auffordern, Ihre
-          Einwilligung zur Speicherung widerrufen oder der Zweck f&uuml;r die
-          Datenspeicherung entf&auml;llt (z.&nbsp;B. nach abgeschlossener
-          Bearbeitung Ihres Anliegens). Zwingende gesetzliche Bestimmungen
-          &ndash; insbesondere gesetzliche Aufbewahrungsfristen &ndash; bleiben
-          unber&uuml;hrt.
-        </p>
-        <h2 class="font-display">
-          5. Soziale Medien
-        </h2>
-        <h3 class="font-display">Instagram</h3>
-        <p>
-          Auf dieser Website sind Funktionen des Dienstes Instagram eingebunden.
-          Diese Funktionen werden angeboten durch die Meta Platforms Ireland
-          Limited, Merrion Road, Dublin 4, D04 X2K5, Irland.
-        </p>
-        <p>
-          Wenn das Social-Media-Element aktiv ist, wird eine direkte Verbindung
-          zwischen Ihrem Endger&auml;t und dem Instagram-Server hergestellt.
-          Instagram erh&auml;lt dadurch Informationen &uuml;ber den Besuch
-          dieser Website durch Sie.
-        </p>
-        <p>
-          Wenn Sie in Ihrem Instagram-Account eingeloggt sind, k&ouml;nnen Sie
-          durch Anklicken des Instagram-Buttons die Inhalte dieser Website mit
-          Ihrem Instagram-Profil verlinken. Dadurch kann Instagram den Besuch
-          dieser Website Ihrem Benutzerkonto zuordnen. Wir weisen darauf hin,
-          dass wir als Anbieter der Seiten keine Kenntnis vom Inhalt der
-          &uuml;bermittelten Daten sowie deren Nutzung durch Instagram erhalten.
-        </p>
-        <p>
-          Die Nutzung dieses Dienstes erfolgt auf Grundlage Ihrer Einwilligung
-          nach Art. 6 Abs. 1 lit. a DSGVO und &sect; 25 Abs. 1 TDDDG. Die
-          Einwilligung ist jederzeit widerrufbar.
-        </p>
-        <p>
-          Soweit mit Hilfe des hier beschriebenen Tools personenbezogene Daten
-          auf unserer Website erfasst und an Facebook bzw. Instagram
-          weitergeleitet werden, sind wir und die Meta Platforms Ireland
-          Limited, 4 Grand Canal Square, Grand Canal Harbour, Dublin 2, Irland
-          gemeinsam f&uuml;r diese Datenverarbeitung verantwortlich (Art. 26
-          DSGVO). Die gemeinsame Verantwortlichkeit beschr&auml;nkt sich dabei
-          ausschlie&szlig;lich auf die Erfassung der Daten und deren Weitergabe
-          an Facebook bzw. Instagram. Die nach der Weiterleitung erfolgende
-          Verarbeitung durch Facebook bzw. Instagram ist nicht Teil der
-          gemeinsamen Verantwortung. Die uns gemeinsam obliegenden
-          Verpflichtungen wurden in einer Vereinbarung &uuml;ber gemeinsame
-          Verarbeitung festgehalten. Den Wortlaut der Vereinbarung finden Sie
-          unter: <a
-            href="https://www.facebook.com/legal/controller_addendum"
-            target="_blank"
-            rel="noopener noreferrer"
-            >https://www.facebook.com/legal/controller_addendum</a
-          >. Laut dieser Vereinbarung sind wir f&uuml;r die Erteilung der
-          Datenschutzinformationen beim Einsatz des Facebook- bzw.
-          Instagram-Tools und f&uuml;r die datenschutzrechtlich sichere
-          Implementierung des Tools auf unserer Website verantwortlich. F&uuml;r
-          die Datensicherheit der Facebook bzw. Instagram-Produkte ist Facebook
-          verantwortlich. Betroffenenrechte (z.&nbsp;B. Auskunftsersuchen)
-          hinsichtlich der bei Facebook bzw. Instagram verarbeiteten Daten
-          k&ouml;nnen Sie direkt bei Facebook geltend machen. Wenn Sie die
-          Betroffenenrechte bei uns geltend machen, sind wir verpflichtet, diese
-          an Facebook weiterzuleiten.
-        </p>
-        <p>
-          Die Daten&uuml;bertragung in die USA wird auf die
-          Standardvertragsklauseln der EU-Kommission gest&uuml;tzt. Details
-          finden Sie hier: <a
-            href="https://www.facebook.com/legal/EU_data_transfer_addendum"
-            target="_blank"
-            rel="noopener noreferrer"
-            >https://www.facebook.com/legal/EU_data_transfer_addendum</a
-          >, <a
-            href="https://privacycenter.instagram.com/policy/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >https://privacycenter.instagram.com/policy/</a
-          > und <a
-            href="https://de-de.facebook.com/help/566994660333381"
-            target="_blank"
-            rel="noopener noreferrer"
-            >https://de-de.facebook.com/help/566994660333381</a
-          >.
-        </p>
-        <p>
-          Weitere Informationen hierzu finden Sie in der
-          Datenschutzerkl&auml;rung von Instagram: <a
-            href="https://privacycenter.instagram.com/policy/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >https://privacycenter.instagram.com/policy/</a
-          >.
-        </p>
-        <p>
-          Das Unternehmen verf&uuml;gt &uuml;ber eine Zertifizierung nach dem
-          &bdquo;EU-US Data Privacy Framework&ldquo; (DPF). Der DPF ist ein
-          &Uuml;bereinkommen zwischen der Europ&auml;ischen Union und den USA,
-          der die Einhaltung europ&auml;ischer Datenschutzstandards bei
-          Datenverarbeitungen in den USA gew&auml;hrleisten soll. Jedes nach dem
-          DPF zertifizierte Unternehmen verpflichtet sich, diese
-          Datenschutzstandards einzuhalten. Weitere Informationen hierzu
-          erhalten Sie vom Anbieter unter folgendem Link:
+          Meta Platforms Ireland Limited kann Daten in die USA &uuml;bermitteln.
+          Die &Uuml;bertragung st&uuml;tzt sich auf die
+          Standardvertragsklauseln der EU-Kommission und, soweit das
+          Unternehmen zertifiziert ist, auf das EU-US Data Privacy Framework
+          (DPF). Weitere Informationen finden Sie in der
+          Datenschutzerkl&auml;rung von Instagram:
           <a
-            href="https://www.dataprivacyframework.gov/participant/4452"
+            href="https://privacycenter.instagram.com/policy/"
             target="_blank"
             rel="noopener noreferrer"
-            >https://www.dataprivacyframework.gov/participant/4452</a
+            >https://privacycenter.instagram.com/policy/</a
           >.
         </p>
-        <h2 class="font-display">
-          6. Plugins und Tools
-        </h2>
-        <h3 class="font-display">Schriftarten</h3>
         <p>
-          Diese Seite nutzt zur einheitlichen Darstellung von Schriftarten die
-          Schriftarten Geist, Geist Mono und Newsreader. Diese werden lokal auf
-          dem Server dieser Website gespeichert und von dort ausgeliefert.
+          Soweit Sie einen reinen Link zu Instagram anklicken, werden Daten erst
+          nach dem Verlassen unserer Website an Instagram &uuml;bermittelt.
+        </p>
+
+        <h2 class="font-display">8. Spielplan und Tabelle (FuPa)</h2>
+        <p>
+          Die auf der Website angezeigten Spieltermine und Tabellen werden
+          serverseitig von der FuPa-Plattform abgerufen. Dabei werden keine
+          personenbezogenen Daten unserer Websitebesucher an FuPa
+          &uuml;bermittelt.
+        </p>
+
+        <h2 class="font-display">9. Schriftarten und TLS-Verschl&uuml;sselung</h2>
+        <p>
+          Die verwendeten Schriftarten (Geist, Geist Mono und Newsreader)
+          werden lokal auf unserem Server gespeichert und ausgeliefert. Eine
+          Verbindung zu Google oder anderen Dritten findet dabei nicht statt.
         </p>
         <p>
-          Beim Aufruf einer Seite l&auml;dt Ihr Browser die ben&ouml;tigten
-          Fonts vom Server dieser Website; eine Verbindung zu Servern von
-          Google oder anderen Dritten findet dabei nicht statt.
+          Diese Website nutzt aus Sicherheitsgr&uuml;nden eine SSL-/TLS-
+          Verschl&uuml;sselung. Eine verschl&uuml;sselte Verbindung erkennen Sie
+          daran, dass die Adresszeile Ihres Browsers mit &bdquo;https://&ldquo;
+          beginnt.
+        </p>
+
+        <h2 class="font-display">10. Speicherdauer und Backups</h2>
+        <p>
+          Soweit in dieser Erkl&auml;rung keine speziellere Frist genannt ist,
+          speichern wir personenbezogene Daten nur so lange, wie es f&uuml;r den
+          jeweiligen Zweck erforderlich ist oder gesetzliche Aufbewahrungspflichten
+          bestehen. Von der Website und der Datenbank werden w&ouml;chentliche
+          Sicherungskopien in einem verschl&uuml;sselten S3-Bucket in der
+          EU-Region erstellt und bis zu 84 Tage aufbewahrt; zus&auml;tzlich
+          werden t&auml;glich EBS-Snapshots mit einer Aufbewahrung von bis zu
+          7 Tagen angelegt. Gel&ouml;schte Daten k&ouml;nnen daher bis zum Ablauf
+          dieser Sicherungsfristen in Backups verbleiben.
+        </p>
+
+        <h2 class="font-display">11. Ihre Rechte als betroffene Person</h2>
+        <p>
+          Sie haben gegen&uuml;ber uns nach Ma&szlig;gabe der gesetzlichen
+          Bestimmungen folgende Rechte:
+        </p>
+        <ul>
+          <li>Recht auf Auskunft (Art. 15 DSGVO),</li>
+          <li>Recht auf Berichtigung (Art. 16 DSGVO),</li>
+          <li>Recht auf L&ouml;schung (Art. 17 DSGVO),</li>
+          <li>
+            Recht auf Einschr&auml;nkung der Verarbeitung (Art. 18 DSGVO),
+          </li>
+          <li>Recht auf Daten&uuml;bertragbarkeit (Art. 20 DSGVO),</li>
+          <li>
+            Recht auf Widerspruch gegen die Verarbeitung auf Grundlage von
+            Art. 6 Abs. 1 lit. f DSGVO (Art. 21 DSGVO),
+          </li>
+          <li>
+            Recht auf Widerruf einer erteilten Einwilligung f&uuml;r die Zukunft
+            (Art. 7 Abs. 3 DSGVO).
+          </li>
+        </ul>
+        <p>
+          Zur Aus&uuml;bung Ihrer Rechte gen&uuml;gt eine Nachricht an
+          <a href="mailto:vorstand@svthalexweiler.de"
+            >vorstand@svthalexweiler.de</a
+          >. Eine automatisierte Entscheidungsfindung oder ein Profiling im
+          Sinne des Art. 22 DSGVO findet nicht statt.
         </p>
         <p>
-          Wenn Ihr Browser die Schriftarten nicht unterst&uuml;tzt, wird eine
-          Standardschrift von Ihrem Computer genutzt.
-        </p>
-        <h3 class="font-display">Eigene Zugriffsstatistik</h3>
-        <p>
-          Diese Website z&auml;hlt ohne Cookies und ohne Personenbezug, wie oft
-          die einzelnen Bereiche (Start, Spiele, Training, News) aufgerufen
-          werden. Gespeichert werden ausschlie&szlig;lich Tages- und
-          Bereichssummen auf unserem eigenen Server. IP-Adressen, Ger&auml;te-
-          oder Nutzerkennungen werden dabei nicht gespeichert und es werden
-          keine Nutzerprofile gebildet.
+          Sie haben au&szlig;erdem das Recht, sich bei einer
+          Datenschutz-Aufsichtsbeh&ouml;rde zu beschweren (Art. 77 DSGVO).
+          F&uuml;r uns zust&auml;ndig ist:
         </p>
         <p>
-          Quelle: <a href="https://www.e-recht24.de">https://www.e-recht24.de</a>
+          Unabh&auml;ngiges Datenschutzzentrum Saarland<br />
+          Fritz-Dobisch-Stra&szlig;e 12<br />
+          66111 Saarbr&uuml;cken<br />
+          Telefon: 0681 94781-0<br />
+          E-Mail:
+          <a href="mailto:poststelle@datenschutz.saarland.de"
+            >poststelle@datenschutz.saarland.de</a
+          ><br />
+          Web: <a href="https://www.datenschutz.saarland.de"
+            >https://www.datenschutz.saarland.de</a
+          >
+        </p>
+
+        <p>
+          <em>Stand: Dezember 2026</em>
         </p>
 `;
 
 export default function DatenschutzPage() {
-  usePageTitle(pageTitle("Datenschutzerklärung"));
+  usePageTitle(pageTitle("Datenschutzerkl\u00e4rung"));
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
       <div className="mt-10 flex w-full flex-col gap-10 md:mt-16">
