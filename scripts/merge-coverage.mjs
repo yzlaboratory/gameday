@@ -95,7 +95,7 @@ function normaliseReportPath(filePath) {
 }
 
 const coverageOptions = {
-  name: "Clubsoft unified coverage",
+  name: "Gameday unified coverage",
   inputDir,
   outputDir,
   baseDir: repoRoot,

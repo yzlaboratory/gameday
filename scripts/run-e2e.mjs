@@ -31,18 +31,18 @@ function loadCredentials() {
 }
 loadCredentials();
 
-if (!process.env.PLAYWRIGHT_ADMIN_EMAIL && process.env.CLUBSOFT_ADMIN_EMAIL) {
-  process.env.PLAYWRIGHT_ADMIN_EMAIL = process.env.CLUBSOFT_ADMIN_EMAIL;
+if (!process.env.PLAYWRIGHT_ADMIN_EMAIL && process.env.GAMEDAY_ADMIN_EMAIL) {
+  process.env.PLAYWRIGHT_ADMIN_EMAIL = process.env.GAMEDAY_ADMIN_EMAIL;
 }
 if (
   !process.env.PLAYWRIGHT_ADMIN_PASSWORD &&
-  process.env.CLUBSOFT_ADMIN_PASSWORD
+  process.env.GAMEDAY_ADMIN_PASSWORD
 ) {
-  process.env.PLAYWRIGHT_ADMIN_PASSWORD = process.env.CLUBSOFT_ADMIN_PASSWORD;
+  process.env.PLAYWRIGHT_ADMIN_PASSWORD = process.env.GAMEDAY_ADMIN_PASSWORD;
 }
 
 const PORT = process.env.E2E_PORT ?? "4322";
-const E2E_DATA_DIR = process.env.E2E_DATA_DIR ?? "/tmp/clubsoft-e2e";
+const E2E_DATA_DIR = process.env.E2E_DATA_DIR ?? "/tmp/gameday-e2e";
 const dumpDir = resolve(repoRoot, "coverage", "raw", "server-e2e");
 const dataDir = resolve(E2E_DATA_DIR);
 

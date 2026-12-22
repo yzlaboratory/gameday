@@ -1,6 +1,6 @@
 #!/bin/bash
-# cloud-init bootstrap for the clubsoft app host (ADR 0008).
-# Minimal: install Docker, mount the data volume, prepare /opt/clubsoft and
+# cloud-init bootstrap for the gameday app host (ADR 0008).
+# Minimal: install Docker, mount the data volume, prepare /opt/gameday and
 # Traefik bind-mount targets. The deploy workflow ships the code and starts
 # the compose stack.
 set -euxo pipefail
@@ -36,15 +36,15 @@ if [ -z "$DATA_DEV" ]; then
 fi
 
 if ! blkid "$DATA_DEV"; then
-  mkfs.ext4 -L clubsoft-data "$DATA_DEV"
+  mkfs.ext4 -L gameday-data "$DATA_DEV"
 fi
 
-mkdir -p /var/lib/clubsoft
-grep -q "LABEL=clubsoft-data" /etc/fstab || \
-  echo "LABEL=clubsoft-data /var/lib/clubsoft ext4 defaults,nofail,x-systemd.device-timeout=5 0 2" >> /etc/fstab
+mkdir -p /var/lib/gameday
+grep -q "LABEL=gameday-data" /etc/fstab || \
+  echo "LABEL=gameday-data /var/lib/gameday ext4 defaults,nofail,x-systemd.device-timeout=5 0 2" >> /etc/fstab
 mount -a
-mkdir -p /var/lib/clubsoft/media
-chown -R ec2-user:ec2-user /var/lib/clubsoft
+mkdir -p /var/lib/gameday/media
+chown -R ec2-user:ec2-user /var/lib/gameday
 
 # --- Traefik bind-mount targets ---------------------------------------------
 # docker-compose.yml bind-mounts /home/acme.json. Pre-create it so Traefik can
@@ -52,7 +52,7 @@ chown -R ec2-user:ec2-user /var/lib/clubsoft
 install -m 0600 /dev/null /home/acme.json
 
 # --- App checkout area -------------------------------------------------------
-install -d -o ec2-user -g ec2-user /opt/clubsoft
+install -d -o ec2-user -g ec2-user /opt/gameday
 usermod -aG docker ec2-user
 
 # --- Unattended security upgrades -------------------------------------------

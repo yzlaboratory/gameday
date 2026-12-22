@@ -1,4 +1,8 @@
 import express, { type Router } from "express";
+import {
+  getInstagramToken,
+  invalidateInstagramTokenCache,
+} from "./instagram-token.ts";
 
 const INSTAGRAM_USER_ID = "17841429201354204";
 const INSTAGRAM_FIELDS =
@@ -12,6 +16,30 @@ const USER_AGENT =
 
 interface InstagramListResponse {
   data?: { id: string }[];
+  error?: { code?: number; message?: string; error_subcode?: number };
+}
+
+interface InstagramRouteOptions {
+  getToken?: () => Promise<string | null>;
+  invalidateToken?: () => void;
+}
+
+function isAuthError(response: InstagramListResponse): boolean {
+  return response.error?.code === 190 || response.error?.code === 102;
+}
+
+async function fetchMediaList(
+  token: string,
+): Promise<{ ok: boolean; body: InstagramListResponse }> {
+  const listUrl = `https://graph.instagram.com/v22.0/${INSTAGRAM_USER_ID}/media?access_token=${encodeURIComponent(token)}`;
+  const listRes = await fetch(listUrl);
+  let body: InstagramListResponse = {};
+  try {
+    body = (await listRes.json()) as InstagramListResponse;
+  } catch {
+    body = {};
+  }
+  return { ok: listRes.ok, body };
 }
 
 function isAllowedMediaUrl(raw: string): URL | null {
@@ -88,21 +116,36 @@ async function fetchAllowedMedia(
   return response;
 }
 
-export default function instagramRoutes(): Router {
+export default function instagramRoutes(
+  options: InstagramRouteOptions = {},
+): Router {
   const router = express.Router();
+  const getToken = options.getToken ?? getInstagramToken;
+  const invalidateToken =
+    options.invalidateToken ?? invalidateInstagramTokenCache;
 
   router.get("/", async (_req, res) => {
     try {
-      const token = process.env.IG_ACCESS_TOKEN;
-      if (!token || token === "placeholder") {
+      let token = await getToken();
+      if (!token) {
         res.json([]);
         return;
       }
 
-      const listUrl = `https://graph.instagram.com/v22.0/${INSTAGRAM_USER_ID}/media?access_token=${token}`;
-      const listRes = await fetch(listUrl);
-      const listData = (await listRes.json()) as InstagramListResponse;
+      let list = await fetchMediaList(token);
+      if (isAuthError(list.body)) {
+        invalidateToken();
+        const nextToken = await getToken();
+        if (nextToken && nextToken !== token) {
+          token = nextToken;
+          list = await fetchMediaList(token);
+        }
+      }
 
+      const listData = list.body;
+      if (listData.error) {
+        console.error("Instagram API error:", listData.error);
+      }
       if (!listData.data || !listData.data.length) {
         res.json([]);
         return;
@@ -110,7 +153,7 @@ export default function instagramRoutes(): Router {
 
       const details = await Promise.all(
         listData.data.map(async (item) => {
-          const detailUrl = `https://graph.instagram.com/v22.0/${item.id}?fields=${INSTAGRAM_FIELDS}&access_token=${token}`;
+          const detailUrl = `https://graph.instagram.com/v22.0/${item.id}?fields=${INSTAGRAM_FIELDS}&access_token=${encodeURIComponent(token)}`;
           const detailRes = await fetch(detailUrl);
           return detailRes.json();
         }),

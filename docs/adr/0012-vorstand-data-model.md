@@ -39,7 +39,7 @@ vCard download is cut — it was already in "could ship later" territory and not
    - **Accepted formats:** PNG, JPEG, WebP. No SVG for portraits — portraits are raster content.
    - **Max upload size:** 5 MB.
    - **Crop.** No crop step: the admin uploads the original image and the variants are generated server-side; cards render the portrait with CSS object-fit cropping. The planned client-side crop component was not built and its dependency was dropped.
-   - **Variant generation.** `sharp` generates WebP variants at 160w (avatar), 320w (card), 640w (Retina card). Stored under `/var/lib/clubsoft/media/vorstand/<uuid>/<variant>.webp` via the shared `media` table from ADR 0010.
+   - **Variant generation.** `sharp` generates WebP variants at 160w (avatar), 320w (card), 640w (Retina card). Stored under `/var/lib/gameday/media/vorstand/<uuid>/<variant>.webp` via the shared `media` table from ADR 0010.
    - **Missing portrait.** A null `portrait_media_id` renders the club crest, matching current public behaviour. No per-member placeholder.
 4. **Status semantics.**
    - `active` — visible in the public roster.

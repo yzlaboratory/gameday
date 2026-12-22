@@ -1,6 +1,6 @@
 
 export default {
-  name: "Clubsoft coverage",
+  name: "Gameday coverage",
   outputDir: "coverage",
   reports: [
     "json-summary",

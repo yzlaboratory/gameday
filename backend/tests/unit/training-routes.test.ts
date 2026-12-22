@@ -45,10 +45,10 @@ async function login(srv: any, email: string, password: string) {
     .send({ email, password });
   const setCookie = res.headers["set-cookie"] as unknown as string[];
   const sid = setCookie
-    .find((c) => c.startsWith("clubsoft_sid"))!
+    .find((c) => c.startsWith("gameday_sid"))!
     .split(";")[0];
   const csrfCookie = setCookie
-    .find((c) => c.startsWith("clubsoft_csrf"))!
+    .find((c) => c.startsWith("gameday_csrf"))!
     .split(";")[0];
   return { cookie: `${sid}; ${csrfCookie}`, csrf: res.body.csrfToken };
 }

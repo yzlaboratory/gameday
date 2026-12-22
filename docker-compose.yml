@@ -45,16 +45,16 @@ services:
       - "traefik.http.routers.api.tls.certresolver=myresolver"
       - "traefik.http.routers.dashboard.middlewares=auth"
       - "traefik.http.middlewares.auth.basicauth.users=kira:$$apr1$$jJPD/8dV$$qT02fiH3.pfzgEasFVIy3."
-  clubsoft:
+  gameday:
     build: .
     environment:
-      IG_ACCESS_TOKEN: ${IG_ACCESS_TOKEN:-}
+      IG_TOKEN_SECRET_ID: ${IG_TOKEN_SECRET_ID:-svthalexweiler/ig-access-token}
     volumes:
       # SQLite DB + admin-uploaded media persist on the EBS data volume
-      # mounted at /var/lib/clubsoft on the host. Without this bind mount,
+      # mounted at /var/lib/gameday on the host. Without this bind mount,
       # the DB lives in the container writable layer and is wiped on every
       # `docker compose up -d --build`.
-      - /var/lib/clubsoft:/var/lib/clubsoft
+      - /var/lib/gameday:/var/lib/gameday
     logging:
       driver: json-file
       options:
@@ -62,11 +62,11 @@ services:
         max-file: "5"
     restart: unless-stopped
     labels:
-      - traefik.http.routers.clubsoft.rule=Host(`svthalexweiler.de`) || Host(`www.svthalexweiler.de`)
-      - traefik.http.routers.clubsoft.tls=true
-      - traefik.http.routers.clubsoft.tls.certresolver=myresolver
+      - traefik.http.routers.gameday.rule=Host(`svthalexweiler.de`) || Host(`www.svthalexweiler.de`)
+      - traefik.http.routers.gameday.tls=true
+      - traefik.http.routers.gameday.tls.certresolver=myresolver
       # Traefik 3.x doesn't auto-enroll every Host() branch joined by `||`
       # with the ACME resolver. Spell the hostnames out so Let's Encrypt
       # issues a single cert with www as a SAN.
-      - traefik.http.routers.clubsoft.tls.domains[0].main=svthalexweiler.de
-      - traefik.http.routers.clubsoft.tls.domains[0].sans=www.svthalexweiler.de
+      - traefik.http.routers.gameday.tls.domains[0].main=svthalexweiler.de
+      - traefik.http.routers.gameday.tls.domains[0].sans=www.svthalexweiler.de

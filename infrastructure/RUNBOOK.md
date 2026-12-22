@@ -87,7 +87,7 @@ If Stage A or B fails, `terraform destroy -target=aws_instance.app` removes the 
 
 ## 2. First-boot host bootstrap
 
-After Stage A, the EC2 is running but `/opt/clubsoft` is empty. Do this once.
+After Stage A, the EC2 is running but `/opt/gameday` is empty. Do this once.
 
 ### 2.1 Open an SSM session
 
@@ -124,14 +124,26 @@ chmod 600 /home/ec2-user/.ssh/config
 ### 2.3 Clone the repo
 
 ```bash
-sudo -u ec2-user git clone git@github.com:yzlaboratory/probable-octo-spoon.git /opt/clubsoft
+sudo -u ec2-user git clone git@github.com:yzlaboratory/gameday.git /opt/gameday
 ```
 
 ### 2.4 Runtime environment
 
-Production env vars are injected by `.github/workflows/deploy.yml` at deploy time: the workflow reads `IG_ACCESS_TOKEN` from GitHub Actions (`IG_ACCESS_TOKEN` repository secret or variable) and passes it into the service via `docker compose`. No env file is baked into the image. `.env` is for local runs (`npm run serve`) only and is excluded from Docker builds by `.dockerignore`.
+Production reads the rotating Instagram token from Secrets Manager: `docker-compose.yml` sets `IG_TOKEN_SECRET_ID` to `svthalexweiler/ig-access-token` by default, and the app's EC2 instance role has `secretsmanager:GetSecretValue` on that secret. The deploy workflow injects no token and no env file is baked into the image. `.env` is for local runs (`npm run serve`) only, where `IG_ACCESS_TOKEN` is the fallback, and is excluded from Docker builds by `.dockerignore`.
 
-If upgrading a host that still has `/opt/clubsoft/.runtime.env` from the old setup, remove it after confirming the GitHub Actions `IG_ACCESS_TOKEN` secret is configured.
+If upgrading a host that still has `/opt/gameday/.runtime.env` or an old GitHub `IG_ACCESS_TOKEN` secret, remove them after confirming the app reads the secret above.
+
+### 2.4.1 Instagram token bootstrap and rotation
+
+Generate a fresh long-lived token in the Meta App Dashboard (or via Business Login, valid ~60 days) and store it in Secrets Manager. The raw token is accepted; the refresh Lambda converts it to `{ "access_token": ..., "expires_at": ... }` on its next run:
+
+```bash
+aws secretsmanager put-secret-value \
+  --secret-id svthalexweiler/ig-access-token \
+  --secret-string '{"access_token":"<fresh-long-lived-token>"}'
+```
+
+The weekly EventBridge schedule refreshes the token and writes the new value back. The app caches the secret for 5 minutes and re-reads it immediately after an auth error, so a rotation is picked up without redeploying. If the Lambda fails, the `svthalexweiler-token-refresh-errors` CloudWatch alarm publishes to the `svthalexweiler-ops-alerts` SNS topic; set `alert_email` in Terraform and apply to subscribe an inbox. If the token has already expired or been invalidated, refresh returns error 190 and cannot recover it — put a fresh token into Secrets Manager manually.
 
 ### 2.5 Verify Traefik bind-mount targets
 
@@ -146,7 +158,7 @@ If missing (e.g. the cloud-init step was skipped), re-create with the install co
 ### 2.6 Start the stack
 
 ```bash
-sudo -u ec2-user bash -lc 'cd /opt/clubsoft && docker compose up -d --build'
+sudo -u ec2-user bash -lc 'cd /opt/gameday && docker compose up -d --build'
 docker compose ps
 ```
 
@@ -181,7 +193,7 @@ aws ssm send-command \
   --instance-ids $(terraform -chdir=infrastructure output -raw app_instance_id) \
   --document-name AWS-RunShellScript \
   --comment "manual deploy $(git rev-parse HEAD)" \
-  --parameters commands='["set -euxo pipefail","cd /opt/clubsoft","git fetch --all --prune","git checkout --force '"$(git rev-parse HEAD)"'","docker compose up -d --build"]'
+  --parameters commands='["set -euxo pipefail","cd /opt/gameday","git fetch --all --prune","git checkout --force '"$(git rev-parse HEAD)"'","docker compose up -d --build"]'
 ```
 
 Watch it finish:
@@ -201,18 +213,18 @@ aws ssm list-command-invocations --region eu-central-1 \
 On the EC2 host:
 
 ```bash
-cat > /etc/cron.weekly/clubsoft-sqlite-backup <<'EOF'
+cat > /etc/cron.weekly/gameday-sqlite-backup <<'EOF'
 #!/bin/bash
 set -euo pipefail
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%SZ)
 TMP=$(mktemp -d)
-sqlite3 /var/lib/clubsoft/app.db ".backup $TMP/app.db"
+sqlite3 /var/lib/gameday/app.db ".backup $TMP/app.db"
 gzip -9 "$TMP/app.db"
 aws s3 cp "$TMP/app.db.gz" "s3://svthalexweiler-sqlite-backups/app-$STAMP.db.gz" \
   --region eu-central-1
 rm -rf "$TMP"
 EOF
-chmod +x /etc/cron.weekly/clubsoft-sqlite-backup
+chmod +x /etc/cron.weekly/gameday-sqlite-backup
 ```
 
 Cron is already enabled on AL2023. `cronie` runs `/etc/cron.weekly/*` on Sundays at 04:02 UTC. The S3 bucket has a 12-week lifecycle — old snapshots auto-expire.
@@ -231,14 +243,14 @@ Expect one `app-YYYY-MM-DDTHH-MM-SSZ.db.gz` file.
 
 ```bash
 # On the host:
-cd /var/lib/clubsoft
-docker compose -f /opt/clubsoft/docker-compose.yml stop clubsoft
+cd /var/lib/gameday
+docker compose -f /opt/gameday/docker-compose.yml stop gameday
 cp app.db app.db.pre-restore                 # safety copy
 aws s3 cp s3://svthalexweiler-sqlite-backups/app-<stamp>.db.gz - \
   --region eu-central-1 | gunzip > app.db.restored
 mv app.db.restored app.db
 chown ec2-user:ec2-user app.db
-docker compose -f /opt/clubsoft/docker-compose.yml start clubsoft
+docker compose -f /opt/gameday/docker-compose.yml start gameday
 ```
 
 Smoke-test, then delete `app.db.pre-restore`. Document any surprises in the runbook.
@@ -277,27 +289,27 @@ All run as `root` in an SSM session (`sudo -i` after `aws ssm start-session`).
 ### Tail app logs
 
 ```bash
-docker logs -f clubsoft-clubsoft-1
+docker logs -f gameday-gameday-1
 ```
 
 ### Tail Traefik access log
 
 ```bash
-sudo -u ec2-user bash -lc 'cd /opt/clubsoft && docker compose logs -f reverse-proxy'
+sudo -u ec2-user bash -lc 'cd /opt/gameday && docker compose logs -f reverse-proxy'
 ```
 
 ### Inspect the SQLite DB
 
 ```bash
-sqlite3 /var/lib/clubsoft/app.db '.schema news'
-sqlite3 /var/lib/clubsoft/app.db 'SELECT count(*) FROM news;'
+sqlite3 /var/lib/gameday/app.db '.schema news'
+sqlite3 /var/lib/gameday/app.db 'SELECT count(*) FROM news;'
 ```
 
 ### Run the one-time admin seed
 
 ```bash
-cd /opt/clubsoft
-docker compose exec clubsoft node dist-server/server/seed-admin.js sophisticatedmemento@proton.me sophisticatedmemento@proton.me
+cd /opt/gameday
+docker compose exec gameday node dist-server/server/seed-admin.js sophisticatedmemento@proton.me sophisticatedmemento@proton.me
 ```
 
 (Only after the admin-mvp branch is merged and deployed.)
@@ -305,9 +317,9 @@ docker compose exec clubsoft node dist-server/server/seed-admin.js sophisticated
 ### Run the one-time backfill
 
 ```bash
-cd /opt/clubsoft
-DB_PATH=/var/lib/clubsoft/app.db \
-MEDIA_ROOT=/var/lib/clubsoft/media \
+cd /opt/gameday
+DB_PATH=/var/lib/gameday/app.db \
+MEDIA_ROOT=/var/lib/gameday/media \
 npx tsx scripts/backfill.mjs
 ```
 

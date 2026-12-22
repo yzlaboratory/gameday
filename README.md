@@ -14,8 +14,8 @@ npm run dev          # Vite on http://localhost:4321 (proxies /api and /media to
 To run the app locally with a seeded demo database, seed a local SQLite DB and media root, start the typed Express API on port 4322, then run the Vite dev server against it:
 
 ```bash
-DB_PATH=/tmp/clubsoft-local/app.db MEDIA_ROOT=/tmp/clubsoft-local/media npm run seed:demo
-PORT=4322 DB_PATH=/tmp/clubsoft-local/app.db MEDIA_ROOT=/tmp/clubsoft-local/media npm run dev:api
+DB_PATH=/tmp/gameday-local/app.db MEDIA_ROOT=/tmp/gameday-local/media npm run seed:demo
+PORT=4322 DB_PATH=/tmp/gameday-local/app.db MEDIA_ROOT=/tmp/gameday-local/media npm run dev:api
 npm run dev          # in a second terminal
 ```
 
@@ -51,7 +51,7 @@ npm run verify:fast    # Faster gate: typecheck + coverage diff
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck and tests must pass, then GitHub Actions deploys to the EC2 instance via SSM (`/opt/clubsoft`, `docker compose up -d --build`). The Docker build compiles the SPA and server; production runs `node dist-server/server.js` in Docker Compose behind Traefik with Let's Encrypt. The deploy workflow injects `IG_ACCESS_TOKEN` from GitHub Actions (repository `IG_ACCESS_TOKEN` secret or variable); `.env` is for local runs only and is excluded from Docker builds.
+Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck and tests must pass, then GitHub Actions deploys to the EC2 instance via SSM (`/opt/gameday`, `docker compose up -d --build`). The Docker build compiles the SPA and server; production runs `node dist-server/server.js` in Docker Compose behind Traefik with Let's Encrypt. In production the app reads the rotating Instagram token from AWS Secrets Manager (`IG_TOKEN_SECRET_ID`, default `svthalexweiler/ig-access-token`), refreshed weekly by the Lambda; `.env` is a local-dev fallback excluded from Docker builds, and deploy injects no token.
 
 The separate `Coverage` workflow runs the full `npm run verify` on pushes and pull requests and publishes coverage summaries as artifacts.
 

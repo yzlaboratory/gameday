@@ -20,7 +20,7 @@ Versioning, originally listed in the original MVP outline and in B4, is cut from
 3. **Image upload pipeline.**
    - **Accepted formats:** PNG, JPEG, WebP. SVG rejected for news images (XSS vector; not needed in this context).
    - **Max upload size:** 10 MB. Rejected above that with a clear error.
-   - **Variant generation:** `sharp` generates three resized WebP variants (400w, 800w, 1600w) plus one fallback JPEG at the original's aspect ratio. Stored on the EBS volume under `/var/lib/clubsoft/media/news/<uuid>/<variant>.webp`.
+   - **Variant generation:** `sharp` generates three resized WebP variants (400w, 800w, 1600w) plus one fallback JPEG at the original's aspect ratio. Stored on the EBS volume under `/var/lib/gameday/media/news/<uuid>/<variant>.webp`.
    - **Serving:** `<img srcset>` with the three WebP variants and `sizes` tuned for the news card + detail page breakpoints. The fallback JPEG is referenced as the `src` attribute for very old clients.
    - **Naming:** the stored path includes a UUID so two articles with the same slug (during slug editing) never collide; the public URL is derived from the stored path.
 4. **Data model (SQLite).**

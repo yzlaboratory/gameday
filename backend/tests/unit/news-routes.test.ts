@@ -57,8 +57,8 @@ function seedMedia(db: any, kind: "news" | "sponsor" | "vorstand" = "news") {
 async function login(app: any, email: string, password: string) {
   const res = await request(app).post("/api/auth/login").send({ email, password });
   const setCookie = res.headers["set-cookie"] as unknown as string[];
-  const sid = setCookie.find((c) => c.startsWith("clubsoft_sid"))!.split(";")[0];
-  const csrfCookie = setCookie.find((c) => c.startsWith("clubsoft_csrf"))!.split(";")[0];
+  const sid = setCookie.find((c) => c.startsWith("gameday_sid"))!.split(";")[0];
+  const csrfCookie = setCookie.find((c) => c.startsWith("gameday_csrf"))!.split(";")[0];
   const cookie = `${sid}; ${csrfCookie}`;
   return { cookie, csrf: res.body.csrfToken };
 }

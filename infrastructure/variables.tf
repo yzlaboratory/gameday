@@ -11,14 +11,20 @@ variable "domain_names" {
 variable "github_repo" {
   description = "GitHub repository in format owner/repo"
   type        = string
-  default     = "yzlaboratory/probable-octo-spoon"
+  default     = "yzlaboratory/gameday"
 }
 
 variable "ig_access_token" {
-  description = "Instagram Graph API access token (rotated by the refresh Lambda)"
+  description = "Bootstrap Instagram Graph API long-lived access token (rotated by the refresh Lambda)"
   type        = string
   sensitive   = true
   default     = "placeholder"
+}
+
+variable "alert_email" {
+  description = "Optional email address subscribed to the ops alerts SNS topic (e.g. token refresh failures)"
+  type        = string
+  default     = ""
 }
 
 variable "instance_type" {
@@ -28,7 +34,7 @@ variable "instance_type" {
 }
 
 variable "app_data_volume_size_gb" {
-  description = "Size in GB of the EBS data volume mounted at /var/lib/clubsoft"
+  description = "Size in GB of the EBS data volume mounted at /var/lib/gameday"
   type        = number
   default     = 20
 }

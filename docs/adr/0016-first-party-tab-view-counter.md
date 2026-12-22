@@ -9,7 +9,7 @@
 
 ## Context
 
-The board wants to know how often the public tabs (Start, Spiele, Training, News) and news articles are opened, without adding a maintenance burden or a consent banner to a low-maintenance club website. The site has no cookie banner, no third-party scripts, and is hosted on a single EC2 instance with the app's SQLite database (`/var/lib/clubsoft`). The audience is German, so DSGVO/TDDDG expectations apply.
+The board wants to know how often the public tabs (Start, Spiele, Training, News) and news articles are opened, without adding a maintenance burden or a consent banner to a low-maintenance club website. The site has no cookie banner, no third-party scripts, and is hosted on a single EC2 instance with the app's SQLite database (`/var/lib/gameday`). The audience is German, so DSGVO/TDDDG expectations apply.
 
 ## Decision
 

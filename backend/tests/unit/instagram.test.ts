@@ -2,17 +2,19 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import express from "express";
 import request from "supertest";
 import instagramRoutes from "../../server/instagram.ts";
+import { resetInstagramTokenCache } from "../../server/instagram-token.ts";
 
 const originalToken = process.env.IG_ACCESS_TOKEN;
 
-function testApp() {
+function testApp(options: Parameters<typeof instagramRoutes>[0] = {}) {
   const app = express();
-  app.use("/api/instagram", instagramRoutes());
+  app.use("/api/instagram", instagramRoutes(options));
   return app;
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  resetInstagramTokenCache();
   if (originalToken === undefined) {
     delete process.env.IG_ACCESS_TOKEN;
   } else {
@@ -73,6 +75,47 @@ describe("GET /api/instagram", () => {
       `/api/instagram/media?url=${encodeURIComponent(childUrl)}`,
     );
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("invalidates the token and retries once after an auth error", async () => {
+    const getToken = vi
+      .fn()
+      .mockResolvedValueOnce("old-token")
+      .mockResolvedValueOnce("new-token");
+    const invalidateToken = vi.fn();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ error: { code: 190, message: "expired" } }),
+          { status: 400, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: [{ id: "1" }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: "1", permalink: "https://ig/p" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const res = await request(
+      testApp({ getToken, invalidateToken }),
+    ).get("/api/instagram");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([{ id: "1", permalink: "https://ig/p" }]);
+    expect(invalidateToken).toHaveBeenCalledTimes(1);
+    expect(getToken).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("old-token");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("new-token");
   });
 });
 

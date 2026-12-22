@@ -90,7 +90,7 @@ resource "aws_iam_instance_profile" "ec2_app" {
 
 # Data volume — separate from the root volume so we can re-image the instance
 # (AMI upgrade, kernel replacement) without losing the SQLite file or uploaded
-# media. Mounted at /var/lib/clubsoft by cloud-init.
+# media. Mounted at /var/lib/gameday by cloud-init.
 resource "aws_ebs_volume" "app_data" {
   availability_zone = data.aws_availability_zones.available.names[0]
   size              = var.app_data_volume_size_gb

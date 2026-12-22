@@ -43,7 +43,7 @@ Impression/click tracking, UTM tagging, and CSV import/export are cut from the M
    - **Max upload size:** 2 MB (logos are small; a larger upload is almost always a source file the sponsor should have pre-exported).
    - **SVG sanitization.** Every uploaded SVG runs through `svgo` with a hardened preset: strip `<script>`, `<foreignObject>`, event-handler attributes (`on*`), `<use href>` to external URLs, XLink external refs, and any `<style>` containing `@import`. The sanitized SVG is stored; the original is discarded.
    - **Raster variants.** For PNG/JPEG uploads, `sharp` generates WebP variants at 200w and 400w (logos are small; variants above that are wasted bytes). SVG uploads skip variant generation — the vector scales.
-   - **Storage.** `/var/lib/clubsoft/media/sponsors/<uuid>/<variant>.<ext>`, tracked via the shared `media` table from ADR 0010.
+   - **Storage.** `/var/lib/gameday/media/sponsors/<uuid>/<variant>.<ext>`, tracked via the shared `media` table from ADR 0010.
 5. **Active-window logic.** A sponsor is visible on the public site iff `status = 'active'` and (`active_from IS NULL OR active_from <= now`) and (`active_until IS NULL OR active_until > now`). `paused` and `archived` are never public; the date fields are a convenience for future-dated activations without admin work at a specific moment.
 6. **Soft archive.** `status = 'archived'` is the default "former sponsor" state, first-class in the UI. Hard delete is only available from the archived state and requires name-typing confirmation in the admin UI.
 

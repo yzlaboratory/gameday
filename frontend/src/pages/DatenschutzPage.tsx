@@ -161,11 +161,11 @@ const DATENSCHUTZ_HTML = `
         </p>
         <ul>
           <li>
-            <code>clubsoft_sid</code> &ndash; Sitzungskennung (HttpOnly, Secure,
+            <code>gameday_sid</code> &ndash; Sitzungskennung (HttpOnly, Secure,
             SameSite=Strict, Laufzeit bis zu 24 Stunden),
           </li>
           <li>
-            <code>clubsoft_csrf</code> &ndash; Schutz vor Cross-Site-Request-Forgery
+            <code>gameday_csrf</code> &ndash; Schutz vor Cross-Site-Request-Forgery
             (SameSite=Strict, Laufzeit bis zu 24 Stunden).
           </li>
         </ul>

@@ -22,3 +22,8 @@ output "ig_token_secret_name" {
   description = "Name of the Secrets Manager secret the app reads for the IG token"
   value       = aws_secretsmanager_secret.ig_token.name
 }
+
+output "ops_alerts_topic_arn" {
+  description = "ARN of the SNS topic receiving operational alarms"
+  value       = aws_sns_topic.ops_alerts.arn
+}

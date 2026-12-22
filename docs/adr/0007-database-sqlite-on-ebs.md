@@ -24,9 +24,9 @@ RDS was priced at ~15 EUR/month before Multi-AZ, plus the VPC, security-group, a
 
 1. Engine: SQLite (latest stable in the distro), accessed in-process from the Node/Express app via `better-sqlite3`.
 2. Journal mode: WAL. `synchronous = NORMAL`. `foreign_keys = ON`.
-3. Database file: `/var/lib/clubsoft/app.db` on the EC2 instance's EBS root volume (same volume as the app). Encrypted at rest via EBS default encryption.
+3. Database file: `/var/lib/gameday/app.db` on the EC2 instance's EBS root volume (same volume as the app). Encrypted at rest via EBS default encryption.
 4. Migrations: one `schema/` directory of numbered `.sql` files, applied at app boot inside a transaction. Tool choice deferred until the first migration is written; a 20-line runner is acceptable.
-5. Backup: a weekly cron runs `sqlite3 /var/lib/clubsoft/app.db ".backup /tmp/app.db.bak"`, gzips the file, uploads it to an S3 bucket in `eu-central-1`, and deletes the local copy. Bucket lifecycle: retain 12 weekly snapshots, then expire.
+5. Backup: a weekly cron runs `sqlite3 /var/lib/gameday/app.db ".backup /tmp/app.db.bak"`, gzips the file, uploads it to an S3 bucket in `eu-central-1`, and deletes the local copy. Bucket lifecycle: retain 12 weekly snapshots, then expire.
 6. Restore: documented runbook steps — stop the app, `aws s3 cp` the desired snapshot down, gunzip into place, start the app. Rehearsed once at commissioning.
 
 ## Alternatives considered

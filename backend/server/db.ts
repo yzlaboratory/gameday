@@ -49,9 +49,9 @@ function runMigrations(db: Db): void {
 }
 
 export function dbPath(): string {
-  return process.env.DB_PATH || "/var/lib/clubsoft/app.db";
+  return process.env.DB_PATH || "/var/lib/gameday/app.db";
 }
 
 export function mediaRoot(): string {
-  return process.env.MEDIA_ROOT || "/var/lib/clubsoft/media";
+  return process.env.MEDIA_ROOT || "/var/lib/gameday/media";
 }

@@ -4,8 +4,8 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { openDb } from "../backend/server/db.ts";
 
-const DB_PATH = process.env.DB_PATH ?? "/tmp/clubsoft-local/app.db";
-const MEDIA_ROOT = process.env.MEDIA_ROOT ?? "/tmp/clubsoft-local/media";
+const DB_PATH = process.env.DB_PATH ?? "/tmp/gameday-local/app.db";
+const MEDIA_ROOT = process.env.MEDIA_ROOT ?? "/tmp/gameday-local/media";
 const REPO = path.resolve(import.meta.dirname, "..");
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });

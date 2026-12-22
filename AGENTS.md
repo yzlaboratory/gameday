@@ -82,14 +82,14 @@ npm run test:admin     # As test:e2e, but also seeds an admin user from ~/.crede
 
 ### Local e2e
 
-The Playwright suite under `frontend/e2e/` runs against the real Express server, booted by `scripts/run-e2e.mjs`. The wrapper provisions a fresh per-run SQLite DB and media root under `/tmp/clubsoft-e2e/` (override with `E2E_DATA_DIR`), seeds public demo data with `tsx`, starts the typed server through `tsx`, rebuilds the SPA with sourcemaps unless `E2E_SKIP_BUILD=1`, traps `SIGTERM` so V8 flushes the server-side coverage dump, and forwards extra CLI args to `playwright test`.
+The Playwright suite under `frontend/e2e/` runs against the real Express server, booted by `scripts/run-e2e.mjs`. The wrapper provisions a fresh per-run SQLite DB and media root under `/tmp/gameday-e2e/` (override with `E2E_DATA_DIR`), seeds public demo data with `tsx`, starts the typed server through `tsx`, rebuilds the SPA with sourcemaps unless `E2E_SKIP_BUILD=1`, traps `SIGTERM` so V8 flushes the server-side coverage dump, and forwards extra CLI args to `playwright test`.
 
 ```bash
 # Public-only run — no admin login needed.
 npm run test:e2e
 
 # Admin-login run — sources ~/.credentials and forwards
-# CLUBSOFT_ADMIN_EMAIL / CLUBSOFT_ADMIN_PASSWORD as
+# GAMEDAY_ADMIN_EMAIL / GAMEDAY_ADMIN_PASSWORD as
 # PLAYWRIGHT_ADMIN_EMAIL / PLAYWRIGHT_ADMIN_PASSWORD so the wrapper can
 # seed an admin user before Playwright starts. Admin specs skip cleanly
 # when those vars are missing, so CI without secrets stays green.
@@ -133,16 +133,16 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 
 #### Content and data flow
 
-- All editable content (news, sponsors, Vorstand, training) lives in SQLite (`DB_PATH`, default `/var/lib/clubsoft/app.db`); uploaded/sanitized media lives under `MEDIA_ROOT` (default `/var/lib/clubsoft/media`) and is served at `/media/*`.
+- All editable content (news, sponsors, Vorstand, training) lives in SQLite (`DB_PATH`, default `/var/lib/gameday/app.db`); uploaded/sanitized media lives under `MEDIA_ROOT` (default `/var/lib/gameday/media`) and is served at `/media/*`.
 - Admin API mutations require a session cookie plus CSRF token. Public read endpoints are `/api/news/public`, `/api/news/public/:slug`, `/api/sponsors/public`, `/api/vorstand/public`, `/api/training/public`, `/api/fupa/fixtures`, `/api/fupa/standings`, `/api/instagram`.
 - Page views per tab are recorded first-party via `POST /api/analytics/view`; admins read counts via `GET /api/analytics/tabs`.
 - News bodies are structured editor blocks (`frontend/src/admin/pages/news-editor/`) compiled and sanitized into HTML by `backend/server/news-blocks.ts` and `backend/server/sanitize.ts`; sponsor logos and Vorstand portraits go through the `sharp`/`svgo` media pipeline in `backend/server/routes/media.ts`.
 
 #### External integrations
 
-- **Instagram Graph API v22.0**: `GET /api/instagram` fetches the club feed using `IG_ACCESS_TOKEN`; media URLs are rewritten to `GET /api/instagram/media?url=…`, a host-restricted proxy that serves Meta CDN images/videos through the backend so browsers never connect to Meta directly. On missing/placeholder token or any error the feed returns `[]`; the frontend shows a calm fallback link instead of failing.
+- **Instagram Graph API v22.0**: `GET /api/instagram` fetches the club feed using the token from `backend/server/instagram-token.ts` (Secrets Manager when `IG_TOKEN_SECRET_ID` is set, cached for 5 minutes, with `IG_ACCESS_TOKEN` as local-dev fallback; an auth error invalidates the cache and retries once). Media URLs are rewritten to `GET /api/instagram/media?url=…`, a host-restricted proxy that serves Meta CDN images/videos through the backend so browsers never connect to Meta directly. On missing/placeholder token or any error the feed returns `[]`; the frontend shows a calm fallback link instead of failing.
 - **FuPa**: `/api/fupa/fixtures` and `/api/fupa/standings` proxy FuPa through `backend/server/fupa.ts`; failures return an empty snapshot so sections degrade gracefully.
-- **AWS infrastructure** (`infrastructure/`): Terraform stack for the single EC2 app host, EBS data volume, S3 SQLite backups, DLM snapshots, and a Lambda (`infrastructure/lambda/refresh.mjs`) that refreshes the Instagram long-lived token into Secrets Manager. See `infrastructure/RUNBOOK.md`.
+- **AWS infrastructure** (`infrastructure/`): Terraform stack for the single EC2 app host, EBS data volume, S3 SQLite backups, DLM snapshots, and a Lambda (`infrastructure/lambda/refresh.mjs`) that refreshes the Instagram long-lived token in Secrets Manager every 7 days. The Lambda writes `{ access_token, expires_at }`; an SNS-backed CloudWatch alarm (`var.alert_email`) fires on refresh failures. See `infrastructure/RUNBOOK.md`.
 
 #### Styling
 
@@ -158,18 +158,19 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 
 ### Deployment
 
-- Push to `main` triggers `.github/workflows/deploy.yml`: install with `npm ci --legacy-peer-deps`, `npm run typecheck`, `npm test`, then an SSM command on the EC2 instance (`/opt/clubsoft`) running `git checkout --force <sha>` and `docker compose up -d --build`.
+- Push to `main` triggers `.github/workflows/deploy.yml`: install with `npm ci --legacy-peer-deps`, `npm run typecheck`, `npm test`, then an SSM command on the EC2 instance (`/opt/gameday`) running `git checkout --force <sha>` and `docker compose up -d --build`.
 - `Dockerfile` builds the SPA (`dist/`) and typed server (`dist-server/`) in the builder stage and runs `node dist-server/server.js` on port 4321 inside the container.
 - `docker-compose.yml` runs the app behind Traefik v3.3 with Let's Encrypt SSL; Traefik exposes only 80/443 and the app port is internal to the compose network.
 - Domains: `svthalexweiler.de` / `www.svthalexweiler.de`.
-- The deploy workflow injects `IG_ACCESS_TOKEN` from GitHub Actions into the service at deploy time; `.env` is local-only for `npm run serve` and is excluded from Docker builds via `.dockerignore`.
+- Production reads the rotating Instagram token from AWS Secrets Manager (`IG_TOKEN_SECRET_ID`, defaulted in `docker-compose.yml` to `svthalexweiler/ig-access-token`) using the EC2 instance role; deploy injects no token. `.env` remains a local-dev fallback for `npm run serve` and is excluded from Docker image layers.
 
 ### Environment variables
 
-- `IG_ACCESS_TOKEN` — Instagram Graph API token read by `backend/server.ts`. If missing or equal to `"placeholder"`, `/api/instagram` returns `[]`.
+- `IG_TOKEN_SECRET_ID` — Secrets Manager secret holding the Instagram long-lived token (`{ access_token, expires_at }` or raw token). Set in production via `docker-compose.yml`; when unset, the app uses `IG_ACCESS_TOKEN`.
+- `IG_ACCESS_TOKEN` — local-dev/bootstrap fallback Instagram token. If missing or equal to `"placeholder"`, `/api/instagram` returns `[]`.
 - `PORT` — server port (default 4321).
-- `DB_PATH` — SQLite file path (default `/var/lib/clubsoft/app.db`).
-- `MEDIA_ROOT` — uploaded media directory (default `/var/lib/clubsoft/media`).
+- `DB_PATH` — SQLite file path (default `/var/lib/gameday/app.db`).
+- `MEDIA_ROOT` — uploaded media directory (default `/var/lib/gameday/media`).
 - `FUPA_TEAM_SLUG` / `FUPA_CLUB_SLUG` — FuPa team/club identifiers (defaults `sv-thalexweiler-m1` / `sv-thalexweiler`).
 - `NODE_ENV` — set to `production` to mark session cookies `Secure`.
 

@@ -24,10 +24,10 @@ export default defineConfig({
     [
       "monocart-reporter",
       {
-        name: "Clubsoft Playwright report",
+        name: "Gameday Playwright report",
         outputFile: "./coverage/playwright-report/index.html",
         coverage: {
-          name: "Clubsoft Playwright coverage (raw)",
+          name: "Gameday Playwright coverage (raw)",
           outputDir: "./coverage/raw/playwright",
           reports: [["raw"]],
           entryFilter: (entry: { url?: string }) => {

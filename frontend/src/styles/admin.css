@@ -4,7 +4,7 @@
  * Everything here is wrapped in `.admin-shell` so it does NOT leak into the
  * public website (which keeps its existing warm/Material look from global.css).
  *
- * Derived from design/design_source/clubsoft.html. Names normalized from the
+ * Derived from design/design_source/gameday.html. Names normalized from the
  * prototype's legacy palette (forest→primary, rust→accent, ochre→warn,
  * plum→tertiary) so later refactors aren't blocked by misleading names.
  */

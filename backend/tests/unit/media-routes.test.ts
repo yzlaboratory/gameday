@@ -11,7 +11,7 @@ import { sessionMiddleware } from "../../server/middleware.ts";
 import { hashPassword, createSession } from "../../server/auth.ts";
 import request from "supertest";
 
-const mediaTmp = fs.mkdtempSync(path.join(os.tmpdir(), "clubsoft-media-test-"));
+const mediaTmp = fs.mkdtempSync(path.join(os.tmpdir(), "gameday-media-test-"));
 process.env.MEDIA_ROOT = mediaTmp;
 
 function app(db: any) {
@@ -80,7 +80,7 @@ function seedMedia(
 
 function sessionFor(db: any, adminId: number) {
   const { id, csrf } = createSession(db, adminId);
-  const cookie = `clubsoft_sid=${id}; clubsoft_csrf=${csrf}`;
+  const cookie = `gameday_sid=${id}; gameday_csrf=${csrf}`;
   return { cookie, csrf };
 }
 

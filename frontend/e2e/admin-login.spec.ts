@@ -100,7 +100,7 @@ test.describe("Admin login", () => {
       timeout: 10_000,
     });
     const cookies = await context.cookies();
-    const csrf = cookies.find((c) => c.name === "clubsoft_csrf");
+    const csrf = cookies.find((c) => c.name === "gameday_csrf");
     await page.request.post("/api/auth/logout", {
       headers: csrf ? { "X-CSRF-Token": csrf.value } : {},
     });

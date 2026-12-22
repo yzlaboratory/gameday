@@ -122,3 +122,30 @@ resource "aws_iam_role_policy" "scheduler_invoke" {
     ]
   })
 }
+
+resource "aws_sns_topic" "ops_alerts" {
+  name = "svthalexweiler-ops-alerts"
+}
+
+resource "aws_sns_topic_subscription" "ops_email" {
+  count     = var.alert_email != "" ? 1 : 0
+  topic_arn = aws_sns_topic.ops_alerts.arn
+  protocol  = "email"
+  endpoint  = var.alert_email
+}
+
+resource "aws_cloudwatch_metric_alarm" "token_refresh_errors" {
+  alarm_name          = "svthalexweiler-token-refresh-errors"
+  alarm_description   = "Instagram token refresh Lambda failed. Check CloudWatch logs and refresh the long-lived token manually before the 60-day window closes."
+  namespace           = "AWS/Lambda"
+  metric_name         = "Errors"
+  dimensions          = { FunctionName = aws_lambda_function.refresh.function_name }
+  statistic           = "Sum"
+  period              = 86400
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.ops_alerts.arn]
+  ok_actions          = [aws_sns_topic.ops_alerts.arn]
+}

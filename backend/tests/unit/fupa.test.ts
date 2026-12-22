@@ -117,7 +117,9 @@ describe("FuPa lambda — standings", () => {
     expect(body.standings).toHaveLength(2);
     expect(body.standings[0].isOwnClub).toBe(false);
     expect(body.standings[1].isOwnClub).toBe(true);
-    expect(body.standings[0].team.logo).toMatch(/100x100\.png$/);
+    expect(body.standings[0].team.logo).toBe(
+      `/api/fupa/logo?url=${encodeURIComponent("https://image.fupa.net/club/abc/100x100.png")}`,
+    );
   });
 
   it("falls back to last-known-good snapshot when upstream fails", async () => {
@@ -176,6 +178,12 @@ describe("FuPa lambda — fixtures", () => {
     expect(new Date(body.fixtures[0].kickoff) < new Date(body.fixtures[1].kickoff)).toBe(true);
     expect(body.fixtures[0].ourSide).toBe("home");
     expect(body.fixtures[0].competition).toBe("Bezirksliga Ill/Theel");
+    expect(body.fixtures[0].home.logo).toBe(
+      `/api/fupa/logo?url=${encodeURIComponent("https://image.fupa.net/team/x/100x100.png")}`,
+    );
+    expect(body.fixtures[0].away.logo).toBe(
+      `/api/fupa/logo?url=${encodeURIComponent("https://image.fupa.net/club/o/100x100.png")}`,
+    );
   });
 
   it("marks a kickoff-in-progress match as live", async () => {

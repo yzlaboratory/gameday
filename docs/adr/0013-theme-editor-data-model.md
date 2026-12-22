@@ -1,6 +1,6 @@
 # ADR 0013 — Theme editor: client-only state for now, server schema sketched for later
 
-- **Status:** Superseded — the theme editor was removed from the admin panel on 2026-05-03 (public-redesign branch). The editor previewed a hypothetical token-driven public site, but the public-redesign (PR #20) shipped a fixed dark `cs-tile` shell that does not consume theme tokens, so the editor was rendering settings nothing reads. Until / unless a real publish path is built, the screen has no job. The `localStorage` key `clubsoft.admin.theme.draft.v1`, the `theme_settings` schema sketch below, and the four palettes / font enums are kept here for future reference if the work is revived.
+- **Status:** Superseded — the theme editor was removed from the admin panel on 2026-05-03 (public-redesign branch). The editor previewed a hypothetical token-driven public site, but the public-redesign (PR #20) shipped a fixed dark `cs-tile` shell that does not consume theme tokens, so the editor was rendering settings nothing reads. Until / unless a real publish path is built, the screen has no job. The `localStorage` key `gameday.admin.theme.draft.v1`, the `theme_settings` schema sketch below, and the four palettes / font enums are kept here for future reference if the work is revived.
 - **Date:** 2026-05-02
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
@@ -23,7 +23,7 @@ The former `design/IMPLEMENTATION_PLAN.md` Decision 3 already picked **(A)** ("t
 
 ## Decision
 
-1. **MVP persistence layer is `localStorage`.** The editor reads and writes a single JSON blob under the key `clubsoft.admin.theme.draft.v1`. No server endpoint, no migration, no `theme_settings` table in the database yet.
+1. **MVP persistence layer is `localStorage`.** The editor reads and writes a single JSON blob under the key `gameday.admin.theme.draft.v1`. No server endpoint, no migration, no `theme_settings` table in the database yet.
 
 2. **Draft shape (the JSON blob).**
    ```ts

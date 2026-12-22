@@ -14,8 +14,8 @@ declare global {
   }
 }
 
-export const SESSION_COOKIE = "clubsoft_sid";
-export const CSRF_COOKIE = "clubsoft_csrf";
+export const SESSION_COOKIE = "gameday_sid";
+export const CSRF_COOKIE = "gameday_csrf";
 
 export function cookieOptions(maxAgeMs: number): CookieOptions {
   const secure = process.env.NODE_ENV === "production";

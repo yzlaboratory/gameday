@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
 import { handler as fupaHandler } from "./server/fupa.ts";
+import fupaLogoRoutes from "./server/fupa-logo.ts";
 import {
   SITE_ORIGIN,
   injectMeta,
@@ -60,6 +61,7 @@ app.use("/api/sponsors", sponsorRoutes(db));
 app.use("/api/vorstand", vorstandRoutes(db));
 app.use("/api/training", trainingRoutes(db));
 app.use("/api/instagram", instagramRoutes());
+app.use("/api/fupa/logo", fupaLogoRoutes());
 
 async function callFupa(req: Request, res: Response): Promise<void> {
   try {

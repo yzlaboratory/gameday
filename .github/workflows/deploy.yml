@@ -69,39 +69,30 @@ jobs:
         env:
           INSTANCE_ID: ${{ steps.resolve.outputs.instance_id }}
           SHA: ${{ github.sha }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN || vars.IG_ACCESS_TOKEN }}
         run: |
           set -euo pipefail
 
-          if [ -z "${IG_ACCESS_TOKEN:-}" ]; then
-            echo "::error::IG_ACCESS_TOKEN secret or variable is not configured"
-            exit 1
-          fi
-
-          # SSM AWS-RunShellScript executes as root, but /opt/clubsoft is owned
+          # SSM AWS-RunShellScript executes as root, but /opt/gameday is owned
           # by ec2-user (who also owns the docker group membership), so the
           # git + compose block runs under `sudo -u ec2-user`. `bash -lc` gives
           # ec2-user a login shell so PATH picks up docker + the compose plugin.
-          # The token is decoded inside that shell and injected through compose
-          # interpolation; no env file is written to the host or the image.
+          # The Instagram token lives in Secrets Manager and is read at runtime
+          # via the EC2 instance role; no token is injected at deploy time.
           python3 - <<'PY' > /tmp/ssm-params.json
-          import base64, json, os, shlex
+          import json, os, shlex
 
           sha = os.environ["SHA"]
-          token = os.environ["IG_ACCESS_TOKEN"]
-          token_b64 = base64.b64encode(token.encode()).decode()
           deploy = (
               "set -euo pipefail; "
-              "cd /opt/clubsoft; "
+              "cd /opt/gameday; "
               f"git fetch --all --prune; "
               "git checkout --force " + shlex.quote(sha) + "; "
-              f"export IG_ACCESS_TOKEN=\"$(printf '%s' '{token_b64}' | base64 -d)\"; "
               "docker compose pull || true; "
               "docker compose up -d --build"
           )
           commands = [
               "set -euo pipefail",
-              "if [ ! -d /opt/clubsoft/.git ]; then echo 'bootstrap /opt/clubsoft manually before first deploy'; exit 1; fi",
+              "if [ ! -d /opt/gameday/.git ]; then echo 'bootstrap /opt/gameday manually before first deploy'; exit 1; fi",
               "rm -f /var/log/traefik/traefik.log /var/log/traefik/access.log",
               "sudo -u ec2-user bash -lc " + shlex.quote(deploy),
           ]
