@@ -62,7 +62,13 @@ export default function ImpressumPage() {
             >
               Redaktionell verantwortlich
             </h2>
-            <p className="text-[14px] leading-[1.6]">Yannik Zeyer</p>
+            <p className="text-[14px] leading-[1.6]">
+              Yannik Zeyer
+              <br />
+              Zum Eisresch 36a
+              <br />
+              66822 Lebach
+            </p>
           </section>
         </div>
 

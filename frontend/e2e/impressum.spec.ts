@@ -19,7 +19,7 @@ test.describe("Impressum Page", () => {
   });
 
   test("shows the address", async ({ page }) => {
-    await expect(page.getByText("Zum Eisresch 36a")).toBeVisible();
+    await expect(page.getByText("Zum Eisresch 36a").first()).toBeVisible();
     await expect(page.getByText("66822 Lebach").first()).toBeVisible();
   });
 
