@@ -14,6 +14,12 @@ variable "github_repo" {
   default     = "yzlaboratory/gameday"
 }
 
+variable "github_repo_id" {
+  description = "Immutable GitHub OIDC subject for the repo in format owner@owner_id/repo@repo_id (the form GitHub's token sub claim uses after a repo rename)"
+  type        = string
+  default     = "yzlaboratory@133766607/gameday@924667373"
+}
+
 variable "ig_access_token" {
   description = "Bootstrap Instagram Graph API long-lived access token (rotated by the refresh Lambda)"
   type        = string
