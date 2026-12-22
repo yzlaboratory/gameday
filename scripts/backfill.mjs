@@ -203,7 +203,7 @@ const VORSTAND = [
   { name: "Björn Perius", role: "Präsident", email: "b.perius@gmx.de", phone: "0177 3448 469", file: null },
   { name: "Christian Schwirz", role: "Präsident", email: "christian.schwirz@evs.de", phone: "0178 8094 579", file: null },
   { name: "Matthias Heinrich", role: "Geschäftsführer", email: "matze234@t-online.de", phone: "0151 1560 7391", file: "matzeheinrich.png" },
-  { name: "Yannik Zeyer", role: "Schatzmeister", email: "finanzen@svthalexweiler.de", phone: "0151 2222 8048", file: null },
+  { name: "Yannik Zeyer", role: "Schatzmeister", email: "finanzen@svthalexweiler.de", phone: null, file: null },
   { name: "Benno Bohliner", role: "Haushaltsausschuss", email: "bohlinger-bauideen@t-online.de", phone: "0177 6559 401", file: null },
   { name: "Mathias Zöhler", role: "Spielausschuss", email: "mathiaszoehler@aol.com", phone: "0163 4337 073", file: "zoehler.png" },
   { name: "Pascal Herre", role: "Jugendausschuss", email: "pascal.herre86@gmail.com", phone: "0179 5087 849", file: null },

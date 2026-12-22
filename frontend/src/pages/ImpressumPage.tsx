@@ -74,7 +74,7 @@ export default function ImpressumPage() {
               Kontakt
             </h2>
             <p className={TEXT_CLASS}>
-              Telefon: 0151 2222 8048
+              Telefon: 0177 3448 469
               <br />
               E-Mail:{" "}
               <a

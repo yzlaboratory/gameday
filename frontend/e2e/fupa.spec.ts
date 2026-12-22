@@ -139,6 +139,7 @@ test.describe("FuPa standings + fixtures", () => {
 
       await expect(page.locator(".fixturecard").first()).toBeVisible();
       await expect(page.locator(".leaguetable")).toBeVisible();
+      await expect(page.locator(".vorstand")).toBeVisible();
 
       const titles = await page
         .locator("h2")

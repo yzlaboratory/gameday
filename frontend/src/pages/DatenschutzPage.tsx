@@ -25,7 +25,6 @@ const DATENSCHUTZ_HTML = `
         <p>
           Vertreten durch den Vorstand (die aktuellen Namen und &Auml;mter
           finden Sie im <a href="/Impressum">Impressum</a>).<br />
-          Telefon: 0151 2222 8048<br />
           E-Mail:
           <a href="mailto:vorstand@svthalexweiler.de"
             >vorstand@svthalexweiler.de</a

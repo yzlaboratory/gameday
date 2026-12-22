@@ -40,7 +40,7 @@ test.describe("Impressum Page", () => {
 
   test("displays the Kontakt section", async ({ page }) => {
     await expect(page.locator("h2", { hasText: /kontakt/i })).toBeVisible();
-    await expect(page.getByText("0151 2222 8048")).toBeVisible();
+    await expect(page.getByText("0177 3448 469")).toBeVisible();
     await expect(
       page.getByText("vorstand@svthalexweiler.de"),
     ).toBeVisible();

@@ -132,7 +132,7 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
     test("contact info is readable", async ({ page }) => {
       await page.goto("/Impressum");
       await expect(page.getByText("Yannik Zeyer").first()).toBeVisible();
-      await expect(page.getByText("0151 2222 8048").first()).toBeVisible();
+      await expect(page.getByText("0177 3448 469").first()).toBeVisible();
     });
   });
 

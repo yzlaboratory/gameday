@@ -76,7 +76,7 @@ describe("slotsForDay", () => {
 
 describe("telHref", () => {
   it("strips whitespace and prefixes with tel:", () => {
-    expect(telHref("0151 2222 8048")).toBe("tel:015122228048");
+    expect(telHref("0151 2345 6789")).toBe("tel:015123456789");
     expect(telHref("+49 151 00 00 0000")).toBe("tel:+4915100000000");
   });
 
