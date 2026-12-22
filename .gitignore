@@ -42,5 +42,3 @@ playwright-report/
 .vitest-attachments/
 **/__screenshots__/
 
-# local-only issue tracker
-docs/ephemeral/
