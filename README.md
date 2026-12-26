@@ -53,6 +53,13 @@ npm run verify:fast    # Faster gate: typecheck + coverage diff
 
 Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck and tests must pass, then GitHub Actions deploys to the EC2 instance via SSM (`/opt/gameday`, `docker compose up -d --build`). The Docker build compiles the SPA and server; production runs `node dist-server/server.js` in Docker Compose behind Traefik with Let's Encrypt. In production the app reads the rotating Instagram token from AWS Secrets Manager (`IG_TOKEN_SECRET_ID`, default `svthalexweiler/ig-access-token`), refreshed weekly by the Lambda; `.env` is a local-dev fallback excluded from Docker builds, and deploy injects no token.
 
-The separate `Coverage` workflow runs the full `npm run verify` on pushes and pull requests and publishes coverage summaries as artifacts.
+The separate `Coverage` workflow runs the full `npm run verify` on pushes and pull requests, publishes coverage summaries as artifacts, and runs a SonarQube Cloud scan on pushes and same-repository pull requests. The merged coverage report is written to `coverage/report/lcov.info` and imported via `sonar-project.properties`.
+
+SonarQube Cloud setup for this public repository:
+
+1. Import `yzlaboratory/gameday` into the `yzlaboratory` SonarQube Cloud organization (free plan for public repositories). The default project key is `yzlaboratory_gameday`; update `sonar.projectKey` / `sonar.organization` in `sonar-project.properties` if yours differs.
+2. Disable **Automatic Analysis** in the SonarQube Cloud project settings, since CI now runs the analysis.
+3. Add a `SONAR_TOKEN` repository secret (GitHub → Settings → Secrets and variables → Actions). Without it, the `sonar` job is skipped, including for pull requests from forks where secrets are unavailable.
+4. Optionally set the repository variable `SONAR_QUALITY_GATE_WAIT=true` to make the workflow wait for and fail on the SonarQube Cloud quality gate; it defaults to `false` so findings are reported without blocking until the baseline is reviewed.
 
 See `AGENTS.md` for design reasoning and detailed technical conventions, and `docs/adr/` for architectural decisions.

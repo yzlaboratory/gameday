@@ -5,6 +5,9 @@ dist-server/
 # coverage reports (generated; baseline cache lives in .git/, never committed)
 coverage/
 
+# SonarScanner local working directory
+.scannerwork/
+
 # generated types
 .astro/
 

@@ -156,3 +156,31 @@ jobs:
               --repo "${REPO}" \
               --body-file .coverage-comment.md
           fi
+
+  # Requires the SONAR_TOKEN repository secret; skipped when unavailable,
+  # including pull requests from forks where GitHub does not expose secrets.
+  sonar:
+    name: SonarQube Cloud
+    needs: coverage
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    runs-on: ubuntu-24.04
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Download merged coverage report
+        if: env.SONAR_TOKEN != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-html
+          path: coverage
+
+      - name: SonarQube Cloud scan
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v9
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=${{ vars.SONAR_QUALITY_GATE_WAIT || 'false' }}

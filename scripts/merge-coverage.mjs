@@ -103,6 +103,7 @@ const coverageOptions = {
     "v8",
     "json-summary",
     "console-summary",
+    "lcovonly",
   ],
   entryFilter: (entry) => {
     if (!entry?.url) return false;
