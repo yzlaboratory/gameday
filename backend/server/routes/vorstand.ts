@@ -58,7 +58,7 @@ export default function vorstandRoutes(db: Db): Router {
   const schema = z.object({
     name: z.string().min(1).max(120),
     role: z.string().min(1).max(120),
-    email: z.string().email().nullable().optional(),
+    email: z.email().nullable().optional(),
     phone: z.string().max(50).nullable().optional(),
     portraitMediaId: z.number().int().nullable().optional(),
     notes: z.string().max(2000).nullable().optional(),
@@ -94,7 +94,7 @@ export default function vorstandRoutes(db: Db): Router {
         400,
         "bad_request",
         "Ungültige Eingabe.",
-        parsed.error.flatten().fieldErrors,
+        z.flattenError(parsed.error).fieldErrors,
       );
       return;
     }
@@ -146,7 +146,7 @@ export default function vorstandRoutes(db: Db): Router {
         400,
         "bad_request",
         "Ungültige Eingabe.",
-        parsed.error.flatten().fieldErrors,
+        z.flattenError(parsed.error).fieldErrors,
       );
       return;
     }

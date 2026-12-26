@@ -36,7 +36,7 @@ const VISIBILITY_TONE: Record<TrainingVisibility, ChipSpec> = {
   },
 };
 
-function VisibilityChip({ value }: { value: TrainingVisibility }) {
+function VisibilityChip({ value }: Readonly<{ value: TrainingVisibility }>) {
   const t = VISIBILITY_TONE[value];
   return (
     <span
@@ -55,7 +55,7 @@ function VisibilityChip({ value }: { value: TrainingVisibility }) {
   );
 }
 
-function SlotCard({ slot }: { slot: TrainingSlot }) {
+function SlotCard({ slot }: Readonly<{ slot: TrainingSlot }>) {
   return (
     <div
       className="trainingslot cs-tile relative flex flex-col gap-2 p-4"
@@ -97,7 +97,7 @@ interface Props {
   hideHeading?: boolean;
 }
 
-export default function TrainingSection({ hideHeading = false }: Props) {
+export default function TrainingSection({ hideHeading = false }: Readonly<Props>) {
   const payload = usePublicTraining();
   const loaded = payload !== null;
   const slots = payload?.slots ?? [];
@@ -108,9 +108,8 @@ export default function TrainingSection({ hideHeading = false }: Props) {
       {!hideHeading && <Frontpageheader text="Training" />}
 
       {banner.message && (
-        <div
+        <output
           className="trainingbanner mx-4 mb-6 flex items-start gap-2 rounded-md p-3 text-[13px] md:mx-20"
-          role="status"
           style={{
             background: "oklch(0.5 0.16 85 / 0.12)",
             border: "1px solid oklch(0.6 0.16 85 / 0.35)",
@@ -122,7 +121,7 @@ export default function TrainingSection({ hideHeading = false }: Props) {
             style={{ background: "var(--warn)" }}
           />
           <span>{banner.message}</span>
-        </div>
+        </output>
       )}
 
       {!loaded && (

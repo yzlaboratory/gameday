@@ -1,14 +1,19 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   mkdtempSync,
+  mkdirSync,
   rmSync,
   writeFileSync,
   existsSync,
   readFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { runVerify } from "../verify-coverage.mjs";
+import { join, resolve } from "node:path";
+import {
+  parseArgs,
+  resolveGitDir,
+  runVerify,
+} from "../verify-coverage.mjs";
 
 let dir: string;
 let summaryPath: string;
@@ -182,6 +187,44 @@ describe("runVerify — updateBaseline policy", () => {
     });
     const after = JSON.parse(readFileSync(baselinePath, "utf8"));
     expect(after).toEqual(baselineContent);
+  });
+});
+
+describe("resolveGitDir", () => {
+  it("prefers GIT_DIR and resolves relative paths", () => {
+    const previous = process.env.GIT_DIR;
+    process.env.GIT_DIR = "../custom-git";
+    try {
+      expect(resolveGitDir(dir)).toBe(resolve(dir, "../custom-git"));
+    } finally {
+      if (previous === undefined) delete process.env.GIT_DIR;
+      else process.env.GIT_DIR = previous;
+    }
+  });
+
+  it("resolves a .git directory and a .git gitdir file, with a missing-dir fallback", () => {
+    const withDir = join(dir, "with-dir");
+    mkdirSync(join(withDir, ".git"), { recursive: true });
+    expect(resolveGitDir(withDir)).toBe(join(withDir, ".git"));
+
+    const withFile = join(dir, "with-file");
+    mkdirSync(withFile, { recursive: true });
+    writeFileSync(join(withFile, ".git"), "gitdir: ../actual-git\n");
+    expect(resolveGitDir(withFile)).toBe(resolve(withFile, "../actual-git"));
+
+    const missing = join(dir, "missing");
+    expect(resolveGitDir(missing)).toBe(join(missing, ".git"));
+  });
+});
+
+describe("parseArgs", () => {
+  it("parses baseline, tier, and no-update flags", () => {
+    expect(parseArgs(["--no-update", "--baseline=x.json", "--tier=full"])).toEqual({
+      updateBaseline: false,
+      baselineOverride: "x.json",
+      tier: "full",
+    });
+    expect(parseArgs([])).toEqual({});
   });
 });
 

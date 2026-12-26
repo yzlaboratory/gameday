@@ -27,7 +27,7 @@ export default function authRoutes(db: Db): Router {
   const router = express.Router();
 
   const loginSchema = z.object({
-    email: z.string().email(),
+    email: z.email(),
     password: z.string().min(1),
   });
 
@@ -84,7 +84,7 @@ export default function authRoutes(db: Db): Router {
     });
   });
 
-  const issueResetSchema = z.object({ email: z.string().email() });
+  const issueResetSchema = z.object({ email: z.email() });
   router.post("/reset-link", requireAuth, requireCsrf, (req, res) => {
     const parsed = issueResetSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -150,7 +150,7 @@ export default function authRoutes(db: Db): Router {
   });
 
   const createAdminSchema = z.object({
-    email: z.string().email(),
+    email: z.email(),
     password: z.string().min(12),
     mustChangePassword: z.boolean().optional().default(false),
   });

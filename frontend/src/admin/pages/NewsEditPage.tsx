@@ -159,7 +159,7 @@ export default function NewsEditPage() {
     }
     if (unresolved.size === 0) return;
     let cancelled = false;
-    (async () => {
+    void (async () => {
       const results = await Promise.all(
         [...unresolved].map((mid) =>
           api.get<Media>(`/api/media/${mid}`).catch(() => null),
@@ -193,6 +193,12 @@ export default function NewsEditPage() {
     (opts: { mode: ScheduleMode; explicitStatus?: NewsStatus }) => {
       const effectiveStatus =
         opts.explicitStatus ?? statusFromMode(opts.mode, status);
+      let publishAtValue: string | null = null;
+      if (opts.mode === "schedule" && publishAt) {
+        publishAtValue = new Date(publishAt).toISOString();
+      } else if (opts.mode === "publish-now") {
+        publishAtValue = new Date().toISOString();
+      }
       const payload: Record<string, unknown> = {
         title,
         tag,
@@ -200,12 +206,7 @@ export default function NewsEditPage() {
         slug: slugVal || undefined,
         blocks: stripKeys(blocks),
         status: effectiveStatus,
-        publishAt:
-          opts.mode === "schedule" && publishAt
-            ? new Date(publishAt).toISOString()
-            : opts.mode === "publish-now"
-              ? new Date().toISOString()
-              : null,
+        publishAt: publishAtValue,
       };
       return payload;
     },
@@ -330,7 +331,7 @@ export default function NewsEditPage() {
         ? await api.patch<News>(`/api/news/${id}`, payload)
         : await api.post<News>(`/api/news`, payload);
       if (!editing) {
-        nav(`/admin/news/${saved.id}`, { replace: true });
+        void nav(`/admin/news/${saved.id}`, { replace: true });
         return;
       }
       setStatus(saved.status);
@@ -354,6 +355,12 @@ export default function NewsEditPage() {
         Lade…
       </div>
     );
+  }
+
+  let autosaveStatus = formatSavedAgo(autosave.savedAt, now);
+  if (autosave.status === "saving") autosaveStatus = "speichert…";
+  else if (autosave.status === "error") {
+    autosaveStatus = "Autosave fehlgeschlagen";
   }
 
   return (
@@ -385,15 +392,7 @@ export default function NewsEditPage() {
             >
               {blocks.length} {blocks.length === 1 ? "Block" : "Blöcke"} ·{" "}
               {wordCount(blocks)} Wörter
-              {editing
-                ? ` · ${
-                    autosave.status === "saving"
-                      ? "speichert…"
-                      : autosave.status === "error"
-                        ? "Autosave fehlgeschlagen"
-                        : formatSavedAgo(autosave.savedAt, now)
-                  }`
-                : ""}
+              {editing ? ` · ${autosaveStatus}` : ""}
             </span>
           </div>
           <div className="flex items-center gap-2">

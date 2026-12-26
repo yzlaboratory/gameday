@@ -148,9 +148,9 @@ export function createInstagramFeedLoader(
 
       const listData = list.body;
       if (listData.error) {
-        console.error("Instagram API error:", listData.error);
+        console.error("Instagram API error: upstream API returned an error");
       }
-      if (!listData.data || !listData.data.length) return [];
+      if (!listData.data?.length) return [];
 
       const details = await Promise.all(
         listData.data.map(async (item) => {

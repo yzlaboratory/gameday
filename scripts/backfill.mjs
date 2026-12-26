@@ -26,50 +26,69 @@ function readAsset(rel) {
   return { abs, buffer: fs.readFileSync(abs) };
 }
 
+function mediaDirName(kind) {
+  return kind === "sponsor" ? "sponsors" : kind;
+}
+
+function variantSizesFor(kind) {
+  if (kind === "news") {
+    return [["400w", 400], ["800w", 800], ["1600w", 1600]];
+  }
+  if (kind === "sponsor") {
+    return [["200w", 200], ["400w", 400]];
+  }
+  return [["160w", 160], ["320w", 320], ["640w", 640]];
+}
+
+function writeSvgVariant(kind, dir, uuid, buffer, variants) {
+  const svg = sanitizeSvg(buffer.toString("utf8"));
+  const originalPath = path.join(dir, "original.svg");
+  fs.writeFileSync(originalPath, svg);
+  variants.svg = `/media/${mediaDirName(kind)}/${uuid}/original.svg`;
+  return originalPath;
+}
+
+async function writeRasterVariants(kind, dir, uuid, buffer, variants) {
+  const dirName = mediaDirName(kind);
+  for (const [key, width] of variantSizesFor(kind)) {
+    const out = path.join(dir, `${key}.webp`);
+    await sharp(buffer).resize({ width, withoutEnlargement: true }).webp({ quality: 82 }).toFile(out);
+    variants[key] = `/media/${dirName}/${uuid}/${key}.webp`;
+  }
+  if (kind === "news") {
+    const fb = path.join(dir, "fallback.jpg");
+    await sharp(buffer).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 82 }).toFile(fb);
+    variants.fallbackJpg = `/media/news/${uuid}/fallback.jpg`;
+  }
+  const originalPath = path.join(dir, "original.webp");
+  await sharp(buffer).webp({ quality: 90 }).toFile(originalPath);
+  return originalPath;
+}
+
 async function writeVariants(kind, buffer, mimeType) {
   const uuid = crypto.randomUUID();
-  const dir = path.join(mediaRoot(), kind === "sponsor" ? "sponsors" : kind, uuid);
+  const dir = path.join(mediaRoot(), mediaDirName(kind), uuid);
   fs.mkdirSync(dir, { recursive: true });
   const variants = {};
-  let originalPath;
-  let finalMime = mimeType;
 
   if (mimeType === "image/svg+xml") {
-    const svg = sanitizeSvg(buffer.toString("utf8"));
-    originalPath = path.join(dir, "original.svg");
-    fs.writeFileSync(originalPath, svg);
-    variants.svg = `/media/${kind === "sponsor" ? "sponsors" : kind}/${uuid}/original.svg`;
-  } else {
-    const sizes =
-      kind === "news"
-        ? [["400w", 400], ["800w", 800], ["1600w", 1600]]
-        : kind === "sponsor"
-          ? [["200w", 200], ["400w", 400]]
-          : [["160w", 160], ["320w", 320], ["640w", 640]];
-    for (const [key, width] of sizes) {
-      const out = path.join(dir, `${key}.webp`);
-      await sharp(buffer).resize({ width, withoutEnlargement: true }).webp({ quality: 82 }).toFile(out);
-      variants[key] = `/media/${kind === "sponsor" ? "sponsors" : kind}/${uuid}/${key}.webp`;
-    }
-    if (kind === "news") {
-      const fb = path.join(dir, "fallback.jpg");
-      await sharp(buffer).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 82 }).toFile(fb);
-      variants.fallbackJpg = `/media/news/${uuid}/fallback.jpg`;
-    }
-    originalPath = path.join(dir, "original.webp");
-    await sharp(buffer).webp({ quality: 90 }).toFile(originalPath);
-    finalMime = "image/webp";
+    const originalPath = writeSvgVariant(kind, dir, uuid, buffer, variants);
+    return { originalPath, variants, mimeType };
   }
-  return { originalPath, variants, mimeType: finalMime };
+  const originalPath = await writeRasterVariants(kind, dir, uuid, buffer, variants);
+  return { originalPath, variants, mimeType: "image/webp" };
+}
+
+function mimeForExtension(ext) {
+  if (ext === ".svg") return "image/svg+xml";
+  if (ext === ".png") return "image/png";
+  if (ext === ".webp") return "image/webp";
+  return "image/jpeg";
 }
 
 async function ingestMedia(db, kind, filename) {
   const ext = path.extname(filename).toLowerCase();
-  const mime =
-    ext === ".svg" ? "image/svg+xml"
-    : ext === ".png" ? "image/png"
-    : ext === ".webp" ? "image/webp"
-    : "image/jpeg";
+  const mime = mimeForExtension(ext);
   const asset = readAsset(filename);
   const { originalPath, variants, mimeType } = await writeVariants(kind, asset.buffer, mime);
   const now = new Date().toISOString();
@@ -87,7 +106,7 @@ function plainTextToHtml(s) {
     .split(/\n\s*\n|\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`)
+    .map((p) => `<p>${p.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</p>`)
     .join("");
   return sanitizeNewsHtml(paragraphs);
 }
@@ -255,7 +274,9 @@ async function main() {
   await backfillVorstand(db);
 }
 
-main().catch((err) => {
+try {
+  await main();
+} catch (err) {
   console.error(err);
   process.exit(1);
-});
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api";
 import type { Media, MediaKind } from "../../types";
 import { Button, Card } from "../../ui";
@@ -19,11 +19,12 @@ export function MediaLibraryPicker({
   current,
   onClose,
   onPick,
-}: Props) {
+}: Readonly<Props>) {
   const [items, setItems] = useState<Media[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Media | null>(current ?? null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -32,7 +33,7 @@ export function MediaLibraryPicker({
     setError(null);
     let cancelled = false;
     setItems(null);
-    (async () => {
+    void (async () => {
       try {
         const data = await api.get<Media[]>(
           `/api/media?kind=${encodeURIComponent(kind)}`,
@@ -58,6 +59,16 @@ export function MediaLibraryPicker({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    function onClick(e: MouseEvent) {
+      if (e.target === dialog) onClose();
+    }
+    dialog.addEventListener("click", onClick);
+    return () => dialog.removeEventListener("click", onClick);
+  }, [open, onClose]);
+
   const visible = useMemo(() => {
     if (!items) return [];
     const q = query.trim().toLowerCase();
@@ -76,15 +87,23 @@ export function MediaLibraryPicker({
   }
 
   return (
-    <div
-      role="dialog"
+    <dialog
+      ref={dialogRef}
+      open
       aria-modal="true"
       aria-labelledby="media-picker-title"
       data-testid="media-picker"
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(8, 8, 11, 0.6)" }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+      style={{
+        background: "rgba(8, 8, 11, 0.6)",
+        border: "none",
+        margin: 0,
+        width: "auto",
+        height: "auto",
+        maxWidth: "none",
+        maxHeight: "none",
+        color: "inherit",
+        font: "inherit",
       }}
     >
       <div
@@ -266,6 +285,6 @@ export function MediaLibraryPicker({
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

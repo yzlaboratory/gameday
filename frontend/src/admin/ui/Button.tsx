@@ -26,13 +26,13 @@ export function Button({
   className = "",
   type = "button",
   ...rest
-}: ButtonProps) {
+}: Readonly<ButtonProps>) {
   return (
     <button
       {...rest}
       type={type}
       className={`btn-${kind} cs-focus inline-flex items-center gap-2 ${SIZES[size]} rounded-md font-medium ${className}`.trim()}
-      style={{ borderRadius: 8, ...(rest.style ?? {}) }}
+      style={{ borderRadius: 8, ...rest.style }}
       data-kind={kind}
       data-size={size}
     >

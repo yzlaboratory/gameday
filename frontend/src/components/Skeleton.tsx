@@ -5,7 +5,7 @@ interface Props {
   style?: CSSProperties;
 }
 
-export default function Skeleton({ className = "", style }: Props) {
+export default function Skeleton({ className = "", style }: Readonly<Props>) {
   return (
     <div
       aria-hidden="true"

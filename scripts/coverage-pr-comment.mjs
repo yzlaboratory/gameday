@@ -38,9 +38,12 @@ export function buildPrComment({ current, baseline }) {
   const fmt = (n) => n.toFixed(2);
 
   if (regressed.length > 0) {
-    lines.push(`### Regressed (${regressed.length})`, "");
-    lines.push("| File | Baseline | Current | Delta |");
-    lines.push("| --- | ---: | ---: | ---: |");
+    lines.push(
+      `### Regressed (${regressed.length})`,
+      "",
+      "| File | Baseline | Current | Delta |",
+      "| --- | ---: | ---: | ---: |",
+    );
     for (const r of regressed.sort((a, b) => a.delta - b.delta)) {
       lines.push(
         `| \`${r.file}\` | ${fmt(r.baseline)}% | ${fmt(r.current)}% | ${fmt(r.delta)}% |`,
@@ -50,9 +53,12 @@ export function buildPrComment({ current, baseline }) {
   }
 
   if (improved.length > 0) {
-    lines.push(`### Improved (${improved.length})`, "");
-    lines.push("| File | Baseline | Current | Delta |");
-    lines.push("| --- | ---: | ---: | ---: |");
+    lines.push(
+      `### Improved (${improved.length})`,
+      "",
+      "| File | Baseline | Current | Delta |",
+      "| --- | ---: | ---: | ---: |",
+    );
     for (const r of improved.sort((a, b) => b.delta - a.delta)) {
       lines.push(
         `| \`${r.file}\` | ${fmt(r.baseline)}% | ${fmt(r.current)}% | +${fmt(r.delta)}% |`,

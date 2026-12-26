@@ -37,6 +37,7 @@ const MAX_SIZE: Record<MediaKind, number> = {
   sponsor: 2 * 1024 * 1024,
   vorstand: 5 * 1024 * 1024,
 };
+const UPLOAD_LIMIT_BYTES = Math.max(...Object.values(MAX_SIZE));
 
 const ALLOWED_MIMES: Record<MediaKind, string[]> = {
   news: ["image/png", "image/jpeg", "image/webp"],
@@ -99,7 +100,7 @@ export default function mediaRoutes(db: Db): Router {
   const router = express.Router();
   const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 10 * 1024 * 1024 },
+    limits: { fileSize: UPLOAD_LIMIT_BYTES, files: 1 },
   });
 
   const listStmt = db.prepare(

@@ -32,9 +32,9 @@ export function NewsDetailSkeleton() {
         </div>
       </div>
       <div className="flex flex-col gap-3">
-        {[100, 96, 92, 98, 84, 70].map((width, index) => (
+        {[100, 96, 92, 98, 84, 70].map((width) => (
           <Skeleton
-            key={index}
+            key={`line-${width}`}
             className="h-[26.4px] md:h-[28.9px]"
             style={{ width: `${width}%` }}
           />
@@ -58,7 +58,7 @@ export default function NewsDetail({
   tag,
   image,
   longHtml,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-10 md:px-8 md:py-16">
       <Link

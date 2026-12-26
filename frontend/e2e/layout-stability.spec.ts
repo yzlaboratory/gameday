@@ -333,20 +333,68 @@ test.describe("layout stability", () => {
       route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(
-          Array.from({ length: 6 }).map((_, index) => ({
+        body: JSON.stringify([
+          {
             media_url: PNG,
-            caption: `Beitrag ${index + 1}`,
-            permalink: `https://www.instagram.com/p/mock${index}/`,
+            caption: "Bild",
+            permalink: "https://www.instagram.com/p/mock-image/",
             timestamp: "2026-12-20T10:00:00+0000",
             media_type: "IMAGE",
             media_product_type: "FEED",
-          })),
-        ),
+          },
+          {
+            media_url: PNG,
+            caption: "Video",
+            permalink: "https://www.instagram.com/p/mock-video/",
+            timestamp: "2026-12-20T10:00:00+0000",
+            media_type: "VIDEO",
+            media_product_type: "FEED",
+          },
+          {
+            media_url: PNG,
+            caption: "Karussell",
+            permalink: "https://www.instagram.com/p/mock-carousel/",
+            timestamp: "2026-12-20T10:00:00+0000",
+            media_type: "CAROUSEL_ALBUM",
+            media_product_type: "FEED",
+            children: {
+              data: [
+                { media_url: PNG, media_type: "IMAGE" },
+                { media_url: PNG, media_type: "VIDEO" },
+                { media_url: PNG, media_type: "OTHER" },
+              ],
+            },
+          },
+          {
+            media_url: PNG,
+            caption: "Unbekannt",
+            permalink: "https://www.instagram.com/p/mock-unknown/",
+            timestamp: "2026-12-20T10:00:00+0000",
+            media_type: "OTHER",
+            media_product_type: "FEED",
+          },
+          {
+            media_url: PNG,
+            caption: "Album ohne Kinder",
+            permalink: "https://www.instagram.com/p/mock-empty/",
+            timestamp: "2026-12-20T10:00:00+0000",
+            media_type: "CAROUSEL_ALBUM",
+            media_product_type: "FEED",
+          },
+          {
+            media_url: PNG,
+            caption: "Bild 2",
+            permalink: "https://www.instagram.com/p/mock-image-2/",
+            timestamp: "2026-12-20T10:00:00+0000",
+            media_type: "IMAGE",
+            media_product_type: "FEED",
+          },
+        ]),
       }),
     );
     await page.goto("/news");
     await expect(page.locator(".socialcard")).toHaveCount(6);
+    expect(await page.locator(".socialcard video").count()).toBeGreaterThan(0);
   });
 
   test("ignores malformed server initial data and still renders the page", async ({

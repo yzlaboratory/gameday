@@ -35,6 +35,20 @@ export interface FixturesPayload {
 
 const GRID_CLASS =
   "grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3";
+const FIXTURE_SKELETON_KEYS = [
+  "fixture-skeleton-1",
+  "fixture-skeleton-2",
+  "fixture-skeleton-3",
+  "fixture-skeleton-4",
+  "fixture-skeleton-5",
+  "fixture-skeleton-6",
+  "fixture-skeleton-7",
+  "fixture-skeleton-8",
+  "fixture-skeleton-9",
+  "fixture-skeleton-10",
+  "fixture-skeleton-11",
+  "fixture-skeleton-12",
+];
 
 let cachedFixtures: FixturesPayload | null =
   readInitialData<FixturesPayload>("/api/fupa/fixtures");
@@ -45,29 +59,27 @@ export function getCachedFixtures(): FixturesPayload | null {
 }
 
 export function loadFixtures(): Promise<FixturesPayload> {
-  if (!fixturesPromise) {
-    fixturesPromise = fetch("/api/fupa/fixtures")
-      .then((r) => {
-        if (!r.ok) throw new Error(`fixtures: ${r.status}`);
-        return r.json() as Promise<FixturesPayload>;
-      })
-      .then((d) => {
-        cachedFixtures = d;
-        return d;
-      })
-      .catch((error) => {
-        fixturesPromise = null;
-        throw error;
-      });
-  }
+  fixturesPromise ??= fetch("/api/fupa/fixtures")
+    .then((r) => {
+      if (!r.ok) throw new Error(`fixtures: ${r.status}`);
+      return r.json() as Promise<FixturesPayload>;
+    })
+    .then((d) => {
+      cachedFixtures = d;
+      return d;
+    })
+    .catch((error) => {
+      fixturesPromise = null;
+      throw error;
+    });
   return fixturesPromise;
 }
 
 export function FixtureCardSkeleton({
   featured = false,
-}: {
+}: Readonly<{
   featured?: boolean;
-}) {
+}>) {
   return (
     <div className="cs-tile relative flex w-full flex-col gap-3 p-4">
       {featured && (
@@ -96,20 +108,21 @@ export function FixtureCardSkeleton({
   );
 }
 
+function sideLabelFor(side: Fixture["ourSide"]): string {
+  if (side === "home") return "Heim";
+  if (side === "away") return "Auswärts";
+  return "Neutral";
+}
+
 export function FixtureCard({
   fixture,
   featured = false,
-}: {
+}: Readonly<{
   fixture: Fixture;
   featured?: boolean;
-}) {
+}>) {
   const kickoff = formatKickoff(fixture.kickoff);
-  const sideLabel =
-    fixture.ourSide === "home"
-      ? "Heim"
-      : fixture.ourSide === "away"
-        ? "Auswärts"
-        : "Neutral";
+  const sideLabel = sideLabelFor(fixture.ourSide);
 
   return (
     <article
@@ -131,7 +144,7 @@ export function FixtureCard({
             className="inline-block h-1.5 w-1.5 rounded-full"
             style={{ background: "var(--primary)" }}
           />
-          Nächstes Spiel
+          <span>Nächstes Spiel</span>
         </span>
       )}
       <header className="flex items-center justify-between gap-2 text-[12px]">
@@ -151,7 +164,7 @@ export function FixtureCard({
               className="live-dot inline-block h-1.5 w-1.5 rounded-full"
               style={{ background: "oklch(0.7 0.2 25)" }}
             />
-            Live
+            <span>Live</span>
           </span>
         ) : (
           <span className="font-mono" style={{ color: "var(--ink-2)" }}>
@@ -188,10 +201,10 @@ export function FixtureCard({
 function TeamRow({
   team,
   emphasise,
-}: {
+}: Readonly<{
   team: Fixture["home"];
   emphasise: boolean;
-}) {
+}>) {
   return (
     <div className="flex items-center gap-3">
       {team.logo ? (
@@ -229,7 +242,7 @@ export default function NextFixturesSection({
   hideHeading = false,
   limit = 3,
   showAllLink = true,
-}: Props) {
+}: Readonly<Props>) {
   const initial = getCachedFixtures();
   const [data, setData] = useState<FixturesPayload | null>(initial);
   const [loaded, setLoaded] = useState(initial !== null);
@@ -256,8 +269,11 @@ export default function NextFixturesSection({
       {!hideHeading && <Frontpageheader text="Nächste Spiele" />}
       {!loaded && (
         <div className={GRID_CLASS}>
-          {Array.from({ length: limit }).map((_, i) => (
-            <FixtureCardSkeleton key={`sk-${i}`} featured={i === 0} />
+          {FIXTURE_SKELETON_KEYS.slice(0, limit).map((skeletonKey, index) => (
+            <FixtureCardSkeleton
+              key={skeletonKey}
+              featured={index === 0}
+            />
           ))}
         </div>
       )}
@@ -267,7 +283,7 @@ export default function NextFixturesSection({
           aria-hidden="true"
         >
           <span className="inline-flex items-center gap-1.5 text-[13px] font-medium opacity-0">
-            Alle Spiele
+            <span>Alle Spiele</span>
             <span>→</span>
           </span>
         </div>
@@ -298,7 +314,7 @@ export default function NextFixturesSection({
             className="cs-focus inline-flex items-center gap-1.5 text-[13px] font-medium"
             style={{ color: "var(--primary-2)" }}
           >
-            Alle Spiele
+            <span>Alle Spiele</span>
             <span aria-hidden="true">→</span>
           </Link>
         </div>

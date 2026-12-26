@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import type { News, NewsStatus } from "../types";
 import { Button, Card, PageHeader, Pill } from "../ui";
@@ -100,24 +100,24 @@ export default function NewsListPage() {
   }
 
   useEffect(() => {
-    load(filter);
+    void load(filter);
   }, [filter]);
   useEffect(() => {
-    loadCounts();
+    void loadCounts();
   }, []);
 
   async function softDelete(n: News) {
     if (!confirm(`„${n.title}" in den Papierkorb verschieben?`)) return;
     await api.delete(`/api/news/${n.id}`);
-    load(filter);
-    loadCounts();
+    await load(filter);
+    await loadCounts();
   }
 
   async function hardDelete(n: News) {
     if (!confirm(`„${n.title}" endgültig löschen?`)) return;
     await api.delete(`/api/news/${n.id}`);
-    load(filter);
-    loadCounts();
+    await load(filter);
+    await loadCounts();
   }
 
   const visible = useMemo(() => {
@@ -222,14 +222,15 @@ export default function NewsListPage() {
             <div className="px-4 py-2.5 text-right"></div>
           </div>
 
-          {loading ? (
+          {loading && (
             <div
               className="px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
             >
               Lade…
             </div>
-          ) : visible.length === 0 ? (
+          )}
+          {!loading && visible.length === 0 && (
             <div
               className="px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
@@ -238,19 +239,12 @@ export default function NewsListPage() {
                 ? `Keine Treffer für „${search}".`
                 : "Keine Einträge."}
             </div>
-          ) : (
+          )}
+          {!loading && visible.length > 0 && (
             visible.map((n) => (
-              <div
+              <Link
                 key={n.id}
-                role="link"
-                tabIndex={0}
-                onClick={() => nav(`/admin/news/${n.id}`)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    nav(`/admin/news/${n.id}`);
-                  }
-                }}
+                to={`/admin/news/${n.id}`}
                 className="row-hover group grid cs-focus cursor-pointer"
                 style={{
                   gridTemplateColumns: ROW_COLS,
@@ -309,7 +303,7 @@ export default function NewsListPage() {
                       aria-label="Endgültig löschen"
                       onClick={(e) => {
                         e.stopPropagation();
-                        hardDelete(n);
+                        void hardDelete(n);
                       }}
                       className="cs-focus opacity-0 group-hover:opacity-100 transition p-1 rounded"
                       style={{ color: "oklch(0.7 0.18 25)" }}
@@ -322,7 +316,7 @@ export default function NewsListPage() {
                       aria-label="In Papierkorb verschieben"
                       onClick={(e) => {
                         e.stopPropagation();
-                        softDelete(n);
+                        void softDelete(n);
                       }}
                       className="cs-focus opacity-0 group-hover:opacity-100 transition p-1 rounded"
                       style={{ color: "var(--ink-3)" }}
@@ -331,7 +325,7 @@ export default function NewsListPage() {
                     </button>
                   )}
                 </div>
-              </div>
+              </Link>
             ))
           )}
         </Card>

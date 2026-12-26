@@ -20,11 +20,12 @@ export default function MetadataPanel({
   slug,
   onSlugChange,
   tagPresets = DEFAULT_PRESETS,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <div className="space-y-4 p-5" data-testid="metadata-panel">
       <div>
         <label
+          htmlFor="metadata-tag-input"
           className="caps mb-1.5 block text-[11px]"
           style={{ color: "var(--ink-3)" }}
         >
@@ -49,6 +50,7 @@ export default function MetadataPanel({
           ))}
         </div>
         <input
+          id="metadata-tag-input"
           value={tag}
           onChange={(e) => onTagChange(e.target.value)}
           placeholder="Eigenes Tag…"
@@ -59,6 +61,7 @@ export default function MetadataPanel({
 
       <div>
         <label
+          htmlFor="metadata-slug-input"
           className="caps mb-1.5 block text-[11px]"
           style={{ color: "var(--ink-3)" }}
         >
@@ -70,6 +73,7 @@ export default function MetadataPanel({
         >
           <span style={{ color: "var(--ink-4)" }}>/news/</span>
           <input
+            id="metadata-slug-input"
             value={slug}
             onChange={(e) => onSlugChange(e.target.value)}
             className="flex-1 bg-transparent outline-none"

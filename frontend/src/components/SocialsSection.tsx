@@ -35,7 +35,7 @@ function InstagramFollowCard() {
           className="inline-flex items-center gap-1.5 text-[13px] font-medium"
           style={{ color: "var(--primary-2)" }}
         >
-          @sgthalexweileraschbach
+          <span>@sgthalexweileraschbach</span>
           <span aria-hidden="true">→</span>
         </span>
       </a>
@@ -61,9 +61,9 @@ export default function SocialsSection() {
               permalink={item.permalink}
               timestamp={item.timestamp}
               type={item.media_type}
-              productType={item.media_product_type}
-              children={item.children}
-            />
+            >
+              {item.children}
+            </Socialcard>
           ))}
         </div>
       )}

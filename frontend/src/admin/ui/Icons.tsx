@@ -191,13 +191,7 @@ export const Link = (p: IconProps) => (
   </Icon>
 );
 
-export const Image = (p: IconProps) => (
-  <Icon {...p}>
-    <rect x="3" y="5" width="18" height="14" rx="1" />
-    <circle cx="8.5" cy="10.5" r="1.5" />
-    <path d="m21 16-5-5-9 9" />
-  </Icon>
-);
+export const Image = (p: IconProps) => <Media {...p} />;
 
 export const Heading = (p: IconProps) => (
   <Icon {...p}>
@@ -267,11 +261,14 @@ export interface WordmarkProps {
   accent?: string;
 }
 
-export function Wordmark({ size = 22, label = "club·soft", accent }: WordmarkProps) {
-  const parts = label.split(/(·|·)/);
+export function Wordmark({ size = 22, label = "club·soft", accent }: Readonly<WordmarkProps>) {
+  const separatorIndex = label.indexOf("·");
+  const hasSeparator = separatorIndex >= 0;
+  const before = hasSeparator ? label.slice(0, separatorIndex) : label;
+  const after = hasSeparator ? label.slice(separatorIndex + 1) : "";
   return (
     <div className="flex items-center gap-2 select-none">
-      <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+      <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <rect x="1" y="1" width="38" height="38" rx="8" fill="url(#cs-wordmark-grad)" />
         <defs>
           <linearGradient id="cs-wordmark-grad" x1="0" y1="0" x2="40" y2="40">
@@ -293,14 +290,12 @@ export function Wordmark({ size = 22, label = "club·soft", accent }: WordmarkPr
         className="font-display text-[20px] leading-none"
         style={{ letterSpacing: "-0.02em", color: "var(--ink)" }}
       >
-        {parts.map((p, i) =>
-          p === "·" || p === "·" ? (
-            <span key={i} style={{ color: accent ?? "var(--primary-2)" }}>
-              {p}
-            </span>
-          ) : (
-            <span key={i}>{p}</span>
-          ),
+        <span>{before}</span>
+        {hasSeparator && (
+          <>
+            <span style={{ color: accent ?? "var(--primary-2)" }}>·</span>
+            <span>{after}</span>
+          </>
         )}
       </div>
     </div>

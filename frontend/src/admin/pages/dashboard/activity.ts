@@ -46,6 +46,10 @@ export function mergeActivity(
     });
   }
 
-  items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  items.sort((a, b) => {
+    if (a.at < b.at) return 1;
+    if (a.at > b.at) return -1;
+    return 0;
+  });
   return items.slice(0, limit);
 }

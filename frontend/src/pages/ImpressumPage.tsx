@@ -1,12 +1,62 @@
 import Footer from "../components/Footer";
 import Skeleton from "../components/Skeleton";
 import { pageTitle, usePageTitle } from "../utilities/pageTitle";
-import { usePublicVorstand } from "../utilities/publicData";
+import {
+  usePublicVorstand,
+  type PublicVorstandMember,
+} from "../utilities/publicData";
 
 const CARD_CLASS = "cs-card flex flex-col gap-2 p-5";
 const HEADING_CLASS = "caps text-[11px]";
 const TEXT_CLASS = "text-[14px] leading-[1.6]";
-const VORSTAND_PLACEHOLDER_ROWS = Array.from({ length: 12 });
+const VORSTAND_PLACEHOLDER_ROWS = [
+  "vorstand-placeholder-1",
+  "vorstand-placeholder-2",
+  "vorstand-placeholder-3",
+  "vorstand-placeholder-4",
+  "vorstand-placeholder-5",
+  "vorstand-placeholder-6",
+  "vorstand-placeholder-7",
+  "vorstand-placeholder-8",
+  "vorstand-placeholder-9",
+  "vorstand-placeholder-10",
+  "vorstand-placeholder-11",
+  "vorstand-placeholder-12",
+];
+
+function VorstandDirectory({
+  vorstand,
+}: Readonly<{ vorstand: PublicVorstandMember[] | null }>) {
+  if (vorstand === null) {
+    return (
+      <ul
+        aria-hidden="true"
+        className="flex flex-col gap-1 text-[14px] leading-[1.6]"
+      >
+        {VORSTAND_PLACEHOLDER_ROWS.map((rowKey) => (
+          <li key={rowKey}>
+            <Skeleton className="h-[22.4px] w-full" />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (vorstand.length === 0) {
+    return (
+      <p className={TEXT_CLASS}>Der Vorstand wird gerade aktualisiert.</p>
+    );
+  }
+  return (
+    <ul className="flex flex-col gap-1 text-[14px] leading-[1.6]">
+      {vorstand.map((member) => (
+        <li key={`${member.name}-${member.title}`}>
+          {member.name}
+          <span style={{ color: "var(--ink-3)" }}> – {member.title}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function ImpressumPage() {
   usePageTitle(pageTitle("Impressum"));
@@ -55,34 +105,7 @@ export default function ImpressumPage() {
             >
               Vertretungsberechtigter Vorstand
             </h2>
-            {vorstand === null ? (
-              <ul
-                aria-hidden="true"
-                className="flex flex-col gap-1 text-[14px] leading-[1.6]"
-              >
-                {VORSTAND_PLACEHOLDER_ROWS.map((_, index) => (
-                  <li key={index}>
-                    <Skeleton className="h-[22.4px] w-full" />
-                  </li>
-                ))}
-              </ul>
-            ) : vorstand.length === 0 ? (
-              <p className={TEXT_CLASS}>
-                Der Vorstand wird gerade aktualisiert.
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-1 text-[14px] leading-[1.6]">
-                {vorstand.map((member) => (
-                  <li key={`${member.name}-${member.title}`}>
-                    {member.name}
-                    <span style={{ color: "var(--ink-3)" }}>
-                      {" "}
-                      – {member.title}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <VorstandDirectory vorstand={vorstand} />
           </section>
 
           <section className={CARD_CLASS} style={{ color: "var(--ink-2)" }}>

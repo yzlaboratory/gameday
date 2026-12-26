@@ -38,12 +38,12 @@ export function UploadDialog({
   onUploaded,
   initialKind,
   lockKind = false,
-}: Props) {
+}: Readonly<Props>) {
   const [kind, setKind] = useState<MediaKind>(initialKind ?? "news");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -62,9 +62,19 @@ export function UploadDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    function onClick(e: MouseEvent) {
+      if (e.target === dialog) onClose();
+    }
+    dialog.addEventListener("click", onClick);
+    return () => dialog.removeEventListener("click", onClick);
+  }, [open, onClose]);
+
   if (!open) return null;
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!file) {
       setError("Bitte eine Datei auswählen.");
@@ -88,19 +98,26 @@ export function UploadDialog({
   }
 
   return (
-    <div
-      role="dialog"
+    <dialog
+      ref={dialogRef}
+      open
       aria-modal="true"
       aria-labelledby="media-upload-title"
       data-testid="media-upload-dialog"
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(8, 8, 11, 0.6)" }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+      style={{
+        background: "rgba(8, 8, 11, 0.6)",
+        border: "none",
+        margin: 0,
+        width: "auto",
+        height: "auto",
+        maxWidth: "none",
+        maxHeight: "none",
+        color: "inherit",
+        font: "inherit",
       }}
     >
       <div
-        ref={dialogRef}
         className="w-full max-w-[440px] rounded-xl p-6"
         style={{
           background: "var(--paper-2)",
@@ -133,6 +150,8 @@ export function UploadDialog({
               {KIND_OPTIONS.map((opt) => (
                 <label
                   key={opt.value}
+                  htmlFor={`upload-kind-${opt.value}`}
+                  aria-label={opt.label}
                   className="flex cursor-pointer items-start gap-3 rounded-md p-3"
                   style={{
                     background:
@@ -143,6 +162,7 @@ export function UploadDialog({
                   }}
                 >
                   <input
+                    id={`upload-kind-${opt.value}`}
                     type="radio"
                     name="kind"
                     value={opt.value}
@@ -151,20 +171,20 @@ export function UploadDialog({
                     data-testid={`upload-kind-${opt.value}`}
                     className="mt-0.5"
                   />
-                  <div>
-                    <div
-                      className="text-[13px]"
+                  <span>
+                    <span
+                      className="block text-[13px]"
                       style={{ color: "var(--ink)" }}
                     >
                       {opt.label}
-                    </div>
-                    <div
-                      className="text-[11.5px]"
+                    </span>
+                    <span
+                      className="block text-[11.5px]"
                       style={{ color: "var(--ink-3)" }}
                     >
                       {opt.hint}
-                    </div>
-                  </div>
+                    </span>
+                  </span>
                 </label>
               ))}
             </fieldset>
@@ -225,6 +245,6 @@ export function UploadDialog({
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 }

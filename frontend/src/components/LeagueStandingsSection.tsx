@@ -43,25 +43,23 @@ let cachedStandings: StandingsPayload | null =
 let standingsPromise: Promise<StandingsPayload> | null = null;
 
 function loadStandings(): Promise<StandingsPayload> {
-  if (!standingsPromise) {
-    standingsPromise = fetch("/api/fupa/standings")
-      .then((r) => {
-        if (!r.ok) throw new Error(`standings: ${r.status}`);
-        return r.json() as Promise<StandingsPayload>;
-      })
-      .then((d) => {
-        cachedStandings = d;
-        return d;
-      })
-      .catch((error) => {
-        standingsPromise = null;
-        throw error;
-      });
-  }
+  standingsPromise ??= fetch("/api/fupa/standings")
+    .then((r) => {
+      if (!r.ok) throw new Error(`standings: ${r.status}`);
+      return r.json() as Promise<StandingsPayload>;
+    })
+    .then((d) => {
+      cachedStandings = d;
+      return d;
+    })
+    .catch((error) => {
+      standingsPromise = null;
+      throw error;
+    });
   return standingsPromise;
 }
 
-export default function LeagueStandingsSection({ hideHeading = false }: Props) {
+export default function LeagueStandingsSection({ hideHeading = false }: Readonly<Props>) {
   const [data, setData] = useState<StandingsPayload | null>(cachedStandings);
   const [loaded, setLoaded] = useState(cachedStandings !== null);
 

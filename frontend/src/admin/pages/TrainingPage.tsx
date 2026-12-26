@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api, ApiError } from "../api";
 import type {
@@ -56,12 +56,14 @@ const VISIBILITY_TONES: Record<TrainingVisibility, PillTone> = {
   "nur Mitglieder": "mute",
 };
 
-function SlotRow(props: {
-  slot: TrainingSlot;
-  onEdit: () => void;
-  onChangeStatus: (s: EditableStatus) => void;
-  onHardDelete: () => void;
-}) {
+function SlotRow(
+  props: Readonly<{
+    slot: TrainingSlot;
+    onEdit: () => void;
+    onChangeStatus: (s: EditableStatus) => void;
+    onHardDelete: () => void;
+  }>,
+) {
   const { slot, onEdit, onChangeStatus, onHardDelete } = props;
   const tone = STATUS_TONES[slot.status as EditableStatus] ?? "mute";
   const label = STATUS_LABELS[slot.status as EditableStatus] ?? slot.status;
@@ -126,10 +128,12 @@ function SlotRow(props: {
   );
 }
 
-function BannerEditor(props: {
-  banner: TrainingBanner;
-  onSaved: (banner: TrainingBanner) => void;
-}) {
+function BannerEditor(
+  props: Readonly<{
+    banner: TrainingBanner;
+    onSaved: (banner: TrainingBanner) => void;
+  }>,
+) {
   const { banner, onSaved } = props;
   const [message, setMessage] = useState(banner.message ?? "");
   const [saving, setSaving] = useState(false);
@@ -247,7 +251,7 @@ export default function TrainingPage() {
   }
 
   useEffect(() => {
-    load();
+    void load();
   }, []);
 
   const counts = useMemo(
@@ -414,11 +418,13 @@ export default function TrainingPage() {
   );
 }
 
-function SlotDialog(props: {
-  initial: TrainingSlot | null;
-  onClose: () => void;
-  onSaved: (slot: TrainingSlot) => void;
-}) {
+function SlotDialog(
+  props: Readonly<{
+    initial: TrainingSlot | null;
+    onClose: () => void;
+    onSaved: (slot: TrainingSlot) => void;
+  }>,
+) {
   const { initial, onClose, onSaved } = props;
   const [group, setGroup] = useState(initial?.group ?? "");
   const [day, setDay] = useState<TrainingDay>(initial?.day ?? "Montag");
@@ -432,6 +438,7 @@ function SlotDialog(props: {
   const [status] = useState<TrainingStatus>(initial?.status ?? "active");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -449,7 +456,17 @@ function SlotDialog(props: {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  async function onSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    function onClick(e: MouseEvent) {
+      if (e.target === dialog) onClose();
+    }
+    dialog.addEventListener("click", onClick);
+    return () => dialog.removeEventListener("click", onClick);
+  }, [onClose]);
+
+  async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     if (timeFrom >= timeTo) {
@@ -472,8 +489,8 @@ function SlotDialog(props: {
         ? await api.patch<TrainingSlot>(`/api/training/${initial.id}`, payload)
         : await api.post<TrainingSlot>("/api/training", payload);
       onSaved(saved);
-    } catch (e2) {
-      if (e2 instanceof ApiError) setError(e2.message);
+    } catch (error_) {
+      if (error_ instanceof ApiError) setError(error_.message);
       else setError("Speichern fehlgeschlagen.");
     } finally {
       setSaving(false);
@@ -481,9 +498,10 @@ function SlotDialog(props: {
   }
 
   return createPortal(
-    <div
+    <dialog
+      ref={dialogRef}
+      open
       className="admin-shell"
-      role="dialog"
       aria-modal="true"
       style={{
         position: "fixed",
@@ -496,9 +514,14 @@ function SlotDialog(props: {
         background: "rgba(0,0,0,.7)",
         backdropFilter: "blur(4px)",
         overflowY: "auto",
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        border: "none",
+        margin: 0,
+        width: "auto",
+        height: "auto",
+        maxWidth: "none",
+        maxHeight: "none",
+        color: "inherit",
+        font: "inherit",
       }}
     >
       <form
@@ -656,7 +679,7 @@ function SlotDialog(props: {
           </Button>
         </div>
       </form>
-    </div>,
+    </dialog>,
     document.body,
   );
 }

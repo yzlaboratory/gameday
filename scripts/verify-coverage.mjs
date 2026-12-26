@@ -1,22 +1,26 @@
 #!/usr/bin/env node
 
-import { readFileSync, existsSync } from "node:fs";
-import { execSync } from "node:child_process";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { diffCoverage } from "./coverage-diff.mjs";
 import { readBaseline, writeBaseline } from "./coverage-baseline.mjs";
 
-function resolveGitDir(cwd) {
+export function resolveGitDir(cwd) {
+  const envDir = process.env.GIT_DIR;
+  if (envDir) return resolve(cwd, envDir);
+  const dotGit = resolve(cwd, ".git");
   try {
-    const out = execSync("git rev-parse --git-dir", {
-      cwd,
-      encoding: "utf8",
-    }).trim();
-    return resolve(cwd, out);
+    if (statSync(dotGit).isDirectory()) return dotGit;
+    const content = readFileSync(dotGit, "utf8").trim();
+    const prefix = "gitdir:";
+    if (content.startsWith(prefix)) {
+      return resolve(cwd, content.slice(prefix.length).trim());
+    }
   } catch {
-    return resolve(cwd, ".git");
+    return dotGit;
   }
+  return dotGit;
 }
 
 function stripTotal(s) {
@@ -80,7 +84,7 @@ export function runVerify({
   };
 }
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const out = {};
   for (const a of argv) {
     if (a === "--no-update") out.updateBaseline = false;
@@ -94,7 +98,7 @@ function parseArgs(argv) {
 const isMain = (() => {
   try {
     const me = fileURLToPath(import.meta.url);
-    return process.argv[1] && resolve(process.argv[1]) === me;
+    return Boolean(process.argv[1]) && resolve(process.argv[1]) === me;
   } catch {
     return false;
   }
@@ -128,13 +132,7 @@ if (isMain) {
     process.env.COVERAGE_NO_UPDATE !== "0" &&
     process.env.COVERAGE_NO_UPDATE !== "false";
   const updateBaseline =
-    args.updateBaseline === false
-      ? false
-      : noUpdateEnv
-        ? false
-        : baselineOverride
-          ? false
-          : true;
+    args.updateBaseline !== false && !noUpdateEnv && !baselineOverride;
 
   const result = runVerify({
     summaryPath,

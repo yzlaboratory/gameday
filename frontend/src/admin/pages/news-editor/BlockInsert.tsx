@@ -16,7 +16,7 @@ const options: { kind: NewsBlockKind; label: string; icon: keyof typeof Icons }[
   { kind: "lead", label: "Einleitung", icon: "Bold" },
 ];
 
-export default function BlockInsert({ visible, onToggle, onInsert }: Props) {
+export default function BlockInsert({ visible, onToggle, onInsert }: Readonly<Props>) {
   return (
     <div className="group relative flex h-3 items-center justify-center">
       <button

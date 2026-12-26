@@ -51,7 +51,7 @@ export function Pill({
   tone = "neutral",
   dot = true,
   className = "",
-}: PillProps) {
+}: Readonly<PillProps>) {
   const t = TONES[tone];
   return (
     <span

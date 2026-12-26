@@ -24,25 +24,15 @@ describe("KpiStrip", () => {
     expect(grid!.childElementCount).toBe(4);
   });
 
-  it("shows the news published count and composed subline", () => {
+  it.each([
+    ["Meldungen", "12", "+1 geplant · 2 Entwürfe"],
+    ["Aktive Sponsoren", "8", "1 pausiert · 3 archiviert"],
+    ["Vorstandsmitglieder", "7", "1 ohne Portrait"],
+  ])("shows the %s count and composed subline", (label, value, sub) => {
     const { getByText } = render(<KpiStrip {...baseProps} />);
-    expect(getByText("Meldungen")).toBeTruthy();
-    expect(getByText("12")).toBeTruthy();
-    expect(getByText("+1 geplant · 2 Entwürfe")).toBeTruthy();
-  });
-
-  it("shows the sponsor active count and paused/archived subline", () => {
-    const { getByText } = render(<KpiStrip {...baseProps} />);
-    expect(getByText("Aktive Sponsoren")).toBeTruthy();
-    expect(getByText("8")).toBeTruthy();
-    expect(getByText("1 pausiert · 3 archiviert")).toBeTruthy();
-  });
-
-  it("shows the vorstand active count and missing-portrait subline", () => {
-    const { getByText } = render(<KpiStrip {...baseProps} />);
-    expect(getByText("Vorstandsmitglieder")).toBeTruthy();
-    expect(getByText("7")).toBeTruthy();
-    expect(getByText("1 ohne Portrait")).toBeTruthy();
+    expect(getByText(label)).toBeTruthy();
+    expect(getByText(value)).toBeTruthy();
+    expect(getByText(sub)).toBeTruthy();
   });
 
   it("shows the 7-day page-view total and per-tab breakdown", () => {

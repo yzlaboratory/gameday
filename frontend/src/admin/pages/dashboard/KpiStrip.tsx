@@ -29,7 +29,7 @@ const TONE_VARS: Record<Tone, { color: string; glow: string }> = {
   tertiary: { color: "var(--tertiary)", glow: "oklch(0.58 0.22 330 / 0.22)" },
 };
 
-function KpiCard({ label, value, sub, tone, muted = false }: KpiCardProps) {
+function KpiCard({ label, value, sub, tone, muted = false }: Readonly<KpiCardProps>) {
   const t = TONE_VARS[tone];
   return (
     <Card padded={false} className="relative overflow-hidden p-5">
@@ -73,7 +73,7 @@ export interface KpiStripProps {
   views?: TabViewsKpi | null;
 }
 
-export function KpiStrip({ news, sponsors, vorstand, views }: KpiStripProps) {
+export function KpiStrip({ news, sponsors, vorstand, views }: Readonly<KpiStripProps>) {
   return (
     <div className="mb-8 grid grid-cols-4 gap-4">
       <KpiCard

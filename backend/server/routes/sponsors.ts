@@ -75,14 +75,14 @@ export default function sponsorRoutes(db: Db): Router {
   const schema = z.object({
     name: z.string().min(1).max(120),
     tagline: z.string().max(200).nullable().optional(),
-    linkUrl: z.string().url(),
+    linkUrl: z.url(),
     logoMediaId: z.number().int(),
     logoHasOwnBackground: z.boolean().default(false),
     cardPalette: z.enum(CARD_PALETTES),
     weight: z.number().int().min(1).max(100),
     status: z.enum(STATUSES),
-    activeFrom: z.string().datetime().nullable().optional(),
-    activeUntil: z.string().datetime().nullable().optional(),
+    activeFrom: z.iso.datetime().nullable().optional(),
+    activeUntil: z.iso.datetime().nullable().optional(),
     notes: z.string().max(2000).nullable().optional(),
   });
 
@@ -113,7 +113,7 @@ export default function sponsorRoutes(db: Db): Router {
         400,
         "bad_request",
         "Ungültige Eingabe.",
-        parsed.error.flatten().fieldErrors,
+        z.flattenError(parsed.error).fieldErrors,
       );
       return;
     }
@@ -175,7 +175,7 @@ export default function sponsorRoutes(db: Db): Router {
         400,
         "bad_request",
         "Ungültige Eingabe.",
-        parsed.error.flatten().fieldErrors,
+        z.flattenError(parsed.error).fieldErrors,
       );
       return;
     }

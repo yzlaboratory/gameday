@@ -18,6 +18,7 @@ import {
   sitemapXml,
   type HeroVariants,
   type NewsMetaRow,
+  type PageMeta,
   type SitemapRow,
 } from "./server/site-meta.ts";
 import { openDb, dbPath, mediaRoot } from "./server/db.ts";
@@ -43,6 +44,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const app = express();
 const PORT = process.env.PORT || 4321;
+app.disable("x-powered-by");
 
 fs.mkdirSync(path.dirname(dbPath()), { recursive: true });
 fs.mkdirSync(mediaRoot(), { recursive: true });
@@ -154,43 +156,54 @@ function loadNewsMeta(slug: string): {
   }
 }
 
-app.get("/{*splat}", (req, res) => {
-  if (path.extname(req.path)) {
-    res.status(404).type("text/plain").send("Not found");
-    return;
+function decodeSlug(rawSlug: string): string {
+  try {
+    return decodeURIComponent(rawSlug);
+  } catch {
+    return rawSlug;
   }
-  let meta;
-  let newsSlug: string | null = null;
-  const newsMatch = req.path.match(/^\/news\/([^/]+)\/?$/);
-  if (newsMatch) {
-    let slug = newsMatch[1];
-    try {
-      slug = decodeURIComponent(slug);
-    } catch {
-      slug = newsMatch[1];
-    }
-    newsSlug = slug;
-    const { news, heroVariants } = loadNewsMeta(slug);
-    meta = resolvePageMeta({ pathname: req.path, news, heroVariants });
-  } else {
-    meta = resolvePageMeta({ pathname: req.path });
+}
+
+function resolveRequestMeta(req: Request): {
+  meta: PageMeta | null;
+  newsSlug: string | null;
+} {
+  const newsMatch = /^\/news\/([^/]+)\/?$/.exec(req.path);
+  if (!newsMatch) {
+    return { meta: resolvePageMeta({ pathname: req.path }), newsSlug: null };
   }
-  let html = injectMeta(indexTemplate, meta);
-  const initialData: Record<string, unknown> = {};
+  const newsSlug = decodeSlug(newsMatch[1]);
+  const { news, heroVariants } = loadNewsMeta(newsSlug);
+  return {
+    meta: resolvePageMeta({ pathname: req.path, news, heroVariants }),
+    newsSlug,
+  };
+}
+
+function baseInitialData(meta: PageMeta | null): Record<string, unknown> {
+  const data: Record<string, unknown> = {};
   if (meta?.path !== undefined && !meta.path.startsWith("/admin")) {
-    initialData["/api/sponsors/public"] = listPublicSponsors(db);
+    data["/api/sponsors/public"] = listPublicSponsors(db);
   }
   if (meta?.path === "/" || meta?.path === "/Impressum") {
-    initialData["/api/vorstand/public"] = listPublicVorstand(db);
+    data["/api/vorstand/public"] = listPublicVorstand(db);
   }
   if (meta?.path === "/" || meta?.path === "/training") {
-    initialData["/api/training/public"] = publicTraining(db);
+    data["/api/training/public"] = publicTraining(db);
   }
+  return data;
+}
+
+function newsInitialData(
+  data: Record<string, unknown>,
+  meta: PageMeta | null,
+  newsSlug: string | null,
+): void {
   if (meta?.path === "/news") {
-    initialData["/api/news/public"] = listPublicNews(db);
+    data["/api/news/public"] = listPublicNews(db);
     const instagram = instagramFeed.peek();
     if (instagram !== null) {
-      initialData["/api/instagram"] = instagram;
+      data["/api/instagram"] = instagram;
     } else {
       void instagramFeed.load().catch(() => {});
     }
@@ -198,17 +211,43 @@ app.get("/{*splat}", (req, res) => {
   if (newsSlug) {
     const item = findPublicNews(db, newsSlug);
     if (item) {
-      initialData[`/api/news/public/${encodeURIComponent(item.slug)}`] = item;
+      data[`/api/news/public/${encodeURIComponent(item.slug)}`] = item;
     }
   }
+}
+
+function fupaInitialData(
+  data: Record<string, unknown>,
+  meta: PageMeta | null,
+): void {
   if (meta?.path === "/" || meta?.path === "/spiele") {
     const fixtures = peekFixtures();
-    if (fixtures) initialData["/api/fupa/fixtures"] = fixtures;
+    if (fixtures) data["/api/fupa/fixtures"] = fixtures;
   }
   if (meta?.path === "/") {
     const standings = peekStandings();
-    if (standings) initialData["/api/fupa/standings"] = standings;
+    if (standings) data["/api/fupa/standings"] = standings;
   }
+}
+
+function collectInitialData(
+  meta: PageMeta | null,
+  newsSlug: string | null,
+): Record<string, unknown> {
+  const data = baseInitialData(meta);
+  newsInitialData(data, meta, newsSlug);
+  fupaInitialData(data, meta);
+  return data;
+}
+
+app.get("/{*splat}", (req, res) => {
+  if (path.extname(req.path)) {
+    res.status(404).type("text/plain").send("Not found");
+    return;
+  }
+  const { meta, newsSlug } = resolveRequestMeta(req);
+  let html = injectMeta(indexTemplate, meta);
+  const initialData = collectInitialData(meta, newsSlug);
   if (Object.keys(initialData).length > 0) {
     html = injectInitialData(html, initialData);
   }

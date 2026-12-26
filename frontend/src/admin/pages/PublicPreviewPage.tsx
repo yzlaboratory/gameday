@@ -33,6 +33,15 @@ const DEVICE_GLYPH: Record<Device, string> = {
   mobile: "▯",
 };
 
+function newsDisabledReason(
+  latestLoaded: boolean,
+  latestSlug: string | null,
+): string | undefined {
+  if (!latestLoaded) return "Lade neueste Meldung …";
+  if (latestSlug) return undefined;
+  return "Keine veröffentlichten Meldungen — sobald eine Meldung live ist, kann sie hier vorgeschaut werden.";
+}
+
 export default function PublicPreviewPage() {
   const [latestSlug, setLatestSlug] = useState<string | null>(null);
   const [latestLoaded, setLatestLoaded] = useState(false);
@@ -63,11 +72,7 @@ export default function PublicPreviewPage() {
         label: "Meldung",
         path: latestSlug ? `/news/${latestSlug}` : null,
         display: latestSlug ? `/news/${latestSlug}` : "/news/…",
-        disabledReason: latestLoaded
-          ? latestSlug
-            ? undefined
-            : "Keine veröffentlichten Meldungen — sobald eine Meldung live ist, kann sie hier vorgeschaut werden."
-          : "Lade neueste Meldung …",
+        disabledReason: newsDisabledReason(latestLoaded, latestSlug),
       },
       { key: "training", label: "Training", path: "/training" },
       { key: "schedule", label: "Spielplan", path: "/spiele" },
@@ -123,6 +128,9 @@ export default function PublicPreviewPage() {
             {pages.map((p) => {
               const selected = p.key === activeKey;
               const disabled = p.path === null;
+              let tabColor = "var(--ink-2)";
+              if (selected) tabColor = "#fff";
+              else if (disabled) tabColor = "var(--ink-4)";
               return (
                 <button
                   key={p.key}
@@ -136,11 +144,7 @@ export default function PublicPreviewPage() {
                   className="cs-focus h-8 rounded-md px-3 text-[12.5px] font-medium"
                   style={{
                     background: selected ? "var(--primary)" : "transparent",
-                    color: selected
-                      ? "#fff"
-                      : disabled
-                        ? "var(--ink-4)"
-                        : "var(--ink-2)",
+                    color: tabColor,
                     boxShadow: selected ? "0 0 12px var(--glow)" : "none",
                     opacity: disabled ? 0.5 : 1,
                     cursor: disabled ? "not-allowed" : "pointer",

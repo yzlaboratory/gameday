@@ -5,7 +5,7 @@ interface Props {
   onUpdate: (patch: Partial<NewsBlock>) => void;
 }
 
-export default function BlockInspector({ block, onUpdate }: Props) {
+export default function BlockInspector({ block, onUpdate }: Readonly<Props>) {
   if (!block) {
     return (
       <div className="text-[12.5px]" style={{ color: "var(--ink-3)" }}>

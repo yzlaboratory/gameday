@@ -27,40 +27,44 @@ function envToken(env: Record<string, string | undefined>): string | null {
   return raw;
 }
 
+function pickTokenValue(parsed: {
+  access_token?: unknown;
+  token?: unknown;
+}): string | null {
+  if (typeof parsed.access_token === "string") return parsed.access_token;
+  if (typeof parsed.token === "string") return parsed.token;
+  return null;
+}
+
+function tokenFromJson(trimmed: string): string | null {
+  try {
+    const parsed = JSON.parse(trimmed) as {
+      access_token?: unknown;
+      token?: unknown;
+    };
+    const value = pickTokenValue(parsed);
+    if (!value) return null;
+    const token = value.trim();
+    return token && token !== PLACEHOLDER ? token : null;
+  } catch {
+    return null;
+  }
+}
+
 export function parseInstagramToken(
   secretString: string | null | undefined,
 ): string | null {
   if (!secretString) return null;
   const trimmed = secretString.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith("{")) {
-    try {
-      const parsed = JSON.parse(trimmed) as {
-        access_token?: unknown;
-        token?: unknown;
-      };
-      const value =
-        typeof parsed.access_token === "string"
-          ? parsed.access_token
-          : typeof parsed.token === "string"
-            ? parsed.token
-            : null;
-      if (!value) return null;
-      const token = value.trim();
-      return token && token !== PLACEHOLDER ? token : null;
-    } catch {
-      return null;
-    }
-  }
+  if (trimmed.startsWith("{")) return tokenFromJson(trimmed);
   return trimmed === PLACEHOLDER ? null : trimmed;
 }
 
 async function readSecretString(secretId: string): Promise<string | null> {
-  if (!secretsClient) {
-    secretsClient = new SecretsManagerClient({
-      region: process.env.AWS_REGION || "eu-central-1",
-    });
-  }
+  secretsClient ??= new SecretsManagerClient({
+    region: process.env.AWS_REGION || "eu-central-1",
+  });
   const result = await secretsClient.send(
     new GetSecretValueCommand({ SecretId: secretId }),
   );
@@ -87,8 +91,9 @@ export async function getInstagramToken(
 
   const now = options.now ?? Date.now;
   const ttlMs = options.ttlMs ?? DEFAULT_CACHE_TTL_MS;
-  if (cache && cache.key === secretId && now() < cache.expiresAt) {
-    return cache.token;
+  const freshCache = cache?.key === secretId ? cache : null;
+  if (freshCache && now() < freshCache.expiresAt) {
+    return freshCache.token;
   }
   if (inFlight) return inFlight;
 
@@ -109,7 +114,8 @@ export async function getInstagramToken(
     } catch (error) {
       console.error("Failed to read Instagram token secret:", error);
     }
-    if (cache && cache.key === secretId) return cache.token;
+    const fallbackCache = cache?.key === secretId ? cache : null;
+    if (fallbackCache) return fallbackCache.token;
     return envToken(env);
   };
 

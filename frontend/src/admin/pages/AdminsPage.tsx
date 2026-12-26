@@ -21,10 +21,10 @@ export default function AdminsPage() {
     setRows(await api.get<AdminRow[]>("/api/auth/admins"));
   }
   useEffect(() => {
-    load();
+    void load();
   }, []);
 
-  async function createAdmin(e: React.FormEvent) {
+  async function createAdmin(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     try {
@@ -35,9 +35,9 @@ export default function AdminsPage() {
       });
       setEmail("");
       setPassword("");
-      load();
-    } catch (e2) {
-      setError(e2 instanceof ApiError ? e2.message : "Fehler");
+      void load();
+    } catch (error_) {
+      setError(error_ instanceof ApiError ? error_.message : "Fehler");
     }
   }
 
@@ -47,8 +47,8 @@ export default function AdminsPage() {
         email: r.email,
       });
       setResetLink(`${window.location.origin}/admin/reset?token=${res.token}`);
-    } catch (e2) {
-      setError(e2 instanceof ApiError ? e2.message : "Fehler");
+    } catch (error_) {
+      setError(error_ instanceof ApiError ? error_.message : "Fehler");
     }
   }
 

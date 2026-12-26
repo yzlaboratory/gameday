@@ -19,13 +19,13 @@ export default function LoginPage() {
 
   const from = (loc.state as { from?: string } | null)?.from ?? "/admin/news";
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
     try {
       await login(email.trim().toLowerCase(), password);
-      nav(from, { replace: true });
+      void nav(from, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) setError(err.message);
       else setError("Anmeldung fehlgeschlagen.");

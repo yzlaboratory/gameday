@@ -16,7 +16,7 @@ export function Card({
   as: Tag = "div",
   padded = true,
   "data-testid": testId,
-}: CardProps) {
+}: Readonly<CardProps>) {
   return (
     <Tag
       className={`cs-card ${padded ? "p-5" : ""} ${className}`.trim()}

@@ -43,6 +43,12 @@ function toBanner(row: TrainingSettingsRow | undefined) {
   };
 }
 
+function badTimeRange(res: Response) {
+  return errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.", {
+    timeTo: ["Endzeit muss nach Startzeit liegen."],
+  });
+}
+
 export function publicTraining(db: Db) {
   const rows = db
     .prepare(
@@ -73,12 +79,6 @@ export default function trainingRoutes(db: Db): Router {
     visibility: z.enum(VISIBILITIES),
     status: z.enum(STATUSES),
   });
-
-  function badTimeRange(res: Response) {
-    return errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.", {
-      timeTo: ["Endzeit muss nach Startzeit liegen."],
-    });
-  }
 
   router.get("/", requireAuth, (req, res) => {
     const status =
@@ -111,7 +111,7 @@ export default function trainingRoutes(db: Db): Router {
         400,
         "bad_request",
         "Ungültige Eingabe.",
-        parsed.error.flatten().fieldErrors,
+        z.flattenError(parsed.error).fieldErrors,
       );
       return;
     }
@@ -166,12 +166,12 @@ export default function trainingRoutes(db: Db): Router {
         400,
         "bad_request",
         "Ungültige Eingabe.",
-        parsed.error.flatten().fieldErrors,
+        z.flattenError(parsed.error).fieldErrors,
       );
       return;
     }
     const trimmed = parsed.data.message?.trim();
-    const message = trimmed ? trimmed : null;
+    const message = trimmed || null;
     const now = new Date().toISOString();
     db.prepare(
       "UPDATE training_settings SET banner_message = ?, updated_at = ? WHERE id = 1",
@@ -205,7 +205,7 @@ export default function trainingRoutes(db: Db): Router {
         400,
         "bad_request",
         "Ungültige Eingabe.",
-        parsed.error.flatten().fieldErrors,
+        z.flattenError(parsed.error).fieldErrors,
       );
       return;
     }

@@ -48,7 +48,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    void (async () => {
       try {
         const [news, sponsors, vorstand] = await Promise.all([
           api.get<News[]>("/api/news"),
@@ -72,7 +72,8 @@ export default function DashboardPage() {
     api
       .get<{ days: number; counts: TabViewsKpi }>("/api/analytics/tabs")
       .then((res) => {
-        if (!cancelled && res && res.counts) setViews(res.counts);
+        const counts = res?.counts;
+        if (!cancelled && counts) setViews(counts);
       })
       .catch(() => {});
     return () => {

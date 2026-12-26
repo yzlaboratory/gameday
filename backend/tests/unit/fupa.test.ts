@@ -136,14 +136,14 @@ describe("FuPa lambda — standings", () => {
       }),
     );
     const first = JSON.parse((await handler({ rawPath: "/api/fupa/standings" })).body);
-    expect(first.standings.length).toBe(2);
+    expect(first.standings).toHaveLength(2);
     vi.advanceTimersByTime(2 * 60 * 60 * 1000);
     vi.stubGlobal(
       "fetch",
       vi.fn(() => Promise.resolve(jsonResponse({}, 500))),
     );
     const second = JSON.parse((await handler({ rawPath: "/api/fupa/standings" })).body);
-    expect(second.standings.length).toBe(2);
+    expect(second.standings).toHaveLength(2);
     expect(second.fetchedAt).toBe(first.fetchedAt);
   });
 });
@@ -231,5 +231,54 @@ describe("FuPa cached snapshots", () => {
     await handler({ rawPath: "/api/fupa/fixtures" });
     expect(peekStandings()?.competition.slug).toBe("bezirksliga-ill");
     expect(peekFixtures()?.fixtures).toEqual([]);
+  });
+});
+
+describe("FuPa fixture edge cases", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-01-01T12:00:00Z"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("handles string and unknown flags, neutral sides, and uses the cache on a second call", async () => {
+    const raw = [
+      { ...matchAt("2027-05-01T15:00:00+02:00", "cancelled", "PRE"), id: 1 },
+      { ...matchAt("2027-05-02T15:00:00+02:00", 123, "PRE"), id: 2 },
+      {
+        ...matchAt("2027-05-03T15:00:00+02:00", null, "PRE"),
+        id: 3,
+        homeTeam: { ...matchAt("2027-05-03T15:00:00+02:00").homeTeam, clubSlug: "other-home" },
+        awayTeam: { ...matchAt("2027-05-03T15:00:00+02:00").awayTeam, clubSlug: "other-away" },
+      },
+    ];
+    const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith("/v1/teams/sv-thalexweiler-m1"))
+        return Promise.resolve(jsonResponse(teamSeasonFixture));
+      if (url.includes("/matches?")) return Promise.resolve(jsonResponse(raw));
+      return Promise.resolve(jsonResponse({}, 500));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const first = JSON.parse((await handler({ rawPath: "/api/fupa/fixtures" })).body);
+    expect(first.fixtures.map((f: { id: number }) => f.id)).toEqual([2, 3]);
+    expect(first.fixtures[1].ourSide).toBeNull();
+    const callsAfterFirst = fetchMock.mock.calls.length;
+    const second = JSON.parse((await handler({ rawPath: "/api/fupa/fixtures" })).body);
+    expect(second.fixtures).toHaveLength(2);
+    expect(fetchMock.mock.calls).toHaveLength(callsAfterFirst);
+  });
+
+  it("falls back to a cached snapshot when upstream fails", async () => {
+    vi.setSystemTime(new Date("2027-06-01T12:00:00Z"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(jsonResponse({}, 500))),
+    );
+    const res = await handler({ rawPath: "/api/fupa/fixtures" });
+    expect(res.statusCode).toBe(200);
+    expect(Array.isArray(JSON.parse(res.body).fixtures)).toBe(true);
   });
 });

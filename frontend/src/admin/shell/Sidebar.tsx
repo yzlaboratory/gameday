@@ -58,10 +58,10 @@ const CONFIG_NAV: NavEntry[] = [
 function NavItem({
   entry,
   activePath,
-}: {
+}: Readonly<{
   entry: NavEntry;
   activePath: string;
-}) {
+}>) {
   const IconComponent = Icons[entry.icon];
   const active =
     entry.to !== undefined &&

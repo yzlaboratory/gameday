@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import * as Icons from "../../ui/Icons";
 import type { NewsBlock } from "../../types";
 
@@ -18,10 +18,37 @@ export default function BlockRow({
   onMove,
   onRemove,
   children,
-}: Props) {
+}: Readonly<Props>) {
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    function onClick(event: MouseEvent) {
+      const target = event.target as Element | null;
+      if (
+        target?.closest(
+          '[data-testid="block-move-up"], [data-testid="block-move-down"], [data-testid="block-remove"]',
+        )
+      ) {
+        return;
+      }
+      onActivate();
+    }
+    function onFocusIn() {
+      onActivate();
+    }
+    row.addEventListener("click", onClick);
+    row.addEventListener("focusin", onFocusIn);
+    return () => {
+      row.removeEventListener("click", onClick);
+      row.removeEventListener("focusin", onFocusIn);
+    };
+  }, [onActivate]);
+
   return (
     <div
-      onClick={onActivate}
+      ref={rowRef}
       className="group relative -mx-3 cursor-text rounded-md px-3 py-2"
       style={{
         background: active ? "oklch(0.62 0.22 290 / 0.05)" : "transparent",

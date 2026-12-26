@@ -37,7 +37,7 @@ interface Props {
   newsItems: NewsItem[] | null;
 }
 
-export default function NewsSection({ newsItems }: Props) {
+export default function NewsSection({ newsItems }: Readonly<Props>) {
   const items = (newsItems ?? []).slice(0, 6);
   return (
     <section className="news flex w-full flex-col">

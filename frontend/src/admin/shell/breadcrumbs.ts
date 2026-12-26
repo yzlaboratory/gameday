@@ -19,8 +19,7 @@ export function breadcrumbsFor(pathname: string): string[] {
   if (segments.length === 0) return [CLUB_SHORT];
 
   const crumbs: string[] = [];
-  for (let i = 0; i < segments.length; i++) {
-    const seg = segments[i];
+  for (const seg of segments) {
     const known = SEGMENT_LABELS[seg];
     if (known) {
       crumbs.push(known);

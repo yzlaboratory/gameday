@@ -19,7 +19,7 @@ export default function Newscard({
   date,
   image,
   path,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <Link
       to={"/news/" + path}

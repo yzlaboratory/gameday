@@ -93,11 +93,43 @@ const memCache: {
   fixtures: { payload: null, fetchedAt: 0 },
 };
 
-async function fupaGet<T>(path: string): Promise<T> {
-  const res = await fetch(`https://api.fupa.net${path}`, {
+const FUPA_API_ORIGIN = "https://api.fupa.net";
+const FUPA_PATH_RE = /^\/v1\/[A-Za-z0-9/_.%-]+$/;
+
+function isAllowedFupaUrl(url: URL): boolean {
+  return (
+    url.protocol === "https:" &&
+    url.hostname === "api.fupa.net" &&
+    url.origin === FUPA_API_ORIGIN &&
+    url.pathname.startsWith("/v1/") &&
+    !url.pathname.includes("..")
+  );
+}
+
+function buildFupaUrl(path: string, query?: Record<string, string>): URL {
+  if (!FUPA_PATH_RE.test(path) || path.includes("..")) {
+    throw new Error("Invalid FuPa API path");
+  }
+  const url = new URL(path, FUPA_API_ORIGIN);
+  if (!isAllowedFupaUrl(url)) {
+    throw new Error("Invalid FuPa API origin");
+  }
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      url.searchParams.set(key, value);
+    }
+  }
+  return url;
+}
+
+async function fupaGet<T>(url: URL): Promise<T> {
+  if (!isAllowedFupaUrl(url)) {
+    throw new Error("FuPa API origin not allowed");
+  }
+  const res = await fetch(url.toString(), {
     headers: { "User-Agent": UA, Accept: "application/json" },
   });
-  if (!res.ok) throw new Error(`FuPa ${path} → HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`FuPa ${url.pathname} → HTTP ${res.status}`);
   return (await res.json()) as T;
 }
 
@@ -164,6 +196,17 @@ function isLive(match: RawMatch, now: number): boolean {
   );
 }
 
+function ourSideFor(match: RawMatch): "home" | "away" | null {
+  if (match.homeTeam?.clubSlug === CLUB_SLUG) return "home";
+  if (match.awayTeam?.clubSlug === CLUB_SLUG) return "away";
+  return null;
+}
+
+function categoryFor(match: RawMatch): string {
+  if (match.round?.type === "cup") return "Pokal";
+  return "Liga";
+}
+
 function reshapeFixtures(raw: RawMatch[]) {
   const now = Date.now();
   return raw
@@ -185,20 +228,10 @@ function reshapeFixtures(raw: RawMatch[]) {
         clubSlug: m.awayTeam?.clubSlug,
         logo: proxiedLogoUrl(m.awayTeam?.image),
       },
-      ourSide:
-        m.homeTeam?.clubSlug === CLUB_SLUG
-          ? "home"
-          : m.awayTeam?.clubSlug === CLUB_SLUG
-            ? "away"
-            : null,
+      ourSide: ourSideFor(m),
       competition: m.round?.competitionSeason?.name ?? "",
       competitionShort: m.round?.competitionSeason?.shortName ?? "",
-      category:
-        m.round?.type === "league"
-          ? "Liga"
-          : m.round?.type === "cup"
-            ? "Pokal"
-            : "Liga",
+      category: categoryFor(m),
       live: isLive(m, now),
     }))
     .sort(
@@ -208,7 +241,9 @@ function reshapeFixtures(raw: RawMatch[]) {
 }
 
 async function fetchTeamSeason(): Promise<RawTeamSeason> {
-  return fupaGet<RawTeamSeason>(`/v1/teams/${TEAM_SLUG}`);
+  return fupaGet<RawTeamSeason>(
+    buildFupaUrl(`/v1/teams/${encodeURIComponent(TEAM_SLUG)}`),
+  );
 }
 
 async function fetchStandings(): Promise<StandingsPayload | null> {
@@ -221,7 +256,7 @@ async function fetchStandings(): Promise<StandingsPayload | null> {
     const competitionSlug = team?.competition?.slug;
     if (!competitionSlug) throw new Error("no competition slug on team");
     const raw = await fupaGet<RawStandingsResponse>(
-      `/v1/standings?competition=${encodeURIComponent(competitionSlug)}`,
+      buildFupaUrl("/v1/standings", { competition: competitionSlug }),
     );
     const payload: StandingsPayload = {
       fetchedAt: new Date().toISOString(),
@@ -247,10 +282,14 @@ async function fetchFixtures(): Promise<FixturesPayload | null> {
   }
   try {
     const team = await fetchTeamSeason();
-    const teamSeasonId = team?.id;
-    if (!teamSeasonId) throw new Error("no teamseason id");
+    const teamSeasonId = Number(team?.id);
+    if (!Number.isInteger(teamSeasonId) || teamSeasonId <= 0) {
+      throw new Error("no teamseason id");
+    }
     const raw = await fupaGet<RawMatch[]>(
-      `/v1/teams/${teamSeasonId}/matches?flavor=current`,
+      buildFupaUrl(`/v1/teams/${teamSeasonId}/matches`, {
+        flavor: "current",
+      }),
     );
     const payload: FixturesPayload = {
       fetchedAt: new Date().toISOString(),

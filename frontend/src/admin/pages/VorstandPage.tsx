@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -50,23 +50,25 @@ function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "··";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  return (parts[0][0] + (parts.at(-1)?.[0] ?? "")).toUpperCase();
 }
 
 function nameHue(name: string): number {
   let h = 0;
-  for (let i = 0; i < name.length; i++) {
-    h = (h * 31 + name.charCodeAt(i)) & 0xffffff;
+  for (const character of name) {
+    h = (h * 31 + (character.codePointAt(0) ?? 0)) & 0xffffff;
   }
   return h % 360;
 }
 
-function SortableCard(props: {
-  member: Vorstand;
-  onEdit: () => void;
-  onChangeStatus: (s: VorstandStatus) => void;
-  onHardDelete: () => void;
-}) {
+function SortableCard(
+  props: Readonly<{
+    member: Vorstand;
+    onEdit: () => void;
+    onChangeStatus: (s: VorstandStatus) => void;
+    onHardDelete: () => void;
+  }>,
+) {
   const { member, onEdit, onChangeStatus, onHardDelete } = props;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: member.id });
@@ -203,7 +205,7 @@ function SortableCard(props: {
   );
 }
 
-function AddCard({ onClick }: { onClick: () => void }) {
+function AddCard({ onClick }: Readonly<{ onClick: () => void }>) {
   return (
     <button
       type="button"
@@ -244,7 +246,7 @@ export default function VorstandPage() {
     setLoading(false);
   }
   useEffect(() => {
-    load();
+    void load();
   }, []);
 
   const sensors = useSensors(
@@ -279,13 +281,13 @@ export default function VorstandPage() {
         orderedIds: next.map((m) => m.id),
       });
     } catch {
-      load();
+      await load();
     }
   }
 
   async function changeStatus(m: Vorstand, status: VorstandStatus) {
     await api.patch(`/api/vorstand/${m.id}`, { status });
-    load();
+    await load();
   }
 
   async function hardDelete(m: Vorstand) {
@@ -294,7 +296,7 @@ export default function VorstandPage() {
     );
     if (typed !== m.name) return;
     await api.delete(`/api/vorstand/${m.id}`);
-    load();
+    await load();
   }
 
   return (
@@ -393,7 +395,7 @@ export default function VorstandPage() {
           onClose={() => setDialog(null)}
           onSaved={() => {
             setDialog(null);
-            load();
+            void load();
           }}
         />
       )}
@@ -401,11 +403,13 @@ export default function VorstandPage() {
   );
 }
 
-function VorstandDialog(props: {
-  initial: Vorstand | null;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function VorstandDialog(
+  props: Readonly<{
+    initial: Vorstand | null;
+    onClose: () => void;
+    onSaved: () => void;
+  }>,
+) {
   const { initial, onClose, onSaved } = props;
   const [name, setName] = useState(initial?.name ?? "");
   const [role, setRole] = useState(initial?.role ?? "");
@@ -419,8 +423,19 @@ function VorstandDialog(props: {
     initial?.portrait ?? null,
   );
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  async function onSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    function onClick(e: MouseEvent) {
+      if (e.target === dialog) onClose();
+    }
+    dialog.addEventListener("click", onClick);
+    return () => dialog.removeEventListener("click", onClick);
+  }, [onClose]);
+
+  async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     const payload = {
@@ -436,21 +451,33 @@ function VorstandDialog(props: {
       if (initial) await api.patch(`/api/vorstand/${initial.id}`, payload);
       else await api.post("/api/vorstand", payload);
       onSaved();
-    } catch (e2) {
-      if (e2 instanceof ApiError) setError(e2.message);
+    } catch (error_) {
+      if (error_ instanceof ApiError) setError(error_.message);
       else setError("Speichern fehlgeschlagen.");
     }
   }
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
+      open
+      aria-modal="true"
       className="admin-shell fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,.7)", backdropFilter: "blur(4px)" }}
-      onClick={onClose}
+      style={{
+        background: "rgba(0,0,0,.7)",
+        backdropFilter: "blur(4px)",
+        border: "none",
+        margin: 0,
+        width: "auto",
+        height: "auto",
+        maxWidth: "none",
+        maxHeight: "none",
+        color: "inherit",
+        font: "inherit",
+      }}
     >
       <form
         onSubmit={onSubmit}
-        onClick={(e) => e.stopPropagation()}
         className="cs-card w-full max-w-lg p-6 max-h-[90vh] overflow-auto"
       >
         <h2
@@ -584,6 +611,6 @@ function VorstandDialog(props: {
           </Button>
         </div>
       </form>
-    </div>
+    </dialog>
   );
 }

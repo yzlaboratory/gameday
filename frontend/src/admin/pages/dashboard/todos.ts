@@ -16,6 +16,62 @@ export interface TodoItem {
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
+const SPONSOR_EXPIRY_WINDOW_DAYS = 30;
+
+function draftTodo(n: News, nowMs: number): TodoItem | null {
+  if (n.status !== "draft") return null;
+  const updated = new Date(n.updatedAt).getTime();
+  const ageHours = (nowMs - updated) / HOUR;
+  if (ageHours < 24) return null;
+  return {
+    kind: "news-draft",
+    tag: "News",
+    label: n.title || "(ohne Titel)",
+    meta: `Entwurf seit ${Math.round(ageHours / 24)} T.`,
+    action: "Prüfen & veröffentlichen",
+    href: `/admin/news/${n.id}`,
+    tone: "accent",
+    rank: -ageHours,
+  };
+}
+
+function sponsorExpiryMeta(daysLeft: number): string {
+  if (daysLeft < 0) return `Vertrag abgelaufen vor ${Math.abs(daysLeft)} T.`;
+  if (daysLeft === 0) return "Vertrag läuft heute aus";
+  return `Vertrag läuft in ${daysLeft} T. aus`;
+}
+
+function sponsorTodo(s: Sponsor, nowMs: number): TodoItem | null {
+  if (s.status !== "active" || !s.activeUntil) return null;
+  const ends = new Date(s.activeUntil).getTime();
+  const daysLeft = Math.round((ends - nowMs) / DAY);
+  if (daysLeft > SPONSOR_EXPIRY_WINDOW_DAYS) return null;
+  return {
+    kind: "sponsor-expiring",
+    tag: "Sponsor",
+    label: s.name,
+    meta: sponsorExpiryMeta(daysLeft),
+    action: "Verlängern oder archivieren",
+    href: `/admin/sponsors/${s.id}`,
+    tone: "warn",
+    rank: daysLeft,
+  };
+}
+
+function portraitTodo(v: Vorstand): TodoItem | null {
+  if (v.status !== "active" || v.portrait) return null;
+  return {
+    kind: "vorstand-portrait",
+    tag: "Vorstand",
+    label: `Portrait für ${v.name} fehlt`,
+    meta: "Ein Platzhalter wird angezeigt",
+    action: "Hochladen",
+    href: `/admin/vorstand`,
+    tone: "tertiary",
+    rank: 100 + v.displayOrder,
+  };
+}
+
 export function deriveTodos(
   news: News[],
   sponsors: Sponsor[],
@@ -27,57 +83,18 @@ export function deriveTodos(
   const nowMs = now.getTime();
 
   for (const n of news) {
-    if (n.status !== "draft") continue;
-    const updated = new Date(n.updatedAt).getTime();
-    const ageHours = (nowMs - updated) / HOUR;
-    if (ageHours < 24) continue;
-    items.push({
-      kind: "news-draft",
-      tag: "News",
-      label: n.title || "(ohne Titel)",
-      meta: `Entwurf seit ${Math.round(ageHours / 24)} T.`,
-      action: "Prüfen & veröffentlichen",
-      href: `/admin/news/${n.id}`,
-      tone: "accent",
-      rank: -ageHours,
-    });
+    const item = draftTodo(n, nowMs);
+    if (item) items.push(item);
   }
 
   for (const s of sponsors) {
-    if (s.status !== "active" || !s.activeUntil) continue;
-    const ends = new Date(s.activeUntil).getTime();
-    const daysLeft = Math.round((ends - nowMs) / DAY);
-    if (daysLeft > 30) continue;
-    const meta =
-      daysLeft < 0
-        ? `Vertrag abgelaufen vor ${Math.abs(daysLeft)} T.`
-        : daysLeft === 0
-          ? "Vertrag läuft heute aus"
-          : `Vertrag läuft in ${daysLeft} T. aus`;
-    items.push({
-      kind: "sponsor-expiring",
-      tag: "Sponsor",
-      label: s.name,
-      meta,
-      action: "Verlängern oder archivieren",
-      href: `/admin/sponsors/${s.id}`,
-      tone: "warn",
-      rank: daysLeft,
-    });
+    const item = sponsorTodo(s, nowMs);
+    if (item) items.push(item);
   }
 
   for (const v of vorstand) {
-    if (v.status !== "active" || v.portrait) continue;
-    items.push({
-      kind: "vorstand-portrait",
-      tag: "Vorstand",
-      label: `Portrait für ${v.name} fehlt`,
-      meta: "Ein Platzhalter wird angezeigt",
-      action: "Hochladen",
-      href: `/admin/vorstand`,
-      tone: "tertiary",
-      rank: 100 + v.displayOrder,
-    });
+    const item = portraitTodo(v);
+    if (item) items.push(item);
   }
 
   items.sort((a, b) => a.rank - b.rank);

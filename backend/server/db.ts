@@ -28,7 +28,7 @@ function runMigrations(db: Db): void {
   const files = fs
     .readdirSync(schemaDir)
     .filter((f) => f.endsWith(".sql"))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   const appliedRows = db
     .prepare("SELECT name FROM schema_migrations")
     .all() as { name: string }[];

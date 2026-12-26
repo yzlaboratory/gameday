@@ -16,7 +16,7 @@ export default function ResetPage() {
   const [done, setDone] = useState(false);
   const nav = useNavigate();
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     if (password !== confirm) {
@@ -30,8 +30,12 @@ export default function ResetPage() {
       });
       setDone(true);
       setTimeout(() => nav("/admin/login", { replace: true }), 1500);
-    } catch (e2) {
-      setError(e2 instanceof ApiError ? e2.message : "Reset fehlgeschlagen.");
+    } catch (error_) {
+      setError(
+        error_ instanceof ApiError
+          ? error_.message
+          : "Reset fehlgeschlagen.",
+      );
     }
   }
 

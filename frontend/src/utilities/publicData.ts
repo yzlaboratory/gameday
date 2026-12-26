@@ -169,8 +169,7 @@ export function readInitialData<T>(url: string): T | null {
 }
 
 function readCachedJson<T>(url: string): T | null {
-  if (resolvedCache.has(url)) return resolvedCache.get(url) as T;
-  return readInitialData<T>(url);
+  return (resolvedCache.get(url) as T | undefined) ?? readInitialData<T>(url);
 }
 
 function setIfChanged<T>(
@@ -269,10 +268,9 @@ export interface PublicSocialItem {
 }
 
 export function usePublicInstagram(): PublicSocialItem[] | null {
-  const [data, setData] = useState<PublicSocialItem[] | null>(() => {
-    const cached = readCachedJson<PublicSocialItem[]>("/api/instagram");
-    return cached ? (Array.isArray(cached) ? cached : []) : null;
-  });
+  const [data, setData] = useState<PublicSocialItem[] | null>(() =>
+    readCachedJson<PublicSocialItem[]>("/api/instagram"),
+  );
   useEffect(() => {
     fetchJson<PublicSocialItem[]>("/api/instagram")
       .then((items) => setIfChanged(setData, Array.isArray(items) ? items : []))

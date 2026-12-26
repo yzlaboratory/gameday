@@ -141,6 +141,17 @@ describe("compileBlocksToHtml — edge cases", () => {
     const html = compileBlocksToHtml([{ kind: "paragraph", text: "" }]);
     expect(html).toBe("<p></p>");
   });
+
+  it("coerces primitive text values and ignores object values", () => {
+    expect(
+      compileBlocksToHtml([
+        { kind: "paragraph", text: 42 as any },
+        { kind: "paragraph", text: true as any },
+        { kind: "paragraph", text: 7n as any },
+        { kind: "paragraph", text: { nested: true } as any },
+      ]),
+    ).toBe("<p>42</p>\n<p>true</p>\n<p>7</p>\n<p></p>");
+  });
 });
 
 describe("htmlToBlocks — migration from legacy rich-text", () => {
@@ -211,6 +222,21 @@ describe("htmlToBlocks — migration from legacy rich-text", () => {
   it("skips empty block elements (does not emit empty paragraphs)", () => {
     const blocks = htmlToBlocks("<p></p><h2></h2><p>Text.</p>");
     expect(blocks).toEqual([{ kind: "paragraph", text: "Text." }]);
+  });
+
+  it("maps h3 headings to level 3", () => {
+    expect(htmlToBlocks("<h3>Klein</h3>")).toEqual([
+      { kind: "heading", level: 3, text: "Klein" },
+    ]);
+  });
+
+  it("keeps malformed angle brackets in plain text", () => {
+    expect(htmlToBlocks("<p>a < b</p>")).toEqual([
+      { kind: "paragraph", text: "a < b" },
+    ]);
+    expect(htmlToBlocks("<p>a <> b</p>")).toEqual([
+      { kind: "paragraph", text: "a <> b" },
+    ]);
   });
 });
 

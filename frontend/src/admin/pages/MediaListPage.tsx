@@ -35,7 +35,7 @@ interface KpiCardProps {
   sub: string;
 }
 
-function KpiCard({ label, value, sub }: KpiCardProps) {
+function KpiCard({ label, value, sub }: Readonly<KpiCardProps>) {
   return (
     <Card padded={false} className="p-4">
       <div className="caps text-[10.5px]" style={{ color: "var(--ink-3)" }}>
@@ -51,7 +51,7 @@ function KpiCard({ label, value, sub }: KpiCardProps) {
   );
 }
 
-function MediaThumb({ media }: { media: Media }) {
+function MediaThumb({ media }: Readonly<{ media: Media }>) {
   const url = thumbUrl(media);
   if (!url) {
     return (
@@ -84,7 +84,7 @@ interface GridProps extends ListProps {
   onUpload: () => void;
 }
 
-function UploadTile({ onClick }: { onClick: () => void }) {
+function UploadTile({ onClick }: Readonly<{ onClick: () => void }>) {
   return (
     <button
       type="button"
@@ -108,7 +108,7 @@ function UploadTile({ onClick }: { onClick: () => void }) {
   );
 }
 
-function Grid({ items, selectedId, onSelect, onUpload }: GridProps) {
+function Grid({ items, selectedId, onSelect, onUpload }: Readonly<GridProps>) {
   return (
     <div className="grid grid-cols-3 gap-3" data-testid="media-grid">
       <UploadTile onClick={onUpload} />
@@ -160,7 +160,7 @@ function Grid({ items, selectedId, onSelect, onUpload }: GridProps) {
   );
 }
 
-function List({ items, selectedId, onSelect }: ListProps) {
+function List({ items, selectedId, onSelect }: Readonly<ListProps>) {
   return (
     <Card padded={false}>
       <div
@@ -232,7 +232,7 @@ export default function MediaListPage() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    void (async () => {
       try {
         const data = await api.get<Media[]>("/api/media");
         if (!cancelled) setItems(data);
@@ -393,7 +393,7 @@ export default function MediaListPage() {
           </div>
         </div>
 
-        {loading ? (
+        {loading && (
           <div
             className="py-20 text-center text-[13px]"
             style={{ color: "var(--ink-3)" }}
@@ -401,7 +401,8 @@ export default function MediaListPage() {
           >
             Lade Mediathek…
           </div>
-        ) : visible.length === 0 ? (
+        )}
+        {!loading && visible.length === 0 && (
           <Card>
             <div className="caps text-[10px]" style={{ color: "var(--ink-3)" }}>
               {items.length === 0 ? "Leer" : "Keine Treffer"}
@@ -412,7 +413,8 @@ export default function MediaListPage() {
                 : "Kein Medium entspricht dem aktuellen Filter."}
             </p>
           </Card>
-        ) : (
+        )}
+        {!loading && visible.length > 0 && (
           <div
             className="grid gap-6"
             style={{ gridTemplateColumns: "1fr 340px" }}

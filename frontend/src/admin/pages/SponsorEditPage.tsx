@@ -5,6 +5,12 @@ import type { CardPalette, Media, Sponsor, SponsorStatus } from "../types";
 import MediaUploader from "../components/MediaUploader";
 import { Button, Card, PageHeader } from "../ui";
 
+const STATUS_LABEL: Record<SponsorStatus, string> = {
+  active: "Aktiv",
+  paused: "Pausiert",
+  archived: "Archiviert",
+};
+
 const PALETTES: Array<{
   key: CardPalette;
   label: string;
@@ -54,7 +60,7 @@ export default function SponsorEditPage() {
 
   useEffect(() => {
     if (!editing) return;
-    api.get<Sponsor[]>("/api/sponsors").then((all) => {
+    void api.get<Sponsor[]>("/api/sponsors").then((all) => {
       const s = all.find((x) => x.id === Number(id));
       if (!s) {
         setError("Sponsor nicht gefunden.");
@@ -76,7 +82,7 @@ export default function SponsorEditPage() {
     });
   }, [editing, id]);
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     if (!logo) {
@@ -99,9 +105,9 @@ export default function SponsorEditPage() {
     try {
       if (editing) await api.patch(`/api/sponsors/${id}`, payload);
       else await api.post("/api/sponsors", payload);
-      nav("/admin/sponsors");
-    } catch (e2) {
-      if (e2 instanceof ApiError) setError(e2.message);
+      void nav("/admin/sponsors");
+    } catch (error_) {
+      if (error_ instanceof ApiError) setError(error_.message);
       else setError("Speichern fehlgeschlagen.");
     }
   }
@@ -236,7 +242,7 @@ export default function SponsorEditPage() {
                   checked={logoHasOwnBackground}
                   onChange={(e) => setLogoHasOwnBackground(e.target.checked)}
                 />
-                Logo hat einen eigenen Hintergrund
+                <span>Logo hat einen eigenen Hintergrund</span>
               </label>
             </Card>
 
@@ -387,11 +393,7 @@ export default function SponsorEditPage() {
                       checked={status === s}
                       onChange={() => setStatus(s)}
                     />
-                    {s === "active"
-                      ? "Aktiv"
-                      : s === "paused"
-                        ? "Pausiert"
-                        : "Archiviert"}
+                    {STATUS_LABEL[s]}
                   </label>
                 ))}
               </fieldset>

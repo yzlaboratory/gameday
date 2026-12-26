@@ -14,7 +14,7 @@ export interface ActivityCardProps {
   now?: Date;
 }
 
-export function ActivityCard({ items, now }: ActivityCardProps) {
+export function ActivityCard({ items, now }: Readonly<ActivityCardProps>) {
   return (
     <Card padded={false}>
       <div className="rule-b flex items-center justify-between px-5 py-4">

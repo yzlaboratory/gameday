@@ -17,7 +17,7 @@ export default function MediaUploader({
   onChange,
   label = "Bild",
   helper,
-}: Props) {
+}: Readonly<Props>) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -33,8 +33,8 @@ export default function MediaUploader({
       form.append("file", file);
       const media = await api.upload<Media>("/api/media", form);
       onChange(media);
-    } catch (e2) {
-      if (e2 instanceof ApiError) setErr(e2.message);
+    } catch (error_) {
+      if (error_ instanceof ApiError) setErr(error_.message);
       else setErr("Upload fehlgeschlagen.");
     } finally {
       setBusy(false);
@@ -47,6 +47,9 @@ export default function MediaUploader({
     value?.variants["320w"] ||
     value?.variants["200w"] ||
     value?.variants.svg;
+  let uploadLabel = "Hochladen";
+  if (busy) uploadLabel = "Lädt…";
+  else if (value) uploadLabel = "Ersetzen";
 
   return (
     <div>
@@ -61,7 +64,7 @@ export default function MediaUploader({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label className="cursor-pointer rounded-sm border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm hover:bg-neutral-800">
-            {busy ? "Lädt…" : value ? "Ersetzen" : "Hochladen"}
+            {uploadLabel}
             <input
               type="file"
               className="hidden"

@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  isValidElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -23,13 +30,19 @@ interface Bounds {
 
 const IDLE_PAUSE_MS = 20000;
 
+function railItemKey(item: ReactNode): string {
+  if (isValidElement(item) && item.key !== null) return String(item.key);
+  if (typeof item === "string" || typeof item === "number") return String(item);
+  return "rail-item";
+}
+
 export default function CarouselRail({
   label,
   items,
   itemClassName,
   gridClassName,
   autoAdvanceMs,
-}: Props) {
+}: Readonly<Props>) {
   const railRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const cooldownRef = useRef<number | null>(null);
@@ -54,14 +67,14 @@ export default function CarouselRail({
     const rail = railRef.current;
     if (!rail) return;
     const style = getComputedStyle(rail);
-    const padLeft = parseFloat(style.paddingLeft) || 0;
-    const padRight = parseFloat(style.paddingRight) || 0;
+    const padLeft = Number.parseFloat(style.paddingLeft) || 0;
+    const padRight = Number.parseFloat(style.paddingRight) || 0;
     const contentWidth = Math.max(1, rail.clientWidth - padLeft - padRight);
     const firstItem = rail.querySelector<HTMLElement>("[data-rail-item]");
     const itemWidth = firstItem
       ? firstItem.getBoundingClientRect().width
       : contentWidth;
-    const gap = parseFloat(style.columnGap) || 0;
+    const gap = Number.parseFloat(style.columnGap) || 0;
     const step = Math.max(1, itemWidth + gap);
     const visible = Math.max(1, Math.round((contentWidth + gap) / step));
     const first = Math.min(
@@ -135,6 +148,34 @@ export default function CarouselRail({
   }, [expanded, measure, items.length]);
 
   useEffect(() => {
+    const rail = railRef.current;
+    if (expanded || !rail) return;
+    const handleFocus = () => setFocused(true);
+    const handleBlur = (event: FocusEvent) => {
+      if (!rail.contains(event.relatedTarget as Node | null)) {
+        setFocused(false);
+      }
+    };
+    const handleInteraction = () => startCooldown();
+    rail.addEventListener("scroll", measure);
+    rail.addEventListener("focusin", handleFocus);
+    rail.addEventListener("focusout", handleBlur);
+    rail.addEventListener("touchstart", handleInteraction, { passive: true });
+    rail.addEventListener("pointerdown", handleInteraction);
+    rail.addEventListener("wheel", handleInteraction, { passive: true });
+    rail.addEventListener("keydown", handleInteraction);
+    return () => {
+      rail.removeEventListener("scroll", measure);
+      rail.removeEventListener("focusin", handleFocus);
+      rail.removeEventListener("focusout", handleBlur);
+      rail.removeEventListener("touchstart", handleInteraction);
+      rail.removeEventListener("pointerdown", handleInteraction);
+      rail.removeEventListener("wheel", handleInteraction);
+      rail.removeEventListener("keydown", handleInteraction);
+    };
+  }, [expanded, measure, startCooldown]);
+
+  useEffect(() => {
     if (expanded || !autoAdvanceMs || reduceMotion) return;
     if (
       pausedByUser ||
@@ -157,8 +198,8 @@ export default function CarouselRail({
       const style = getComputedStyle(rail);
       const pageWidth =
         rail.clientWidth -
-        (parseFloat(style.paddingLeft) || 0) -
-        (parseFloat(style.paddingRight) || 0);
+        (Number.parseFloat(style.paddingLeft) || 0) -
+        (Number.parseFloat(style.paddingRight) || 0);
       rail.scrollBy({ left: pageWidth, behavior: "smooth" });
     }, autoAdvanceMs);
     return () => window.clearInterval(id);
@@ -180,8 +221,8 @@ export default function CarouselRail({
     const style = getComputedStyle(rail);
     const pageWidth =
       rail.clientWidth -
-      (parseFloat(style.paddingLeft) || 0) -
-      (parseFloat(style.paddingRight) || 0);
+      (Number.parseFloat(style.paddingLeft) || 0) -
+      (Number.parseFloat(style.paddingRight) || 0);
     rail.scrollBy({
       left: direction * pageWidth,
       behavior: reduceMotion ? "instant" : "smooth",
@@ -224,35 +265,23 @@ export default function CarouselRail({
           if (event.pointerType === "mouse") setHovered(false);
         }}
       >
-        <div
+        <section
           ref={railRef}
-          role="region"
           aria-label={label}
-          onScroll={measure}
-          onFocusCapture={() => setFocused(true)}
-          onBlurCapture={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-              setFocused(false);
-            }
-          }}
-          onTouchStart={startCooldown}
-          onPointerDown={startCooldown}
-          onWheel={startCooldown}
-          onKeyDown={startCooldown}
           className={`hidescrollbar flex w-full snap-x snap-mandatory scroll-pl-4 gap-3 overflow-x-auto px-4 pb-1 md:scroll-pl-20 md:gap-4 md:px-20 ${
             reduceMotion ? "" : "scroll-smooth"
           }`}
         >
-          {items.map((item, index) => (
+          {items.map((item) => (
             <div
-              key={index}
+              key={railItemKey(item)}
               data-rail-item
               className={`shrink-0 snap-start ${itemClassName}`}
             >
               {item}
             </div>
           ))}
-        </div>
+        </section>
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-3 px-4 md:px-20">

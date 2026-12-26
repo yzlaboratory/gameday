@@ -24,17 +24,20 @@ describe("Sidebar", () => {
     expect(getByText("svthalexweiler.de")).toBeInTheDocument();
   });
 
-  it("marks the current route active via NavLink", () => {
-    const { getByText } = renderAt("/admin/news");
-    const link = getByText("News").closest("a")!;
-    expect(link.className).toContain("active");
-  });
-
-  it("does NOT mark other routes active", () => {
-    const { getByText } = renderAt("/admin/news");
-    const sponsors = getByText("Sponsoren").closest("a")!;
-    expect(sponsors.className).not.toContain("active");
-  });
+  it.each([
+    ["/admin/news", "News", true],
+    ["/admin/news", "Sponsoren", false],
+    ["/admin/media", "Mediathek", true],
+    ["/admin/news/42", "News", true],
+  ] as const)(
+    "at %s marks %s active as %s",
+    (path, label, active) => {
+      const { getByText } = renderAt(path);
+      const link = getByText(label).closest("a")!;
+      if (active) expect(link.className).toContain("active");
+      else expect(link.className).not.toContain("active");
+    },
+  );
 
   describe.each(["Termine", "Mitglieder", "Einstellungen"])(
     '"%s" is disabled (feature not yet shipped)',
@@ -68,18 +71,6 @@ describe("Sidebar", () => {
     expect(sponsors.getAttribute("href")).toBe("/admin/sponsors");
     expect(admins.getAttribute("href")).toBe("/admin/admins");
     expect(publicPreview.getAttribute("href")).toBe("/admin/public");
-  });
-
-  it("marks Mediathek active at /admin/media", () => {
-    const { getByText } = renderAt("/admin/media");
-    const link = getByText("Mediathek").closest("a")!;
-    expect(link.className).toContain("active");
-  });
-
-  it("keeps nested edit paths marked under the parent section", () => {
-    const { getByText } = renderAt("/admin/news/42");
-    const link = getByText("News").closest("a")!;
-    expect(link.className).toContain("active");
   });
 
   it("marks Übersicht active only at /admin (strict, not prefix)", () => {

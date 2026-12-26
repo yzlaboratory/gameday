@@ -3,14 +3,11 @@ import { test, expect } from "./support/fixtures";
 import { getAdminCreds, loginViaForm } from "./support/admin";
 
 const creds = getAdminCreds();
+const hasAdminCredentials = creds !== null;
 
 test.describe("Admin login", () => {
-  test.skip(
-    !creds,
-    "requires PLAYWRIGHT_ADMIN_EMAIL / PLAYWRIGHT_ADMIN_PASSWORD",
-  );
-
-  test.beforeEach(async ({ context }) => {
+  test.beforeEach(async ({ context }, testInfo) => {
+    testInfo.skip(!hasAdminCredentials, "admin credentials not configured");
     await context.clearCookies();
   });
 
@@ -67,6 +64,7 @@ test.describe("Admin login", () => {
     await page.waitForURL((url) => new URL(url).pathname !== "/admin/login", {
       timeout: 10_000,
     });
+    expect(new URL(page.url()).pathname).not.toBe("/admin/login");
   });
 
   test("blocks submission when the password is empty (native validation)", async ({

@@ -43,7 +43,7 @@ export default function PublicationPanel({
   publishAt,
   onPublishAtChange,
   currentStatus,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <div className="space-y-3 p-5" data-testid="publication-panel">
       {currentStatus === "withdrawn" && (

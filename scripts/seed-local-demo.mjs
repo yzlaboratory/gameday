@@ -1,11 +1,21 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import { openDb } from "../backend/server/db.ts";
 
-const DB_PATH = process.env.DB_PATH ?? "/tmp/gameday-local/app.db";
-const MEDIA_ROOT = process.env.MEDIA_ROOT ?? "/tmp/gameday-local/media";
+let defaultRootDir = null;
+
+function defaultRoot() {
+  if (!defaultRootDir) {
+    defaultRootDir = fs.mkdtempSync(path.join(tmpdir(), "gameday-local-"));
+  }
+  return defaultRootDir;
+}
+
+const DB_PATH = process.env.DB_PATH ?? path.join(defaultRoot(), "app.db");
+const MEDIA_ROOT = process.env.MEDIA_ROOT ?? path.join(defaultRoot(), "media");
 const REPO = path.resolve(import.meta.dirname, "..");
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
@@ -32,9 +42,16 @@ function copyImage(srcRel, kind, ext) {
   return { uuid, ext, kind };
 }
 
+function mediaDirSegment(kind) {
+  if (kind === "sponsor") return "sponsors";
+  if (kind === "vorstand") return "vorstand";
+  return "news";
+}
+
 function insertMedia({ uuid, ext, kind }, mime) {
   const variants = {};
-  const base = `/media/${kind === "vorstand" ? "vorstand" : kind === "sponsor" ? "sponsors" : "news"}/${uuid}`;
+  const dirSeg = mediaDirSegment(kind);
+  const base = `/media/${dirSeg}/${uuid}`;
   if (ext === "svg") {
     variants.svg = `${base}/original.svg`;
   } else {
@@ -47,7 +64,6 @@ function insertMedia({ uuid, ext, kind }, mime) {
     variants["200w"] = `${base}/original.${ext}`;
     variants.fallbackJpg = `${base}/original.${ext}`;
   }
-  const dirSeg = kind === "vorstand" ? "vorstand" : kind === "sponsor" ? "sponsors" : "news";
   const now = new Date().toISOString();
   const info = db
     .prepare(
@@ -138,11 +154,23 @@ const newsItems = [
 
 const longHtml = `<p>Dies ist ein Demo-Artikel. Der Inhalt wird im Admin gepflegt und kann beliebig viele Absätze, Zwischenüberschriften und Listen enthalten.</p><h2>Hintergrund</h2><p>Hier stehen die Details zum Ereignis. Die Vereins-Website rendert diesen Block als typografisch sauberes Long-Read-Layout.</p><ul><li>Ein erster Punkt</li><li>Ein zweiter Punkt</li><li>Und ein dritter</li></ul><p>Mehr unter <a href="/">Startseite</a>.</p>`;
 
+function extensionForAsset(assetPath) {
+  if (assetPath.endsWith(".png")) return "png";
+  if (assetPath.endsWith(".svg")) return "svg";
+  return "jpeg";
+}
+
+function mimeForExtension(ext) {
+  if (ext === "png") return "image/png";
+  if (ext === "svg") return "image/svg+xml";
+  return "image/jpeg";
+}
+
 for (let i = 0; i < newsItems.length; i++) {
   const n = newsItems[i];
   const heroPath = newsImages[i % newsImages.length];
-  const ext = heroPath.endsWith(".png") ? "png" : heroPath.endsWith(".svg") ? "svg" : "jpeg";
-  const mime = ext === "png" ? "image/png" : ext === "svg" ? "image/svg+xml" : "image/jpeg";
+  const ext = extensionForAsset(heroPath);
+  const mime = mimeForExtension(ext);
   const f = copyImage(heroPath, "news", ext);
   const mediaId = insertMedia(f, mime);
   const publishAt = new Date(Date.now() - i * 86400000 * 5).toISOString();

@@ -14,7 +14,7 @@ export interface NewsMetaRow {
   hero_media_id?: number | null;
 }
 
-export type HeroVariants = Record<string, string> | null | undefined;
+export type HeroVariants = Record<string, string> | null;
 
 export interface PageMeta {
   path?: string;
@@ -80,9 +80,16 @@ const ARTICLE_NOT_FOUND_META: PageMeta = {
   robots: "noindex",
 };
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end -= 1;
+  return value.slice(0, end);
+}
+
 function normalizePath(pathname: string): string {
   if (!pathname) return "/";
-  const trimmed = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const trimmed =
+    pathname.length > 1 ? stripTrailingSlashes(pathname) : pathname;
   return trimmed.toLowerCase();
 }
 
@@ -146,7 +153,7 @@ export function resolvePageMeta({
     };
   }
 
-  const newsMatch = normalized.match(/^\/news\/([^/]+)$/);
+  const newsMatch = /^\/news\/([^/]+)$/.exec(normalized);
   if (newsMatch) {
     if (!news) return { ...ARTICLE_NOT_FOUND_META };
     return newsMeta(news, heroVariants, origin);
@@ -171,7 +178,7 @@ function replaceMetaContent(
   value: string,
 ): string {
   const pattern = new RegExp(
-    `(<meta\\s+${attr}="${key}"\\s+content=")[^"]*(")`,
+    String.raw`(<meta\s+${attr}="${key}"\s+content=")[^"]*(")`,
   );
   return html.replace(
     pattern,
@@ -211,8 +218,10 @@ export function injectMeta(
 
   const extra: string[] = [];
   if (url) {
-    extra.push(`<meta property="og:url" content="${escapeHtml(url)}" />`);
-    extra.push(`<link rel="canonical" href="${escapeHtml(url)}" />`);
+    extra.push(
+      `<meta property="og:url" content="${escapeHtml(url)}" />`,
+      `<link rel="canonical" href="${escapeHtml(url)}" />`,
+    );
   }
   if (meta.robots) {
     extra.push(

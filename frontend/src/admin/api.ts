@@ -47,16 +47,15 @@ async function request<T>(
   if (method !== "GET" && csrfToken) {
     headers["X-CSRF-Token"] = csrfToken;
   }
+  let requestBody: BodyInit | undefined;
+  if (body !== undefined) {
+    requestBody = body instanceof FormData ? body : JSON.stringify(body);
+  }
   const res = await fetch(path, {
     method,
     credentials: "same-origin",
     headers,
-    body:
-      body === undefined
-        ? undefined
-        : body instanceof FormData
-          ? body
-          : JSON.stringify(body),
+    body: requestBody,
     ...init,
   });
   const text = await res.text();

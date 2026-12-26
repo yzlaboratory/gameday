@@ -3,14 +3,11 @@ import { test, expect } from "./support/fixtures";
 import { getAdminCreds, loginViaForm } from "./support/admin";
 
 const creds = getAdminCreds();
+const hasAdminCredentials = creds !== null;
 
 test.describe("Admin news block editor", () => {
-  test.skip(
-    !creds,
-    "requires PLAYWRIGHT_ADMIN_EMAIL / PLAYWRIGHT_ADMIN_PASSWORD",
-  );
-
-  test.beforeEach(async ({ page, context }) => {
+  test.beforeEach(async ({ page, context }, testInfo) => {
+    testInfo.skip(!hasAdminCredentials, "admin credentials not configured");
     await context.clearCookies();
     await loginViaForm(page, creds!);
     await page.waitForURL((url) => new URL(url).pathname !== "/admin/login", {
@@ -77,7 +74,7 @@ test.describe("Admin news block editor", () => {
       void dialog.accept();
     });
     await page.goto("/admin/news");
-    const row = page.locator('[role="link"]', { hasText: title }).first();
+    const row = page.getByRole("link").filter({ hasText: title }).first();
     await row.locator('[aria-label="In Papierkorb verschieben"]').click({
       force: true,
     });

@@ -9,7 +9,13 @@ import {
 } from "../news-blocks.ts";
 import type { Db, NewsRow, PublicMedia } from "../types.ts";
 
-const STATUSES = ["draft", "scheduled", "published", "withdrawn", "deleted"];
+const STATUSES = new Set([
+  "draft",
+  "scheduled",
+  "published",
+  "withdrawn",
+  "deleted",
+]);
 
 function parseBlocks(raw: string | null): BlockInput[] {
   if (!raw) return [];
@@ -44,7 +50,7 @@ function collectMediaIds(blocks: unknown[]): number[] {
   const ids: number[] = [];
   for (const block of blocks) {
     const b = block as BlockInput | null | undefined;
-    if (b && b.kind === "image" && typeof b.mediaId === "number") {
+    if (b?.kind === "image" && typeof b.mediaId === "number") {
       ids.push(b.mediaId);
     }
   }
@@ -118,7 +124,7 @@ export default function newsRoutes(db: Db): Router {
     slug: z.string().min(1).max(160).optional(),
     heroMediaId: z.number().int().nullable().optional(),
     status: z.enum(["draft", "scheduled", "published", "withdrawn"]),
-    publishAt: z.string().datetime().nullable().optional(),
+    publishAt: z.iso.datetime().nullable().optional(),
   });
 
   const patchSchema = z.object({
@@ -129,7 +135,7 @@ export default function newsRoutes(db: Db): Router {
     slug: z.string().min(1).max(160).optional(),
     heroMediaId: z.number().int().nullable().optional(),
     status: z.enum(["draft", "scheduled", "published", "withdrawn"]).optional(),
-    publishAt: z.string().datetime().nullable().optional(),
+    publishAt: z.iso.datetime().nullable().optional(),
   });
 
   function compileFromBlocks(blocks: unknown[]): string {
@@ -154,7 +160,7 @@ export default function newsRoutes(db: Db): Router {
   router.get("/", requireAuth, (req, res) => {
     const status =
       typeof req.query.status === "string" ? req.query.status : null;
-    const filteredStatus = status && STATUSES.includes(status) ? status : null;
+    const filteredStatus = status && STATUSES.has(status) ? status : null;
     const where = filteredStatus
       ? "WHERE status = ?"
       : "WHERE status != 'deleted'";
@@ -199,7 +205,7 @@ export default function newsRoutes(db: Db): Router {
         400,
         "bad_request",
         "Ungültige Eingabe.",
-        parsed.error.flatten().fieldErrors,
+        z.flattenError(parsed.error).fieldErrors,
       );
       return;
     }
@@ -260,7 +266,7 @@ export default function newsRoutes(db: Db): Router {
         400,
         "bad_request",
         "Ungültige Eingabe.",
-        parsed.error.flatten().fieldErrors,
+        z.flattenError(parsed.error).fieldErrors,
       );
       return;
     }
@@ -275,8 +281,7 @@ export default function newsRoutes(db: Db): Router {
       return row.publish_at;
     })();
     const hasBlocks = d.blocks !== undefined;
-    const nextBlocks: unknown[] =
-      d.blocks !== undefined ? d.blocks : parseBlocks(row.blocks_json);
+    const nextBlocks: unknown[] = d.blocks ?? parseBlocks(row.blocks_json);
     const nextBlocksJson = hasBlocks
       ? JSON.stringify(d.blocks)
       : row.blocks_json;

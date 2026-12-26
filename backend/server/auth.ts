@@ -44,7 +44,7 @@ export function validatePassword(pw: unknown): string | null {
   return null;
 }
 
-export async function hashPassword(pw: string): Promise<string> {
+export function hashPassword(pw: string): Promise<string> {
   return argon2.hash(pw, ARGON2_OPTIONS);
 }
 

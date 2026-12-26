@@ -3,8 +3,14 @@
 import { spawn, spawnSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkdirSync, existsSync, readFileSync, rmSync } from "node:fs";
-import { homedir } from "node:os";
+import {
+  mkdirSync,
+  mkdtempSync,
+  existsSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { runE2eServer } from "./e2e-server-lifecycle.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -42,11 +48,13 @@ if (
 }
 
 const PORT = process.env.E2E_PORT ?? "4322";
-const E2E_DATA_DIR = process.env.E2E_DATA_DIR ?? "/tmp/gameday-e2e";
+const providedDataDir = process.env.E2E_DATA_DIR;
+const E2E_DATA_DIR =
+  providedDataDir ?? mkdtempSync(resolve(tmpdir(), "gameday-e2e-"));
 const dumpDir = resolve(repoRoot, "coverage", "raw", "server-e2e");
 const dataDir = resolve(E2E_DATA_DIR);
 
-if (existsSync(dataDir)) {
+if (providedDataDir && existsSync(dataDir)) {
   rmSync(dataDir, { recursive: true, force: true });
 }
 mkdirSync(resolve(dataDir, "media"), { recursive: true });
@@ -58,10 +66,18 @@ mkdirSync(dumpDir, { recursive: true });
 
 if (process.env.E2E_SKIP_BUILD !== "1") {
   console.log("[run-e2e] building SPA with sourcemaps for coverage...");
-  const build = spawnSync("npx", ["vite", "build", "--sourcemap=true"], {
-    cwd: repoRoot,
-    stdio: "inherit",
-  });
+  const build = spawnSync(
+    process.execPath,
+    [
+      resolve(repoRoot, "node_modules", "vite", "bin", "vite.js"),
+      "build",
+      "--sourcemap=true",
+    ],
+    {
+      cwd: repoRoot,
+      stdio: "inherit",
+    },
+  );
   if (build.status !== 0) {
     console.error(`[run-e2e] vite build failed (${build.status})`);
     process.exit(build.status ?? 1);
@@ -133,10 +149,13 @@ async function waitForReady() {
 
 async function runPlaywright() {
   return new Promise((resolvePromise, rejectPromise) => {
-    const args = ["playwright", "test"];
     const extra = process.argv.slice(2);
-    args.push(...extra);
-    const child = spawn("npx", args, {
+    const args = [
+      resolve(repoRoot, "node_modules", "@playwright", "test", "cli.js"),
+      "test",
+      ...extra,
+    ];
+    const child = spawn(process.execPath, args, {
       cwd: repoRoot,
       stdio: "inherit",
       env: {

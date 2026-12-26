@@ -31,11 +31,11 @@ function Row({
   label,
   value,
   mono = false,
-}: {
+}: Readonly<{
   label: string;
   value: string;
   mono?: boolean;
-}) {
+}>) {
   return (
     <div className="flex items-baseline gap-3 text-[12.5px]">
       <div className="w-[90px] shrink-0" style={{ color: "var(--ink-3)" }}>
@@ -51,7 +51,7 @@ function Row({
   );
 }
 
-export function DetailPanel({ selected, onDeleted }: Props) {
+export function DetailPanel({ selected, onDeleted }: Readonly<Props>) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

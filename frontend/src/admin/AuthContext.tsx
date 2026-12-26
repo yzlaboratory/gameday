@@ -21,7 +21,7 @@ function needsSessionCheck(pathname: string): boolean {
   );
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const { pathname } = useLocation();
   const shouldCheckSession = needsSessionCheck(pathname);
   const [admin, setAdmin] = useState<Admin | null>(null);

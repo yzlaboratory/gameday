@@ -14,7 +14,7 @@ export function PageHeader({
   subtitle,
   right,
   className = "",
-}: PageHeaderProps) {
+}: Readonly<PageHeaderProps>) {
   return (
     <div className={`px-10 pt-10 pb-6 ${className}`.trim()}>
       {eyebrow && (

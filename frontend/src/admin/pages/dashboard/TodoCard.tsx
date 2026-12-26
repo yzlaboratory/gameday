@@ -7,13 +7,15 @@ export interface TodoCardProps {
   items: TodoItem[];
 }
 
-export function TodoCard({ items }: TodoCardProps) {
+export function TodoCard({ items }: Readonly<TodoCardProps>) {
   const hasItems = items.length > 0;
-  const headline = hasItems
-    ? items.length === 1
-      ? "Eine Sache wartet auf dich"
-      : `${items.length} Dinge warten auf dich`
-    : "Alles erledigt";
+  let headline = "Alles erledigt";
+  if (hasItems) {
+    headline =
+      items.length === 1
+        ? "Eine Sache wartet auf dich"
+        : `${items.length} Dinge warten auf dich`;
+  }
 
   return (
     <Card padded={false}>

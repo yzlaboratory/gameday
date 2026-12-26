@@ -17,10 +17,16 @@ export default function Topbar() {
   const nav = useNavigate();
   const { pathname } = useLocation();
   const crumbs = breadcrumbsFor(pathname);
+  const seenCrumbs = new Map<string, number>();
+  const keyedCrumbs = crumbs.map((label) => {
+    const occurrence = (seenCrumbs.get(label) ?? 0) + 1;
+    seenCrumbs.set(label, occurrence);
+    return { key: `${pathname}:${label}:${occurrence}`, label };
+  });
 
   async function onLogout() {
     await logout();
-    nav("/admin/login", { replace: true });
+    void nav("/admin/login", { replace: true });
   }
 
   return (
@@ -36,8 +42,8 @@ export default function Topbar() {
         style={{ color: "var(--ink-3)" }}
         aria-label="Breadcrumb"
       >
-        {crumbs.map((c, i) => (
-          <Fragment key={i}>
+        {keyedCrumbs.map((crumb, i) => (
+          <Fragment key={crumb.key}>
             {i > 0 && (
               <span style={{ color: "var(--ink-4)" }} aria-hidden="true">
                 /
@@ -47,10 +53,10 @@ export default function Topbar() {
               className="truncate"
               style={{
                 color:
-                  i === crumbs.length - 1 ? "var(--ink)" : "var(--ink-3)",
+                  i === keyedCrumbs.length - 1 ? "var(--ink)" : "var(--ink-3)",
               }}
             >
-              {c}
+              {crumb.label}
             </span>
           </Fragment>
         ))}

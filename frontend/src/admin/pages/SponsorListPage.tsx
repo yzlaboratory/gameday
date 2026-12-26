@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import type { Sponsor, SponsorStatus } from "../types";
 import { Button, Card, PageHeader, Pill } from "../ui";
@@ -47,7 +47,7 @@ const SEGMENT_COLORS = [
   "var(--moss)",
 ];
 
-function WeightBar({ sponsors }: { sponsors: Sponsor[] }) {
+function WeightBar({ sponsors }: Readonly<{ sponsors: Sponsor[] }>) {
   const active = sponsors.filter((s) => s.status === "active");
   const total = active.reduce((sum, s) => sum + Math.max(0, s.weight), 0);
   if (total === 0 || active.length === 0) {
@@ -130,16 +130,16 @@ export default function SponsorListPage() {
   }
 
   useEffect(() => {
-    load(filter);
+    void load(filter);
   }, [filter]);
   useEffect(() => {
-    loadAll();
+    void loadAll();
   }, []);
 
   async function setStatus(s: Sponsor, status: SponsorStatus) {
     await api.patch(`/api/sponsors/${s.id}`, { status });
-    load(filter);
-    loadAll();
+    await load(filter);
+    await loadAll();
   }
 
   async function hardDelete(s: Sponsor) {
@@ -148,8 +148,8 @@ export default function SponsorListPage() {
     );
     if (typed !== s.name) return;
     await api.delete(`/api/sponsors/${s.id}`);
-    load(filter);
-    loadAll();
+    await load(filter);
+    await loadAll();
   }
 
   const visible = useMemo(() => {
@@ -278,14 +278,15 @@ export default function SponsorListPage() {
             <div className="px-4 py-2.5 text-right"></div>
           </div>
 
-          {loading ? (
+          {loading && (
             <div
               className="px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
             >
               Lade…
             </div>
-          ) : visible.length === 0 ? (
+          )}
+          {!loading && visible.length === 0 && (
             <div
               className="px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
@@ -294,24 +295,17 @@ export default function SponsorListPage() {
                 ? `Keine Treffer für „${search}".`
                 : "Keine Sponsoren."}
             </div>
-          ) : (
+          )}
+          {!loading && visible.length > 0 && (
             visible.map((s) => {
               const logo =
                 s.logo?.variants["400w"] ||
                 s.logo?.variants["200w"] ||
                 s.logo?.variants.svg;
               return (
-                <div
+                <Link
                   key={s.id}
-                  role="link"
-                  tabIndex={0}
-                  onClick={() => nav(`/admin/sponsors/${s.id}`)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      nav(`/admin/sponsors/${s.id}`);
-                    }
-                  }}
+                  to={`/admin/sponsors/${s.id}`}
                   className="row-hover group grid cs-focus cursor-pointer"
                   style={{
                     gridTemplateColumns: ROW_COLS,
@@ -365,7 +359,7 @@ export default function SponsorListPage() {
                         aria-label="Pausieren"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setStatus(s, "paused");
+                          void setStatus(s, "paused");
                         }}
                         className="cs-focus opacity-0 group-hover:opacity-100 transition px-2 py-1 rounded text-[11px]"
                         style={{
@@ -382,7 +376,7 @@ export default function SponsorListPage() {
                         aria-label="Aktivieren"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setStatus(s, "active");
+                          void setStatus(s, "active");
                         }}
                         className="cs-focus opacity-0 group-hover:opacity-100 transition px-2 py-1 rounded text-[11px]"
                         style={{
@@ -399,7 +393,7 @@ export default function SponsorListPage() {
                         aria-label="Endgültig löschen"
                         onClick={(e) => {
                           e.stopPropagation();
-                          hardDelete(s);
+                          void hardDelete(s);
                         }}
                         className="cs-focus opacity-0 group-hover:opacity-100 transition p-1 rounded"
                         style={{ color: "oklch(0.7 0.18 25)" }}
@@ -412,7 +406,7 @@ export default function SponsorListPage() {
                         aria-label="Archivieren"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setStatus(s, "archived");
+                          void setStatus(s, "archived");
                         }}
                         className="cs-focus opacity-0 group-hover:opacity-100 transition p-1 rounded"
                         style={{ color: "var(--ink-3)" }}
@@ -421,7 +415,7 @@ export default function SponsorListPage() {
                       </button>
                     )}
                   </div>
-                </div>
+                </Link>
               );
             })
           )}

@@ -69,8 +69,7 @@ export function newsSubline(k: NewsKpi): string {
 
 export function sponsorSubline(k: SponsorKpi): string {
   const bits: string[] = [];
-  bits.push(`${k.paused} pausiert`);
-  bits.push(`${k.archived} archiviert`);
+  bits.push(`${k.paused} pausiert`, `${k.archived} archiviert`);
   return bits.join(" · ");
 }
 

@@ -36,7 +36,7 @@ export interface RecentNewsCardProps {
   limit?: number;
 }
 
-export function RecentNewsCard({ news, limit = 5 }: RecentNewsCardProps) {
+export function RecentNewsCard({ news, limit = 5 }: Readonly<RecentNewsCardProps>) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
 
   const sorted = useMemo(

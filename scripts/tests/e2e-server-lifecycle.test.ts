@@ -197,6 +197,52 @@ describe("runE2eServer", () => {
     expect(existsSync(dumpDir)).toBe(true);
   });
 
+  it("requires a dumpDir and a task function", async () => {
+    const missingDump = await runE2eServer({
+      command: "node",
+      args: [],
+      dumpDir: "",
+      waitForReady: async () => {},
+      task: async () => ({ ok: true }),
+    });
+    expect(missingDump.exitCode).toBe(2);
+    expect(missingDump.error).toMatch(/dumpDir/i);
+
+    const missingTask = await runE2eServer({
+      command: "node",
+      args: [],
+      dumpDir: join(tmp, "dump"),
+      waitForReady: async () => {},
+    });
+    expect(missingTask.exitCode).toBe(2);
+    expect(missingTask.error).toMatch(/task/i);
+  });
+
+  it("uses the default readiness wait and reports a non-zero child exit code", async () => {
+    const dumpDir = join(tmp, "dump");
+    mkdirSync(dumpDir, { recursive: true });
+    const child = new FakeChild();
+
+    const promise = runE2eServer({
+      command: "node",
+      args: ["server.mjs"],
+      env: {},
+      dumpDir,
+      timeoutMs: 1000,
+      spawn: () => child as any,
+      task: async () => ({ ok: true }),
+    });
+
+    setTimeout(() => {
+      writeFileSync(join(dumpDir, "coverage-exit.json"), "{}");
+      child.emit("exit", 7, null);
+    }, 20);
+
+    const result = await promise;
+    expect(result.exitCode).toBe(7);
+    expect(result.error).toMatch(/code 7/);
+  });
+
   it("passes NODE_V8_COVERAGE in the child env equal to dumpDir", async () => {
     const dumpDir = join(tmp, "dump");
     mkdirSync(dumpDir, { recursive: true });

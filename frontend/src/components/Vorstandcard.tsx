@@ -23,7 +23,7 @@ export default function Vorstandcard({
   mail,
   phone,
   imageSrc,
-}: Props) {
+}: Readonly<Props>) {
   return (
     <article
       className="vorstandcard cs-tile group relative flex h-full w-full flex-col overflow-hidden"
