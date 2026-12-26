@@ -5,6 +5,7 @@ import {
   DEFAULT_DESCRIPTION,
   SITE_ORIGIN,
   escapeHtml,
+  injectInitialData,
   injectMeta,
   resolvePageMeta,
   sitemapXml,
@@ -181,6 +182,35 @@ describe("injectMeta", () => {
     expect(html).toContain('<title>Admin – SV Alemannia Thalexweiler</title>');
     expect(html).not.toContain('rel="canonical"');
     expect(html).toContain('<meta property="og:type" content="website" />');
+  });
+});
+
+describe("injectInitialData", () => {
+  it("embeds escaped JSON in a CSP-safe meta tag before the closing head", () => {
+    const html = injectInitialData(template, {
+      "/api/vorstand/public": [
+        { name: "A <B> & \"C\"", role: "Präsident" },
+      ],
+    });
+    const match = html.match(
+      /<meta name="gameday-initial-data" content="([^"]*)" \/>/,
+    );
+    expect(match).not.toBeNull();
+    expect(html).toContain("gameday-initial-data");
+    expect(html.indexOf("gameday-initial-data")).toBeLessThan(
+      html.indexOf("</head>"),
+    );
+    const decoded = match![1]
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&");
+    expect(JSON.parse(decoded)).toEqual({
+      "/api/vorstand/public": [
+        { name: "A <B> & \"C\"", role: "Präsident" },
+      ],
+    });
   });
 });
 

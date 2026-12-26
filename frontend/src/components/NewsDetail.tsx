@@ -1,5 +1,48 @@
 import { Link } from "react-router-dom";
+import Skeleton from "./Skeleton";
 import type { PublicNewsImage } from "../utilities/publicData";
+
+export function NewsDetailSkeleton() {
+  return (
+    <article
+      aria-busy="true"
+      data-testid="news-detail-skeleton"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-10 md:px-8 md:py-16"
+    >
+      <span className="sr-only">Artikel wird geladen …</span>
+      <div className="inline-flex w-fit items-center gap-1.5 text-[13px] font-medium">
+        <Skeleton className="h-[19.5px] w-32" />
+      </div>
+      <header className="flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-[20.5px] w-[88px] rounded-full" />
+          <Skeleton className="h-[18px] w-[72px]" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-[32.2px] w-5/6 md:h-[43.7px]" />
+          <Skeleton className="h-[32.2px] w-3/5 md:h-[43.7px]" />
+        </div>
+      </header>
+      <div
+        className="overflow-hidden rounded-xl"
+        style={{ border: "1px solid var(--rule)", background: "var(--paper-2)" }}
+      >
+        <div className="aspect-video w-full">
+          <Skeleton className="h-full w-full rounded-none" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-3">
+        {[100, 96, 92, 98, 84, 70].map((width, index) => (
+          <Skeleton
+            key={index}
+            className="h-[26.4px] md:h-[28.9px]"
+            style={{ width: `${width}%` }}
+          />
+        ))}
+      </div>
+    </article>
+  );
+}
 
 interface Props {
   title: string;

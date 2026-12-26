@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Skeleton from "./Skeleton";
 import Frontpageheader from "./Frontpageheader";
 import { formatDate } from "../utilities/format";
+import { readInitialData } from "../utilities/publicData";
 
 interface StandingRow {
   rank: number;
@@ -35,17 +36,48 @@ interface Props {
 }
 
 const HEAD_CLASS = "caps text-[11px]";
+const META_ROW_CLASS = "min-h-[37.5px] sm:min-h-[18.75px]";
+
+let cachedStandings: StandingsPayload | null =
+  readInitialData<StandingsPayload>("/api/fupa/standings");
+let standingsPromise: Promise<StandingsPayload> | null = null;
+
+function loadStandings(): Promise<StandingsPayload> {
+  if (!standingsPromise) {
+    standingsPromise = fetch("/api/fupa/standings")
+      .then((r) => {
+        if (!r.ok) throw new Error(`standings: ${r.status}`);
+        return r.json() as Promise<StandingsPayload>;
+      })
+      .then((d) => {
+        cachedStandings = d;
+        return d;
+      })
+      .catch((error) => {
+        standingsPromise = null;
+        throw error;
+      });
+  }
+  return standingsPromise;
+}
 
 export default function LeagueStandingsSection({ hideHeading = false }: Props) {
-  const [data, setData] = useState<StandingsPayload | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [data, setData] = useState<StandingsPayload | null>(cachedStandings);
+  const [loaded, setLoaded] = useState(cachedStandings !== null);
 
   useEffect(() => {
-    fetch("/api/fupa/standings")
-      .then((r) => r.json())
-      .then((d: StandingsPayload) => setData(d))
-      .catch(() => setData(null))
-      .finally(() => setLoaded(true));
+    let cancelled = false;
+    loadStandings()
+      .then((d) => {
+        if (!cancelled) setData(d);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const rows = data?.standings ?? [];
@@ -56,13 +88,13 @@ export default function LeagueStandingsSection({ hideHeading = false }: Props) {
       {!hideHeading && <Frontpageheader text="Tabelle" />}
 
       <div
-        className="px-6 text-[12.5px] md:px-20"
+        className={`px-6 text-[12.5px] md:px-20 ${META_ROW_CLASS}`}
         style={{ color: "var(--ink-3)" }}
       >
         {!loaded ? (
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Skeleton className="h-[19px] w-[190px]" />
-            <Skeleton className="h-[19px] w-[150px]" />
+          <span className="flex flex-col justify-center sm:flex-row sm:items-center sm:gap-x-3">
+            <Skeleton className="h-[18.75px] w-[190px]" />
+            <Skeleton className="h-[18.75px] w-[150px]" />
           </span>
         ) : (
           <>

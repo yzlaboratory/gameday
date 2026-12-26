@@ -1,10 +1,12 @@
 import Footer from "../components/Footer";
+import Skeleton from "../components/Skeleton";
 import { pageTitle, usePageTitle } from "../utilities/pageTitle";
 import { usePublicVorstand } from "../utilities/publicData";
 
 const CARD_CLASS = "cs-card flex flex-col gap-2 p-5";
 const HEADING_CLASS = "caps text-[11px]";
 const TEXT_CLASS = "text-[14px] leading-[1.6]";
+const VORSTAND_PLACEHOLDER_ROWS = Array.from({ length: 12 });
 
 export default function ImpressumPage() {
   usePageTitle(pageTitle("Impressum"));
@@ -47,10 +49,24 @@ export default function ImpressumPage() {
           </section>
 
           <section className={CARD_CLASS} style={{ color: "var(--ink-2)" }}>
-            <h2 className={HEADING_CLASS} style={{ color: "var(--ink-3)" }}>
+            <h2
+              className={`${HEADING_CLASS} md:min-h-[33px] lg:min-h-0`}
+              style={{ color: "var(--ink-3)" }}
+            >
               Vertretungsberechtigter Vorstand
             </h2>
-            {vorstand === null || vorstand.length === 0 ? (
+            {vorstand === null ? (
+              <ul
+                aria-hidden="true"
+                className="flex flex-col gap-1 text-[14px] leading-[1.6]"
+              >
+                {VORSTAND_PLACEHOLDER_ROWS.map((_, index) => (
+                  <li key={index}>
+                    <Skeleton className="h-[22.4px] w-full" />
+                  </li>
+                ))}
+              </ul>
+            ) : vorstand.length === 0 ? (
               <p className={TEXT_CLASS}>
                 Der Vorstand wird gerade aktualisiert.
               </p>

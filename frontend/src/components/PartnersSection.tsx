@@ -8,6 +8,10 @@ const ITEM_CLASS =
   "w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1.5rem)/3)] md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]";
 const GRID_CLASS =
   "grid w-full grid-cols-2 gap-3 px-4 sm:grid-cols-3 md:gap-4 md:px-20 lg:grid-cols-4";
+const CARD_TITLE_CLASS =
+  "font-display line-clamp-2 min-h-[2.5em] text-[14px] leading-tight md:text-[15px]";
+const CARD_TAGLINE_CLASS =
+  "line-clamp-2 min-h-[2.75em] text-[12px] leading-snug";
 
 const PARTNER_SKELETONS = Array.from({ length: 4 }).map((_, index) => (
   <div
@@ -18,8 +22,8 @@ const PARTNER_SKELETONS = Array.from({ length: 4 }).map((_, index) => (
       <Skeleton className="absolute inset-0 h-full w-full rounded-none" />
     </div>
     <div className="flex flex-1 flex-col gap-1 p-3 md:p-4">
-      <Skeleton className="h-[17px] w-3/4" />
-      <Skeleton className="h-[33px] w-1/2 md:h-[16.5px]" />
+      <Skeleton className="h-[35px] w-3/4 md:h-[37.5px]" />
+      <Skeleton className="h-[33px] w-1/2" />
     </div>
   </div>
 ));
@@ -68,17 +72,12 @@ export default function PartnersSection() {
         />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 md:p-4">
-        <h3 className="font-display text-[14px] leading-tight md:text-[15px]">
+        <h3 className={CARD_TITLE_CLASS} title={sponsor.Name}>
           {sponsor.Name}
         </h3>
-        {sponsor.Title && (
-          <p
-            className="text-[12px] leading-snug"
-            style={{ color: "var(--ink-3)" }}
-          >
-            {sponsor.Title}
-          </p>
-        )}
+        <p className={CARD_TAGLINE_CLASS} style={{ color: "var(--ink-3)" }}>
+          {sponsor.Title}
+        </p>
       </div>
     </a>
   ));

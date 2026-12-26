@@ -52,22 +52,19 @@ export default function SchedulePage() {
   const [loaded, setLoaded] = useState(initial !== null);
 
   useEffect(() => {
-    if (loaded) return;
     let cancelled = false;
     loadFixtures()
       .then((d) => {
         if (!cancelled) setData(d);
       })
-      .catch(() => {
-        if (!cancelled) setData(null);
-      })
+      .catch(() => {})
       .finally(() => {
         if (!cancelled) setLoaded(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [loaded]);
+  }, []);
 
   const byMonth = useMemo(() => {
     const fixtures = data?.fixtures ?? [];

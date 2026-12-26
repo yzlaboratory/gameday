@@ -264,6 +264,14 @@ async function fetchFixtures(): Promise<FixturesPayload | null> {
   }
 }
 
+export function peekFixtures(): FixturesPayload | null {
+  return memCache.fixtures.payload;
+}
+
+export function peekStandings(): StandingsPayload | null {
+  return memCache.standings.payload;
+}
+
 export async function handler(event?: {
   rawPath?: string;
   path?: string;

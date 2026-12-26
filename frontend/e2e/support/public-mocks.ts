@@ -125,6 +125,19 @@ export async function mockPublicData(
   const sponsors = opts.sponsors ?? makeSponsors();
   const vorstand = opts.vorstand ?? makeVorstand();
 
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") {
+      await route.continue();
+      return;
+    }
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      /<meta name="gameday-initial-data" content="[^"]*" \/>\n?/,
+      "",
+    );
+    await route.fulfill({ response, body });
+  });
+
   await page.route("**/api/news/public", async (route) => {
     await route.fulfill({
       status: 200,

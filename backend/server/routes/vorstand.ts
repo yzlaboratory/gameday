@@ -43,6 +43,15 @@ function loadPortrait(db: Db, id: number | null): PublicMedia | null {
   };
 }
 
+export function listPublicVorstand(db: Db) {
+  const rows = db
+    .prepare(
+      "SELECT * FROM vorstand WHERE status = 'active' ORDER BY display_order, id",
+    )
+    .all() as VorstandRow[];
+  return rows.map((r) => toPublic(r, loadPortrait(db, r.portrait_media_id)));
+}
+
 export default function vorstandRoutes(db: Db): Router {
   const router = express.Router();
 
@@ -74,14 +83,7 @@ export default function vorstandRoutes(db: Db): Router {
   });
 
   router.get("/public", (_req, res) => {
-    const rows = db
-      .prepare(
-        "SELECT * FROM vorstand WHERE status = 'active' ORDER BY display_order, id",
-      )
-      .all() as VorstandRow[];
-    res.json(
-      rows.map((r) => toPublic(r, loadPortrait(db, r.portrait_media_id))),
-    );
+    res.json(listPublicVorstand(db));
   });
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {

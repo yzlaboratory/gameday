@@ -4,10 +4,15 @@ import cookieParser from "cookie-parser";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
-import { handler as fupaHandler } from "./server/fupa.ts";
+import {
+  handler as fupaHandler,
+  peekFixtures,
+  peekStandings,
+} from "./server/fupa.ts";
 import fupaLogoRoutes from "./server/fupa-logo.ts";
 import {
   SITE_ORIGIN,
+  injectInitialData,
   injectMeta,
   resolvePageMeta,
   sitemapXml,
@@ -21,11 +26,17 @@ import { helmetMiddleware, sessionMiddleware } from "./server/middleware.ts";
 import analyticsRoutes from "./server/routes/analytics.ts";
 import authRoutes from "./server/routes/auth.ts";
 import mediaRoutes from "./server/routes/media.ts";
-import newsRoutes, { runPublishTick } from "./server/routes/news.ts";
-import sponsorRoutes from "./server/routes/sponsors.ts";
-import vorstandRoutes from "./server/routes/vorstand.ts";
-import trainingRoutes from "./server/routes/training.ts";
-import instagramRoutes from "./server/instagram.ts";
+import newsRoutes, {
+  findPublicNews,
+  listPublicNews,
+  runPublishTick,
+} from "./server/routes/news.ts";
+import sponsorRoutes, { listPublicSponsors } from "./server/routes/sponsors.ts";
+import vorstandRoutes, { listPublicVorstand } from "./server/routes/vorstand.ts";
+import trainingRoutes, { publicTraining } from "./server/routes/training.ts";
+import instagramRoutes, {
+  createInstagramFeedLoader,
+} from "./server/instagram.ts";
 import { redirectRoutes } from "./server/redirects.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -60,7 +71,8 @@ app.use("/api/news", newsRoutes(db));
 app.use("/api/sponsors", sponsorRoutes(db));
 app.use("/api/vorstand", vorstandRoutes(db));
 app.use("/api/training", trainingRoutes(db));
-app.use("/api/instagram", instagramRoutes());
+const instagramFeed = createInstagramFeedLoader();
+app.use("/api/instagram", instagramRoutes({}, instagramFeed));
 app.use("/api/fupa/logo", fupaLogoRoutes());
 
 async function callFupa(req: Request, res: Response): Promise<void> {
@@ -148,6 +160,7 @@ app.get("/{*splat}", (req, res) => {
     return;
   }
   let meta;
+  let newsSlug: string | null = null;
   const newsMatch = req.path.match(/^\/news\/([^/]+)\/?$/);
   if (newsMatch) {
     let slug = newsMatch[1];
@@ -156,13 +169,51 @@ app.get("/{*splat}", (req, res) => {
     } catch {
       slug = newsMatch[1];
     }
+    newsSlug = slug;
     const { news, heroVariants } = loadNewsMeta(slug);
     meta = resolvePageMeta({ pathname: req.path, news, heroVariants });
   } else {
     meta = resolvePageMeta({ pathname: req.path });
   }
+  let html = injectMeta(indexTemplate, meta);
+  const initialData: Record<string, unknown> = {};
+  if (meta?.path !== undefined && !meta.path.startsWith("/admin")) {
+    initialData["/api/sponsors/public"] = listPublicSponsors(db);
+  }
+  if (meta?.path === "/" || meta?.path === "/Impressum") {
+    initialData["/api/vorstand/public"] = listPublicVorstand(db);
+  }
+  if (meta?.path === "/" || meta?.path === "/training") {
+    initialData["/api/training/public"] = publicTraining(db);
+  }
+  if (meta?.path === "/news") {
+    initialData["/api/news/public"] = listPublicNews(db);
+    const instagram = instagramFeed.peek();
+    if (instagram !== null) {
+      initialData["/api/instagram"] = instagram;
+    } else {
+      void instagramFeed.load().catch(() => {});
+    }
+  }
+  if (newsSlug) {
+    const item = findPublicNews(db, newsSlug);
+    if (item) {
+      initialData[`/api/news/public/${encodeURIComponent(item.slug)}`] = item;
+    }
+  }
+  if (meta?.path === "/" || meta?.path === "/spiele") {
+    const fixtures = peekFixtures();
+    if (fixtures) initialData["/api/fupa/fixtures"] = fixtures;
+  }
+  if (meta?.path === "/") {
+    const standings = peekStandings();
+    if (standings) initialData["/api/fupa/standings"] = standings;
+  }
+  if (Object.keys(initialData).length > 0) {
+    html = injectInitialData(html, initialData);
+  }
   res.setHeader("Cache-Control", "no-cache");
-  res.type("html").send(injectMeta(indexTemplate, meta));
+  res.type("html").send(html);
 });
 
 setInterval(() => {

@@ -172,6 +172,67 @@ test.describe("SEO and delivery", () => {
     expect(requests.filter((u) => u.includes("/api/auth/me"))).toEqual([]);
   });
 
+  test("preloads only the two critical public font files and keeps Newsreader out of public CSS", async ({
+    request,
+  }) => {
+    const html = await (await request.get("/")).text();
+    const preloads = Array.from(
+      html.matchAll(
+        /<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin \/>/g,
+      ),
+    ).map((match) => match[1]);
+    expect(preloads).toHaveLength(2);
+    expect(preloads.some((href) => /\/Geist-latin-[^-/]+\.woff2$/.test(href))).toBe(
+      true,
+    );
+    expect(
+      preloads.some((href) => /\/GeistMono-latin-[^-/]+\.woff2$/.test(href)),
+    ).toBe(true);
+    expect(preloads.some((href) => href.includes("latin-ext"))).toBe(false);
+    const cssPath = html.match(/\/assets\/index-[^"]+\.css/)?.[0];
+    expect(cssPath).toBeTruthy();
+    const css = await (await request.get(cssPath!)).text();
+    expect(css).not.toContain("Newsreader-latin");
+    expect(css).not.toContain("Newsreader-Italic");
+    expect(css).toContain("Geist Fallback");
+    expect(css).toContain("Geist Mono Fallback");
+    expect(css).toContain("font-display:optional");
+  });
+
+  test("embeds initial data for local content and a warm Instagram cache", async ({
+    request,
+  }) => {
+    await request.get("/api/instagram");
+    const decode = (html: string) => {
+      const match = html.match(
+        /<meta name="gameday-initial-data" content="([^"]*)" \/>/,
+      );
+      expect(match).not.toBeNull();
+      const raw = match![1]
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&");
+      return JSON.parse(raw) as Record<string, unknown>;
+    };
+    const news = decode(await (await request.get("/news")).text());
+    expect(Array.isArray(news["/api/instagram"])).toBe(true);
+    expect(Array.isArray(news["/api/news/public"])).toBe(true);
+    expect(Array.isArray(news["/api/sponsors/public"])).toBe(true);
+    const home = decode(await (await request.get("/")).text());
+    expect(Array.isArray(home["/api/sponsors/public"])).toBe(true);
+    expect(Array.isArray(home["/api/vorstand/public"])).toBe(true);
+    expect(Array.isArray(home["/api/training/public"])).toBe(false);
+    expect(
+      (home["/api/training/public"] as { slots: unknown[] }).slots.length,
+    ).toBeGreaterThan(0);
+    const impressum = decode(await (await request.get("/Impressum")).text());
+    expect(Array.isArray(impressum["/api/vorstand/public"])).toBe(true);
+    const spiele = decode(await (await request.get("/spiele")).text());
+    expect(Array.isArray(spiele["/api/sponsors/public"])).toBe(true);
+  });
+
   test("compresses text responses and caches hashed assets immutably", async ({
     request,
   }) => {

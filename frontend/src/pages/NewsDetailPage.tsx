@@ -1,12 +1,12 @@
 import { Link, useParams } from "react-router-dom";
 import Footer from "../components/Footer";
-import NewsDetail from "../components/NewsDetail";
+import NewsDetail, { NewsDetailSkeleton } from "../components/NewsDetail";
 import { usePublicNewsBySlug } from "../utilities/publicData";
 import { formatDate } from "../utilities/format";
 import { CLUB_NAME, pageTitle, usePageTitle } from "../utilities/pageTitle";
 
 export default function NewsDetailPage() {
-  const { path } = useParams<{ path: string }>();
+  const { path = "" } = useParams<{ path: string }>();
   const data = usePublicNewsBySlug(path);
   usePageTitle(
     data === undefined
@@ -18,11 +18,11 @@ export default function NewsDetailPage() {
 
   if (data === undefined) {
     return (
-      <div
-        className="flex flex-1 items-center justify-center"
-        style={{ color: "var(--ink-3)" }}
-      >
-        <p className="text-[13px]">Artikel wird geladen …</p>
+      <div className="flex flex-1 flex-col justify-start overflow-auto">
+        <div className="flex w-full flex-col">
+          <NewsDetailSkeleton />
+          <Footer />
+        </div>
       </div>
     );
   }

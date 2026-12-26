@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { handler } from "../../server/fupa.ts";
+import {
+  handler,
+  peekFixtures,
+  peekStandings,
+} from "../../server/fupa.ts";
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -206,5 +210,26 @@ describe("FuPa lambda — fixtures", () => {
   it("unknown route returns 404", async () => {
     const res = await handler({ rawPath: "/api/fupa/unknown" });
     expect(res.statusCode).toBe(404);
+  });
+});
+
+describe("FuPa cached snapshots", () => {
+  it("exposes the last ingested standings and fixtures payloads", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url.endsWith("/v1/teams/sv-thalexweiler-m1"))
+          return Promise.resolve(jsonResponse(teamSeasonFixture));
+        if (url.includes("/v1/standings?"))
+          return Promise.resolve(jsonResponse(standingsFixture));
+        if (url.includes("/matches?"))
+          return Promise.resolve(jsonResponse([]));
+        return Promise.resolve(jsonResponse({}, 500));
+      }),
+    );
+    await handler({ rawPath: "/api/fupa/standings" });
+    await handler({ rawPath: "/api/fupa/fixtures" });
+    expect(peekStandings()?.competition.slug).toBe("bezirksliga-ill");
+    expect(peekFixtures()?.fixtures).toEqual([]);
   });
 });

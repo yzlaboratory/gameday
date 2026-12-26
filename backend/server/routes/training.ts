@@ -43,6 +43,23 @@ function toBanner(row: TrainingSettingsRow | undefined) {
   };
 }
 
+export function publicTraining(db: Db) {
+  const rows = db
+    .prepare(
+      "SELECT * FROM training_slots WHERE status = 'active' ORDER BY day, time_from, id",
+    )
+    .all() as TrainingSlotRow[];
+  const banner = db
+    .prepare(
+      "SELECT banner_message, updated_at FROM training_settings WHERE id = 1",
+    )
+    .get() as TrainingSettingsRow | undefined;
+  return {
+    slots: rows.map(toPublic),
+    banner: toBanner(banner),
+  };
+}
+
 export default function trainingRoutes(db: Db): Router {
   const router = express.Router();
 
@@ -83,20 +100,7 @@ export default function trainingRoutes(db: Db): Router {
   });
 
   router.get("/public", (_req, res) => {
-    const rows = db
-      .prepare(
-        "SELECT * FROM training_slots WHERE status = 'active' ORDER BY day, time_from, id",
-      )
-      .all() as TrainingSlotRow[];
-    const banner = db
-      .prepare(
-        "SELECT banner_message, updated_at FROM training_settings WHERE id = 1",
-      )
-      .get() as TrainingSettingsRow | undefined;
-    res.json({
-      slots: rows.map(toPublic),
-      banner: toBanner(banner),
-    });
+    res.json(publicTraining(db));
   });
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {

@@ -19,7 +19,7 @@ function NewscardSkeleton() {
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
         <div className="flex items-center gap-2">
-          <Skeleton className="h-[22px] w-[76px] rounded-full" />
+          <Skeleton className="h-[20.5px] w-[76px] rounded-full" />
           <Skeleton className="h-[18px] w-16" />
         </div>
         <div className="text-[19px] leading-[1.15] md:text-[21px]">

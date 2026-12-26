@@ -1,11 +1,9 @@
-import { useState } from "react";
 import Footer from "../components/Footer";
 import TrainingSection from "../components/TrainingSection";
 import { pageTitle, usePageTitle } from "../utilities/pageTitle";
 
 export default function TrainingPage() {
   usePageTitle(pageTitle("Training"));
-  const [loaded, setLoaded] = useState(false);
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
       <div className="mt-10 flex w-full flex-col gap-14 md:mt-16">
@@ -26,8 +24,8 @@ export default function TrainingPage() {
             beim Training vorbeikommen und Hallo sagen.
           </p>
         </header>
-        <TrainingSection hideHeading onLoaded={setLoaded} />
-        {loaded && <Footer />}
+        <TrainingSection hideHeading />
+        <Footer />
       </div>
     </div>
   );

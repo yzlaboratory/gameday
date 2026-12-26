@@ -225,6 +225,16 @@ export function injectMeta(
   return out;
 }
 
+export function injectInitialData(
+  html: string,
+  data: Record<string, unknown>,
+): string {
+  return html.replace(
+    "</head>",
+    `    <meta name="gameday-initial-data" content="${escapeHtml(JSON.stringify(data))}" />\n  </head>`,
+  );
+}
+
 export interface SitemapRow {
   slug: string;
   publish_at?: string | null;

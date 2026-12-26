@@ -1,13 +1,12 @@
-import { useEffect, useState } from "react";
 import Frontpageheader from "./Frontpageheader";
 import {
   slotsForDay,
   telHref,
   trainingDaysInOrder,
-  type SeasonalBanner,
   type TrainingSlot,
   type TrainingVisibility,
 } from "../data/training";
+import { usePublicTraining } from "../utilities/publicData";
 
 interface ChipSpec {
   bg: string;
@@ -36,11 +35,6 @@ const VISIBILITY_TONE: Record<TrainingVisibility, ChipSpec> = {
     dot: "var(--ink-3)",
   },
 };
-
-interface PublicResponse {
-  slots: TrainingSlot[];
-  banner: SeasonalBanner;
-}
 
 function VisibilityChip({ value }: { value: TrainingVisibility }) {
   const t = VISIBILITY_TONE[value];
@@ -101,37 +95,13 @@ function SlotCard({ slot }: { slot: TrainingSlot }) {
 
 interface Props {
   hideHeading?: boolean;
-  onLoaded?: (loaded: boolean) => void;
 }
 
-export default function TrainingSection({
-  hideHeading = false,
-  onLoaded,
-}: Props) {
-  const [slots, setSlots] = useState<TrainingSlot[]>([]);
-  const [banner, setBanner] = useState<SeasonalBanner>({ message: null });
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/training/public")
-      .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-      .then((data: PublicResponse) => {
-        if (cancelled) return;
-        setSlots(data.slots ?? []);
-        setBanner(data.banner ?? { message: null });
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) {
-          setLoaded(true);
-          onLoaded?.(true);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [onLoaded]);
+export default function TrainingSection({ hideHeading = false }: Props) {
+  const payload = usePublicTraining();
+  const loaded = payload !== null;
+  const slots = payload?.slots ?? [];
+  const banner = payload?.banner ?? { message: null };
 
   return (
     <section className="trainingsection flex w-full flex-col">

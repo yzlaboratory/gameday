@@ -116,21 +116,25 @@ async function fetchAllowedMedia(
   return response;
 }
 
-export default function instagramRoutes(
+export interface InstagramFeedLoader {
+  load: () => Promise<unknown[]>;
+  peek: () => unknown[] | null;
+}
+
+export function createInstagramFeedLoader(
   options: InstagramRouteOptions = {},
-): Router {
-  const router = express.Router();
+  cacheTtlMs = 5 * 60 * 1000,
+): InstagramFeedLoader {
   const getToken = options.getToken ?? getInstagramToken;
   const invalidateToken =
     options.invalidateToken ?? invalidateInstagramTokenCache;
+  let cached: { items: unknown[]; expiresAt: number } | null = null;
+  let inflight: Promise<unknown[]> | null = null;
 
-  router.get("/", async (_req, res) => {
+  async function fetchFeed(): Promise<unknown[]> {
     try {
       let token = await getToken();
-      if (!token) {
-        res.json([]);
-        return;
-      }
+      if (!token) return [];
 
       let list = await fetchMediaList(token);
       if (isAuthError(list.body)) {
@@ -146,10 +150,7 @@ export default function instagramRoutes(
       if (listData.error) {
         console.error("Instagram API error:", listData.error);
       }
-      if (!listData.data || !listData.data.length) {
-        res.json([]);
-        return;
-      }
+      if (!listData.data || !listData.data.length) return [];
 
       const details = await Promise.all(
         listData.data.map(async (item) => {
@@ -159,11 +160,42 @@ export default function instagramRoutes(
         }),
       );
 
-      res.json(details.map(rewriteMediaItem));
+      return details.map(rewriteMediaItem);
     } catch (error) {
       console.error("Instagram API error:", error);
-      res.json([]);
+      return [];
     }
+  }
+
+  return {
+    peek: () =>
+      cached && Date.now() < cached.expiresAt ? cached.items : null,
+    load: () => {
+      if (cached && Date.now() < cached.expiresAt) {
+        return Promise.resolve(cached.items);
+      }
+      if (inflight) return inflight;
+      inflight = fetchFeed()
+        .then((items) => {
+          cached = { items, expiresAt: Date.now() + cacheTtlMs };
+          return items;
+        })
+        .finally(() => {
+          inflight = null;
+        });
+      return inflight;
+    },
+  };
+}
+
+export default function instagramRoutes(
+  options: InstagramRouteOptions = {},
+  feed = createInstagramFeedLoader(options),
+): Router {
+  const router = express.Router();
+
+  router.get("/", async (_req, res) => {
+    res.json(await feed.load());
   });
 
   router.get("/media", async (req, res) => {

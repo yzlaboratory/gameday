@@ -1,7 +1,9 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import express from "express";
 import request from "supertest";
-import instagramRoutes from "../../server/instagram.ts";
+import instagramRoutes, {
+  createInstagramFeedLoader,
+} from "../../server/instagram.ts";
 import { resetInstagramTokenCache } from "../../server/instagram-token.ts";
 
 const originalToken = process.env.IG_ACCESS_TOKEN;
@@ -116,6 +118,51 @@ describe("GET /api/instagram", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("old-token");
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain("new-token");
+  });
+});
+
+describe("createInstagramFeedLoader", () => {
+  it("dedupes concurrent loads, serves cached items, and refreshes after the TTL", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-26T12:00:00Z"));
+    try {
+      let round = 0;
+      const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/media?")) {
+          round += 1;
+          return new Response(
+            JSON.stringify({ data: [{ id: `item-${round}` }] }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response(
+          JSON.stringify({ id: `item-${round}`, permalink: "https://ig/p" }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      });
+      vi.stubGlobal("fetch", fetchMock);
+      const feed = createInstagramFeedLoader(
+        { getToken: async () => "token", invalidateToken: vi.fn() },
+        60_000,
+      );
+
+      expect(feed.peek()).toBeNull();
+      const [first, second] = await Promise.all([feed.load(), feed.load()]);
+      expect(first).toEqual(second);
+      expect(feed.peek()).toEqual(first);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+
+      await feed.load();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+
+      vi.advanceTimersByTime(60_001);
+      expect(feed.peek()).toBeNull();
+      await feed.load();
+      expect(fetchMock).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

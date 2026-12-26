@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Skeleton from "./Skeleton";
 import Frontpageheader from "./Frontpageheader";
 import { formatKickoff, formatKickoffDay } from "../utilities/format";
+import { readInitialData } from "../utilities/publicData";
 
 export interface Fixture {
   id: number;
@@ -35,7 +36,8 @@ export interface FixturesPayload {
 const GRID_CLASS =
   "grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3";
 
-let cachedFixtures: FixturesPayload | null = null;
+let cachedFixtures: FixturesPayload | null =
+  readInitialData<FixturesPayload>("/api/fupa/fixtures");
 let fixturesPromise: Promise<FixturesPayload> | null = null;
 
 export function getCachedFixtures(): FixturesPayload | null {
@@ -233,22 +235,19 @@ export default function NextFixturesSection({
   const [loaded, setLoaded] = useState(initial !== null);
 
   useEffect(() => {
-    if (loaded) return;
     let cancelled = false;
     loadFixtures()
       .then((d) => {
         if (!cancelled) setData(d);
       })
-      .catch(() => {
-        if (!cancelled) setData(null);
-      })
+      .catch(() => {})
       .finally(() => {
         if (!cancelled) setLoaded(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [loaded]);
+  }, []);
 
   const fixtures = (data?.fixtures ?? []).slice(0, limit);
 

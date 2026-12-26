@@ -5,6 +5,7 @@ import { Button } from "../ui";
 import logo from "../../assets/logo.svg";
 import { CLUB_NAME } from "../shell/club";
 import "../../styles/admin.css";
+import "../../styles/admin-fonts.css";
 
 export default function ResetPage() {
   const [params] = useSearchParams();

@@ -2,6 +2,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./shell/Sidebar";
 import Topbar from "./shell/Topbar";
 import "../styles/admin.css";
+import "../styles/admin-fonts.css";
 
 export default function AdminLayout() {
   const { pathname } = useLocation();

@@ -78,6 +78,35 @@ function loadMediaMap(db: Db, ids: number[]): Map<number, PublicMedia> {
   );
 }
 
+export function listPublicNews(db: Db) {
+  const rows = db
+    .prepare(
+      "SELECT * FROM news WHERE status = 'published' AND (publish_at IS NULL OR publish_at <= ?) ORDER BY COALESCE(publish_at, created_at) DESC",
+    )
+    .all(new Date().toISOString()) as NewsRow[];
+  const mediaMap = loadMediaMap(
+    db,
+    rows
+      .filter((r) => r.hero_media_id)
+      .map((r) => r.hero_media_id as number),
+  );
+  return rows.map((r) => toPublic(r, mediaMap));
+}
+
+export function findPublicNews(db: Db, slug: string) {
+  const row = db
+    .prepare(
+      "SELECT * FROM news WHERE slug = ? AND status = 'published' AND (publish_at IS NULL OR publish_at <= ?)",
+    )
+    .get(slug, new Date().toISOString()) as NewsRow | undefined;
+  if (!row) return null;
+  const mediaMap = loadMediaMap(
+    db,
+    row.hero_media_id ? [row.hero_media_id] : [],
+  );
+  return toPublic(row, mediaMap);
+}
+
 export default function newsRoutes(db: Db): Router {
   const router = express.Router();
 
@@ -150,35 +179,16 @@ export default function newsRoutes(db: Db): Router {
   });
 
   router.get("/public", (_req, res) => {
-    const rows = db
-      .prepare(
-        "SELECT * FROM news WHERE status = 'published' AND (publish_at IS NULL OR publish_at <= ?) ORDER BY COALESCE(publish_at, created_at) DESC",
-      )
-      .all(new Date().toISOString()) as NewsRow[];
-    const mediaMap = loadMediaMap(
-      db,
-      rows
-        .filter((r) => r.hero_media_id)
-        .map((r) => r.hero_media_id as number),
-    );
-    res.json(rows.map((r) => toPublic(r, mediaMap)));
+    res.json(listPublicNews(db));
   });
 
   router.get("/public/:slug", (req, res) => {
-    const row = db
-      .prepare(
-        "SELECT * FROM news WHERE slug = ? AND status = 'published' AND (publish_at IS NULL OR publish_at <= ?)",
-      )
-      .get(req.params.slug, new Date().toISOString()) as NewsRow | undefined;
-    if (!row) {
+    const item = findPublicNews(db, req.params.slug);
+    if (!item) {
       errorEnvelope(res, 404, "not_found", "Beitrag nicht gefunden.");
       return;
     }
-    const mediaMap = loadMediaMap(
-      db,
-      row.hero_media_id ? [row.hero_media_id] : [],
-    );
-    res.json(toPublic(row, mediaMap));
+    res.json(item);
   });
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {

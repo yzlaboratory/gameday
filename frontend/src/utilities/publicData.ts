@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import logo from "../assets/logo.svg";
+import type { SeasonalBanner, TrainingSlot } from "../data/training";
 
 interface MediaPayload {
   id: number;
@@ -151,6 +152,35 @@ function toPublicVorstand(v: ServerVorstand): PublicVorstandMember {
 }
 
 const requestCache = new Map<string, Promise<unknown>>();
+const resolvedCache = new Map<string, unknown>();
+
+export function readInitialData<T>(url: string): T | null {
+  if (typeof document === "undefined") return null;
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="gameday-initial-data"]',
+  );
+  if (!meta?.content) return null;
+  try {
+    const data = JSON.parse(meta.content) as Record<string, unknown>;
+    return url in data ? (data[url] as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function readCachedJson<T>(url: string): T | null {
+  if (resolvedCache.has(url)) return resolvedCache.get(url) as T;
+  return readInitialData<T>(url);
+}
+
+function setIfChanged<T>(
+  setData: (updater: (current: T) => T) => void,
+  next: T,
+) {
+  setData((current) =>
+    JSON.stringify(current) === JSON.stringify(next) ? current : next,
+  );
+}
 
 function fetchJson<T>(url: string): Promise<T> {
   const cached = requestCache.get(url);
@@ -160,8 +190,13 @@ function fetchJson<T>(url: string): Promise<T> {
       if (!res.ok) throw new Error(`${url}: ${res.status}`);
       return res.json() as Promise<T>;
     })
+    .then((rows) => {
+      resolvedCache.set(url, rows);
+      return rows;
+    })
     .catch((error) => {
       requestCache.delete(url);
+      resolvedCache.delete(url);
       throw error;
     });
   requestCache.set(url, request);
@@ -169,49 +204,108 @@ function fetchJson<T>(url: string): Promise<T> {
 }
 
 export function usePublicNews(): PublicNewsItem[] | null {
-  const [data, setData] = useState<PublicNewsItem[] | null>(null);
+  const [data, setData] = useState<PublicNewsItem[] | null>(() => {
+    const rows = readCachedJson<ServerNews[]>("/api/news/public");
+    return rows ? rows.map(toPublicNews) : null;
+  });
   useEffect(() => {
     fetchJson<ServerNews[]>("/api/news/public")
-      .then((rows) => setData(rows.map(toPublicNews)))
-      .catch(() => setData([]));
+      .then((rows) => setIfChanged(setData, rows.map(toPublicNews)))
+      .catch(() => setData((current) => current ?? []));
   }, []);
   return data;
 }
 
 export function usePublicNewsBySlug(
-  slug: string | undefined,
+  slug: string,
 ): PublicNewsItem | null | undefined {
-  const [data, setData] = useState<PublicNewsItem | null | undefined>(
-    undefined,
-  );
+  const url = `/api/news/public/${encodeURIComponent(slug)}`;
+  const [data, setData] = useState<PublicNewsItem | null | undefined>(() => {
+    const cached = readCachedJson<ServerNews>(url);
+    return cached ? toPublicNews(cached) : undefined;
+  });
   useEffect(() => {
-    if (!slug) {
-      setData(null);
-      return;
-    }
-    fetchJson<ServerNews>(`/api/news/public/${encodeURIComponent(slug)}`)
-      .then((n) => setData(toPublicNews(n)))
-      .catch(() => setData(null));
-  }, [slug]);
+    fetchJson<ServerNews>(url)
+      .then((n) => setIfChanged(setData, toPublicNews(n)))
+      .catch(() => setData((current) => current ?? null));
+  }, [url]);
   return data;
 }
 
 export function usePublicSponsors(): PublicSponsor[] | null {
-  const [data, setData] = useState<PublicSponsor[] | null>(null);
+  const [data, setData] = useState<PublicSponsor[] | null>(() => {
+    const rows = readCachedJson<ServerSponsor[]>("/api/sponsors/public");
+    return rows ? rows.map(toPublicSponsor) : null;
+  });
   useEffect(() => {
     fetchJson<ServerSponsor[]>("/api/sponsors/public")
-      .then((rows) => setData(rows.map(toPublicSponsor)))
-      .catch(() => setData([]));
+      .then((rows) => setIfChanged(setData, rows.map(toPublicSponsor)))
+      .catch(() => setData((current) => current ?? []));
   }, []);
   return data;
 }
 
 export function usePublicVorstand(): PublicVorstandMember[] | null {
-  const [data, setData] = useState<PublicVorstandMember[] | null>(null);
+  const [data, setData] = useState<PublicVorstandMember[] | null>(() => {
+    const rows = readCachedJson<ServerVorstand[]>("/api/vorstand/public");
+    return rows ? rows.map(toPublicVorstand) : null;
+  });
   useEffect(() => {
     fetchJson<ServerVorstand[]>("/api/vorstand/public")
-      .then((rows) => setData(rows.map(toPublicVorstand)))
-      .catch(() => setData([]));
+      .then((rows) => setIfChanged(setData, rows.map(toPublicVorstand)))
+      .catch(() => setData((current) => current ?? []));
+  }, []);
+  return data;
+}
+
+export interface PublicSocialItem {
+  media_url: string;
+  caption: string;
+  permalink: string;
+  timestamp: string;
+  media_type: string;
+  media_product_type: string;
+  children?: { data: Array<{ media_url: string; media_type: string }> };
+}
+
+export function usePublicInstagram(): PublicSocialItem[] | null {
+  const [data, setData] = useState<PublicSocialItem[] | null>(() => {
+    const cached = readCachedJson<PublicSocialItem[]>("/api/instagram");
+    return cached ? (Array.isArray(cached) ? cached : []) : null;
+  });
+  useEffect(() => {
+    fetchJson<PublicSocialItem[]>("/api/instagram")
+      .then((items) => setIfChanged(setData, Array.isArray(items) ? items : []))
+      .catch(() => setData((current) => current ?? []));
+  }, []);
+  return data;
+}
+
+export interface PublicTrainingData {
+  slots: TrainingSlot[];
+  banner: SeasonalBanner;
+}
+
+function normalizeTraining(data: PublicTrainingData): PublicTrainingData {
+  return {
+    slots: data.slots ?? [],
+    banner: data.banner ?? { message: null },
+  };
+}
+
+export function usePublicTraining(): PublicTrainingData | null {
+  const [data, setData] = useState<PublicTrainingData | null>(() => {
+    const cached = readCachedJson<PublicTrainingData>("/api/training/public");
+    return cached ? normalizeTraining(cached) : null;
+  });
+  useEffect(() => {
+    fetchJson<PublicTrainingData>("/api/training/public")
+      .then((next) => setIfChanged(setData, normalizeTraining(next)))
+      .catch(() =>
+        setData(
+          (current) => current ?? { slots: [], banner: { message: null } },
+        ),
+      );
   }, []);
   return data;
 }

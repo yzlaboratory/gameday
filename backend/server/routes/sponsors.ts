@@ -54,6 +54,21 @@ function loadLogo(db: Db, id: number | null): PublicMedia | null {
   };
 }
 
+export function listPublicSponsors(db: Db) {
+  const now = new Date().toISOString();
+  const rows = db
+    .prepare(
+      `SELECT * FROM sponsors WHERE status = 'active'
+         AND (active_from IS NULL OR active_from <= ?)
+         AND (active_until IS NULL OR active_until > ?)
+       ORDER BY display_order, id`,
+    )
+    .all(now, now) as SponsorRow[];
+  return orderPublicSponsors(rows, new Date()).map((r) =>
+    toPublic(r, loadLogo(db, r.logo_media_id)),
+  );
+}
+
 export default function sponsorRoutes(db: Db): Router {
   const router = express.Router();
 
@@ -87,20 +102,7 @@ export default function sponsorRoutes(db: Db): Router {
   });
 
   router.get("/public", (_req, res) => {
-    const now = new Date().toISOString();
-    const rows = db
-      .prepare(
-        `SELECT * FROM sponsors WHERE status = 'active'
-           AND (active_from IS NULL OR active_from <= ?)
-           AND (active_until IS NULL OR active_until > ?)
-         ORDER BY display_order, id`,
-      )
-      .all(now, now) as SponsorRow[];
-    res.json(
-      orderPublicSponsors(rows, new Date()).map((r) =>
-        toPublic(r, loadLogo(db, r.logo_media_id)),
-      ),
-    );
+    res.json(listPublicSponsors(db));
   });
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {
