@@ -35,6 +35,32 @@ export interface FixturesPayload {
 const GRID_CLASS =
   "grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3";
 
+let cachedFixtures: FixturesPayload | null = null;
+let fixturesPromise: Promise<FixturesPayload> | null = null;
+
+export function getCachedFixtures(): FixturesPayload | null {
+  return cachedFixtures;
+}
+
+export function loadFixtures(): Promise<FixturesPayload> {
+  if (!fixturesPromise) {
+    fixturesPromise = fetch("/api/fupa/fixtures")
+      .then((r) => {
+        if (!r.ok) throw new Error(`fixtures: ${r.status}`);
+        return r.json() as Promise<FixturesPayload>;
+      })
+      .then((d) => {
+        cachedFixtures = d;
+        return d;
+      })
+      .catch((error) => {
+        fixturesPromise = null;
+        throw error;
+      });
+  }
+  return fixturesPromise;
+}
+
 export function FixtureCardSkeleton({
   featured = false,
 }: {
@@ -202,16 +228,27 @@ export default function NextFixturesSection({
   limit = 3,
   showAllLink = true,
 }: Props) {
-  const [data, setData] = useState<FixturesPayload | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const initial = getCachedFixtures();
+  const [data, setData] = useState<FixturesPayload | null>(initial);
+  const [loaded, setLoaded] = useState(initial !== null);
 
   useEffect(() => {
-    fetch("/api/fupa/fixtures")
-      .then((r) => r.json())
-      .then((d: FixturesPayload) => setData(d))
-      .catch(() => setData(null))
-      .finally(() => setLoaded(true));
-  }, []);
+    if (loaded) return;
+    let cancelled = false;
+    loadFixtures()
+      .then((d) => {
+        if (!cancelled) setData(d);
+      })
+      .catch(() => {
+        if (!cancelled) setData(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loaded]);
 
   const fixtures = (data?.fixtures ?? []).slice(0, limit);
 

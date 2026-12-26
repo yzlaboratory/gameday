@@ -1,12 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
 import Footer from "../components/Footer";
+import Skeleton from "../components/Skeleton";
 import {
   FixtureCard,
   FixtureCardSkeleton,
+  getCachedFixtures,
+  loadFixtures,
   type Fixture,
   type FixturesPayload,
 } from "../components/NextFixturesSection";
 import { pageTitle, usePageTitle } from "../utilities/pageTitle";
+
+const SKELETON_GROUPS = [1, 4, 4, 4].map((cardCount, groupIndex) => (
+  <section key={groupIndex} className="flex flex-col gap-4">
+    <div className="px-6 md:px-20">
+      <Skeleton className="h-[16.5px] w-24" />
+    </div>
+    <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3">
+      {Array.from({ length: cardCount }).map((_, index) => (
+        <FixtureCardSkeleton key={index} />
+      ))}
+    </div>
+  </section>
+));
 
 const MONTHS = [
   "Januar",
@@ -31,16 +47,27 @@ function monthKey(iso: string): string {
 
 export default function SchedulePage() {
   usePageTitle(pageTitle("Spiele"));
-  const [data, setData] = useState<FixturesPayload | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const initial = getCachedFixtures();
+  const [data, setData] = useState<FixturesPayload | null>(initial);
+  const [loaded, setLoaded] = useState(initial !== null);
 
   useEffect(() => {
-    fetch("/api/fupa/fixtures")
-      .then((r) => r.json())
-      .then((d: FixturesPayload) => setData(d))
-      .catch(() => setData(null))
-      .finally(() => setLoaded(true));
-  }, []);
+    if (loaded) return;
+    let cancelled = false;
+    loadFixtures()
+      .then((d) => {
+        if (!cancelled) setData(d);
+      })
+      .catch(() => {
+        if (!cancelled) setData(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loaded]);
 
   const byMonth = useMemo(() => {
     const fixtures = data?.fixtures ?? [];
@@ -64,13 +91,7 @@ export default function SchedulePage() {
           </h1>
         </header>
 
-        {!loaded && (
-          <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <FixtureCardSkeleton key={index} />
-            ))}
-          </div>
-        )}
+        {!loaded && SKELETON_GROUPS}
 
         {loaded && byMonth.length === 0 && (
           <p
@@ -97,7 +118,7 @@ export default function SchedulePage() {
           </section>
         ))}
 
-        {loaded && <Footer />}
+        <Footer />
       </div>
     </div>
   );

@@ -225,6 +225,14 @@ test.describe("FuPa standings + fixtures", () => {
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", "/spiele");
     });
+
+    test("reuses the homepage fixtures when navigating to /spiele", async ({
+      page,
+    }) => {
+      await page.getByRole("link", { name: /alle spiele/i }).click();
+      await expect(page).toHaveURL(/\/spiele$/);
+      await expect(page.locator(".fixturecard").first()).toBeVisible();
+    });
   });
 
   test.describe("/spiele page", () => {
@@ -269,6 +277,30 @@ test.describe("FuPa standings + fixtures", () => {
           fixtures: [],
         },
       });
+      await page.goto("/");
+      await expect(
+        page.getByText("Derzeit sind keine Spiele angesetzt."),
+      ).toBeVisible();
+    });
+
+    test("shows the empty state on /spiele when the fixtures request fails", async ({
+      page,
+    }) => {
+      await page.route("**/api/fupa/fixtures", (route) =>
+        route.fulfill({ status: 500, body: "{}" }),
+      );
+      await page.goto("/spiele");
+      await expect(
+        page.getByText("Derzeit sind keine Spiele angesetzt."),
+      ).toBeVisible();
+    });
+
+    test("shows the placeholder on the homepage when the fixtures request fails", async ({
+      page,
+    }) => {
+      await page.route("**/api/fupa/fixtures", (route) =>
+        route.fulfill({ status: 500, body: "{}" }),
+      );
       await page.goto("/");
       await expect(
         page.getByText("Derzeit sind keine Spiele angesetzt."),
