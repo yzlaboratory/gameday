@@ -15,21 +15,18 @@ function NewscardSkeleton() {
   return (
     <div className="cs-tile flex h-full w-full flex-col overflow-hidden">
       <div className="aspect-video w-full overflow-hidden">
-        <Skeleton className="h-full w-full" />
+        <Skeleton className="h-full w-full rounded-none" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
         <div className="flex items-center gap-2">
           <Skeleton className="h-[22px] w-[76px] rounded-full" />
-          <Skeleton className="h-3.5 w-16" />
+          <Skeleton className="h-[18px] w-16" />
         </div>
-        <div className="flex flex-col gap-1">
-          <Skeleton className="h-[22px] w-[90%]" />
-          <Skeleton className="h-[22px] w-[65%]" />
+        <div className="text-[19px] leading-[1.15] md:text-[21px]">
+          <Skeleton className="h-[2.3em] w-full" />
         </div>
-        <div className="flex flex-col gap-1">
-          <Skeleton className="h-[18px] w-full" />
-          <Skeleton className="h-[18px] w-full" />
-          <Skeleton className="h-[18px] w-[70%]" />
+        <div className="text-[13.5px] leading-[1.55]">
+          <Skeleton className="h-[4.65em] w-full" />
         </div>
       </div>
     </div>

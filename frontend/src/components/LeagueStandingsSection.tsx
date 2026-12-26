@@ -59,14 +59,23 @@ export default function LeagueStandingsSection({ hideHeading = false }: Props) {
         className="px-6 text-[12.5px] md:px-20"
         style={{ color: "var(--ink-3)" }}
       >
-        {competition && (
-          <span className="mr-3" style={{ color: "var(--ink-2)" }}>
-            {competition.name} · Saison {competition.season}
+        {!loaded ? (
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Skeleton className="h-[19px] w-[190px]" />
+            <Skeleton className="h-[19px] w-[150px]" />
           </span>
+        ) : (
+          <>
+            {competition && (
+              <span className="mr-3" style={{ color: "var(--ink-2)" }}>
+                {competition.name} · Saison {competition.season}
+              </span>
+            )}
+            <span>
+              zuletzt aktualisiert: {formatDate(data?.fetchedAt)}
+            </span>
+          </>
         )}
-        <span>
-          zuletzt aktualisiert: {formatDate(data?.fetchedAt)}
-        </span>
       </div>
 
       <div className="mt-4 w-full px-4 md:px-20">
@@ -101,36 +110,36 @@ export default function LeagueStandingsSection({ hideHeading = false }: Props) {
             </thead>
             <tbody>
               {!loaded &&
-                Array.from({ length: 10 }).map((_, i) => (
+                Array.from({ length: 16 }).map((_, i) => (
                   <tr
                     key={`sk-${i}`}
                     style={{ borderTop: "1px solid var(--rule)" }}
                   >
                     <td className="py-2.5 pr-1 pl-2">
-                      <Skeleton className="ml-auto h-4 w-4" />
+                      <Skeleton className="ml-auto h-5 w-4" />
                     </td>
                     <td className="py-2.5 pl-3">
-                      <Skeleton className="h-4 w-[140px]" />
+                      <Skeleton className="h-5 w-[140px]" />
                     </td>
                     <td className="py-2.5">
-                      <Skeleton className="mx-auto h-4 w-[18px]" />
+                      <Skeleton className="mx-auto h-5 w-[18px]" />
                     </td>
                     {Array.from({ length: 3 }).map((_, j) => (
                       <td
                         key={j}
                         className="hidden py-2.5 text-center md:table-cell"
                       >
-                        <Skeleton className="mx-auto h-4 w-[18px]" />
+                        <Skeleton className="mx-auto h-5 w-[18px]" />
                       </td>
                     ))}
                     <td className="hidden py-2.5 text-center md:table-cell">
-                      <Skeleton className="mx-auto h-4 w-10" />
+                      <Skeleton className="mx-auto h-5 w-10" />
                     </td>
                     <td className="py-2.5 text-center">
-                      <Skeleton className="mx-auto h-4 w-[26px]" />
+                      <Skeleton className="mx-auto h-5 w-[26px]" />
                     </td>
                     <td className="py-2.5 pr-3 text-right">
-                      <Skeleton className="ml-auto h-4 w-[18px]" />
+                      <Skeleton className="ml-auto h-5 w-[18px]" />
                     </td>
                   </tr>
                 ))}
@@ -165,7 +174,7 @@ export default function LeagueStandingsSection({ hideHeading = false }: Props) {
                     {row.rank}
                   </td>
                   <td className="py-2.5 pl-3">
-                    <span className="flex items-center gap-2">
+                    <span className="flex min-w-0 items-center gap-2">
                       {row.team.logo && (
                         <img
                           src={row.team.logo}
@@ -174,7 +183,9 @@ export default function LeagueStandingsSection({ hideHeading = false }: Props) {
                           loading="lazy"
                         />
                       )}
-                      <span>{row.team.name}</span>
+                      <span className="truncate" title={row.team.name}>
+                        {row.team.name}
+                      </span>
                     </span>
                   </td>
                   <td className="py-2.5 text-center font-mono">

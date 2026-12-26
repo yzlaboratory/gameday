@@ -41,27 +41,29 @@ export function FixtureCardSkeleton({
   featured?: boolean;
 }) {
   return (
-    <div className="cs-tile flex w-full flex-col gap-3 p-3 pb-6">
-      {featured && <Skeleton className="h-[21px] w-28 rounded-full" />}
-      <div className="flex items-center justify-between gap-2">
-        <Skeleton className="h-3.5 w-24" />
-        <Skeleton className="h-3.5 w-10" />
-      </div>
+    <div className="cs-tile relative flex w-full flex-col gap-3 p-4">
+      {featured && (
+        <Skeleton className="inline-flex h-[20.5px] w-28 rounded-full" />
+      )}
+      <header className="flex items-center justify-between gap-2 text-[12px]">
+        <Skeleton className="h-[18px] w-24" />
+        <Skeleton className="h-[18px] w-10" />
+      </header>
       <div className="flex flex-col gap-2.5">
         {[0, 1].map((row) => (
           <div key={row} className="flex items-center gap-3">
             <Skeleton className="h-6 w-6 shrink-0 rounded-full" />
             <Skeleton
-              className="h-3.5"
+              className="h-[21px]"
               style={{ width: row === 0 ? "55%" : "70%" }}
             />
           </div>
         ))}
       </div>
-      <div className="rule-t flex items-center justify-between gap-2 pt-3">
-        <Skeleton className="h-[22px] w-[58px] rounded-md" />
-        <Skeleton className="h-3.5 w-24" />
-      </div>
+      <footer className="rule-t flex items-center justify-between gap-2 pt-3 text-[12px]">
+        <Skeleton className="h-[22.5px] w-[58px] rounded-md" />
+        <Skeleton className="h-[18px] w-24" />
+      </footer>
     </div>
   );
 }

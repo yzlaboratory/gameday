@@ -1,5 +1,6 @@
 import Frontpageheader from "./Frontpageheader";
 import CarouselRail from "./CarouselRail";
+import Skeleton from "./Skeleton";
 import Vorstandcard from "./Vorstandcard";
 import { usePublicVorstand } from "../utilities/publicData";
 
@@ -8,9 +9,41 @@ const ITEM_CLASS =
 const GRID_CLASS =
   "grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3 xl:grid-cols-4";
 
+const VORSTAND_SKELETONS = Array.from({ length: 4 }).map((_, index) => (
+  <div
+    key={index}
+    className="cs-tile group relative flex h-full w-full flex-col overflow-hidden"
+  >
+    <div className="aspect-square w-full overflow-hidden">
+      <Skeleton className="h-full w-full rounded-none" />
+    </div>
+    <div className="flex flex-col gap-2 p-4">
+      <Skeleton className="h-[18.4px] w-3/5" />
+      <Skeleton className="h-[16.5px] w-2/5" />
+      <div className="mt-1 flex flex-col gap-1">
+        <Skeleton className="h-[18px] w-4/5" />
+        <Skeleton className="h-[18px] w-1/2" />
+      </div>
+    </div>
+  </div>
+));
+
 export default function VorstandSection() {
   const members = usePublicVorstand();
-  if (members === null) return null;
+
+  if (members === null) {
+    return (
+      <section className="vorstand flex w-full flex-col">
+        <Frontpageheader text="Vorstand" />
+        <CarouselRail
+          label="Vorstand"
+          items={VORSTAND_SKELETONS}
+          itemClassName={ITEM_CLASS}
+          gridClassName={GRID_CLASS}
+        />
+      </section>
+    );
+  }
 
   const cards = members.map((member) => (
     <Vorstandcard

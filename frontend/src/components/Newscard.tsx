@@ -71,14 +71,14 @@ export default function Newscard({
         </div>
 
         <h3
-          className="font-display text-[19px] leading-[1.15] md:text-[21px]"
+          className="font-display line-clamp-2 min-h-[2.3em] text-[19px] leading-[1.15] md:text-[21px]"
           style={{ letterSpacing: "-0.012em", color: "var(--ink)" }}
         >
           {title}
         </h3>
 
         <p
-          className="line-clamp-3 text-[13.5px] leading-[1.55]"
+          className="line-clamp-3 min-h-[4.65em] text-[13.5px] leading-[1.55]"
           style={{ color: "var(--ink-2)" }}
         >
           {description}

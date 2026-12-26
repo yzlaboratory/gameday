@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Frontpageheader from "./Frontpageheader";
+import Skeleton from "./Skeleton";
 import Socialcard from "./Socialcard";
 import iglogo from "../assets/instagramwhite.svg";
 
@@ -53,6 +54,24 @@ function InstagramFollowCard() {
   );
 }
 
+function InstagramFollowCardSkeleton() {
+  return (
+    <div className="w-full px-4 md:px-20">
+      <div className="cs-tile flex w-fit max-w-full flex-col gap-3 p-5">
+        <span className="flex items-center gap-2.5">
+          <Skeleton className="h-8 w-8 rounded-full" />
+          <Skeleton className="h-[24px] w-[190px] max-w-[50vw]" />
+        </span>
+        <span className="flex flex-col gap-1 text-[13px] leading-[1.55]">
+          <Skeleton className="h-[1.55em] w-[330px] max-w-[70vw] md:w-[430px]" />
+          <Skeleton className="h-[1.55em] w-[220px] max-w-[60vw] md:hidden" />
+        </span>
+        <Skeleton className="h-[19.5px] w-[160px]" />
+      </div>
+    </div>
+  );
+}
+
 export default function SocialsSection() {
   const [items, setItems] = useState<SocialItem[] | null>(null);
 
@@ -77,6 +96,7 @@ export default function SocialsSection() {
   return (
     <section className="socials flex w-full flex-col">
       <Frontpageheader text="Instagram" />
+      {items === null && <InstagramFollowCardSkeleton />}
       {items !== null && posts.length === 0 && <InstagramFollowCard />}
       {posts.length > 0 && (
         <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3">

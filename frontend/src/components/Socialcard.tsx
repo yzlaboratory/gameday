@@ -88,7 +88,7 @@ export default function Socialcard({
           </span>
         </div>
         <p
-          className="line-clamp-3 text-[13.5px] leading-[1.55]"
+          className="line-clamp-3 min-h-[4.65em] text-[13.5px] leading-[1.55]"
           style={{ color: "var(--ink-2)" }}
         >
           {caption}
