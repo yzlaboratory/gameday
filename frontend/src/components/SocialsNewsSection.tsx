@@ -3,11 +3,30 @@ import Newscard from "./Newscard";
 import NewscardSkeleton from "./NewscardSkeleton";
 import Socialcard from "./Socialcard";
 import iglogo from "../assets/instagramwhite.svg";
-import { usePublicInstagram, usePublicNews } from "../utilities/publicData";
+import {
+  usePublicInstagram,
+  usePublicNews,
+  type PublicSocialItem,
+} from "../utilities/publicData";
 
 const INSTAGRAM_URL = "https://www.instagram.com/sgthalexweileraschbach/";
 const SOCIAL_LIMIT = 4;
+const SEPARATE_SOCIAL_LIMIT = 5;
 const NEWS_LIMIT = 6;
+
+function SocialPostCard({ item }: Readonly<{ item: PublicSocialItem }>) {
+  return (
+    <Socialcard
+      imageUrl={item.media_url}
+      caption={item.caption}
+      permalink={item.permalink}
+      timestamp={item.timestamp}
+      type={item.media_type}
+    >
+      {item.children}
+    </Socialcard>
+  );
+}
 
 function InstagramFollowCard() {
   return (
@@ -54,23 +73,11 @@ export default function SocialsNewsSection({
 }: Readonly<Props>) {
   const items = usePublicInstagram();
   const news = usePublicNews();
-  const posts = (items ?? []).slice(0, SOCIAL_LIMIT);
+  const allPosts = items ?? [];
   const latestNews = news?.[0] ?? null;
 
-  const socialCards = posts.map((item, index) => (
-    <Socialcard
-      key={item.permalink || `social-${index}`}
-      imageUrl={item.media_url}
-      caption={item.caption}
-      permalink={item.permalink}
-      timestamp={item.timestamp}
-      type={item.media_type}
-    >
-      {item.children}
-    </Socialcard>
-  ));
-
   if (layout === "separate") {
+    const posts = allPosts.slice(0, SEPARATE_SOCIAL_LIMIT);
     return (
       <section className="socials-news flex w-full flex-col gap-12 md:gap-16">
         <div className="socials flex w-full flex-col">
@@ -82,7 +89,18 @@ export default function SocialsNewsSection({
           )}
           {posts.length > 0 && (
             <div className="grid w-full grid-cols-2 gap-4 px-4 md:px-20 lg:grid-cols-4 xl:grid-cols-5">
-              {socialCards}
+              {posts.map((item, index) => (
+                <div
+                  key={item.permalink || `social-${index}`}
+                  className={
+                    index === SEPARATE_SOCIAL_LIMIT - 1
+                      ? "hidden min-w-0 xl:block"
+                      : "min-w-0"
+                  }
+                >
+                  <SocialPostCard item={item} />
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -121,6 +139,8 @@ export default function SocialsNewsSection({
     );
   }
 
+  const posts = allPosts.slice(0, SOCIAL_LIMIT);
+
   return (
     <section className="socials-news flex w-full flex-col">
       <div className="grid w-full grid-cols-2 gap-4 px-4 md:px-20 lg:grid-cols-4 xl:grid-cols-5">
@@ -129,7 +149,12 @@ export default function SocialsNewsSection({
           {posts.length === 0 && <InstagramFollowCard />}
           {posts.length > 0 && (
             <div className="grid w-full grid-cols-2 gap-4 lg:grid-cols-4">
-              {socialCards}
+              {posts.map((item, index) => (
+                <SocialPostCard
+                  key={item.permalink || `social-${index}`}
+                  item={item}
+                />
+              ))}
             </div>
           )}
         </div>

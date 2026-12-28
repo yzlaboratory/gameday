@@ -394,7 +394,7 @@ test.describe("layout stability", () => {
       }),
     );
     await page.goto("/news");
-    await expect(page.locator(".socialcard")).toHaveCount(4);
+    await expect(page.locator(".socialcard")).toHaveCount(5);
     expect(await page.locator(".socialcard video").count()).toBeGreaterThan(0);
   });
 
