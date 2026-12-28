@@ -209,25 +209,22 @@ test.describe("layout stability", () => {
   });
 
   for (const width of [390, 640]) {
-    test(`latest news and socials keep their height across loading at ${width}px`, async ({
+    test(`news and socials keep their height across loading at ${width}px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
       const gates = await holdPublicApis(page);
       await page.goto("/news");
-      const latestNews = page.locator(".latest-news");
+      const news = page.locator(".news");
       const socials = page.locator(".socials");
-      await expect(latestNews.locator(".skeleton").first()).toBeVisible();
+      await expect(news.locator(".skeleton").first()).toBeVisible();
       await expect(socials.getByText("Folge uns auf Instagram")).toBeVisible();
-      const newsBefore = await latestNews.boundingBox();
+      const newsBefore = await news.boundingBox();
       const socialsBefore = await socials.boundingBox();
       gates.releaseNews.resolve();
       gates.releaseInstagram.resolve();
-      await expect(
-        latestNews.locator(".newscardcontainer").first(),
-      ).toBeVisible();
-      await expect(page.locator(".news .newscardcontainer").first()).toBeVisible();
-      const newsAfter = await latestNews.boundingBox();
+      await expect(news.locator(".newscardcontainer").first()).toBeVisible();
+      const newsAfter = await news.boundingBox();
       const socialsAfter = await socials.boundingBox();
       expect(Math.abs(newsAfter!.height - newsBefore!.height)).toBeLessThanOrEqual(1);
       expect(

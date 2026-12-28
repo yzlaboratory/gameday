@@ -27,19 +27,19 @@ test.describe("Homepage", () => {
     await expect(link).toHaveText("News");
   });
 
-  test("News tab shows the combined section and the older news grid", async ({
-    page,
-  }) => {
+  test("News tab shows separate Instagram and news rows", async ({ page }) => {
     await page.goto("/news");
     await expect(page.locator("h1")).toHaveText("News");
-    await expect(
-      page.locator(".latest-news .newscardcontainer"),
-    ).toHaveCount(1);
-    await expect(page.locator(".news .newscardcontainer").first()).toBeVisible();
-    const heading = page.locator(".socials h2");
-    await heading.scrollIntoViewIfNeeded();
-    await expect(heading).toBeVisible();
-    await expect(heading).toHaveText(/instagram/i);
+    const socials = page.locator(".socials");
+    const news = page.locator(".news");
+    await expect(socials.locator("h2")).toHaveText(/instagram/i);
+    await expect(news.locator("h2")).toHaveText(/news/i);
+    await expect(news.locator(".newscardcontainer").first()).toBeVisible();
+    const socialsBox = await socials.boundingBox();
+    const newsBox = await news.boundingBox();
+    expect(socialsBox).not.toBeNull();
+    expect(newsBox).not.toBeNull();
+    expect(newsBox!.y).toBeGreaterThanOrEqual(socialsBox!.y + socialsBox!.height);
   });
 
   test("displays the Vorstand section", async ({ page }) => {

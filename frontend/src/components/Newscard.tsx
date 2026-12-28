@@ -10,7 +10,7 @@ interface Props {
   date: string;
   image: PublicNewsImage | null;
   path: string;
-  variant?: "default" | "home";
+  variant?: "home" | "grid";
 }
 
 export default function Newscard({
@@ -20,7 +20,7 @@ export default function Newscard({
   date,
   image,
   path,
-  variant = "default",
+  variant = "grid",
 }: Readonly<Props>) {
   const isHome = variant === "home";
   return (
@@ -33,7 +33,7 @@ export default function Newscard({
         className={
           isHome
             ? "relative aspect-video w-full overflow-hidden lg:aspect-square xl:aspect-auto xl:min-h-0 xl:flex-1"
-            : "aspect-video w-full overflow-hidden"
+            : "aspect-square w-full overflow-hidden 2xl:aspect-[10/9]"
         }
       >
         {image ? (
@@ -43,7 +43,7 @@ export default function Newscard({
             sizes={
               isHome
                 ? "(min-width: 1280px) 20vw, (min-width: 1024px) 50vw, 100vw"
-                : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                : "(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, 50vw"
             }
             alt=""
             loading="lazy"

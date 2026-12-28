@@ -1,12 +1,13 @@
 import Frontpageheader from "./Frontpageheader";
 import Newscard from "./Newscard";
-import { NewscardSkeleton } from "./NewsSection";
+import NewscardSkeleton from "./NewscardSkeleton";
 import Socialcard from "./Socialcard";
 import iglogo from "../assets/instagramwhite.svg";
 import { usePublicInstagram, usePublicNews } from "../utilities/publicData";
 
 const INSTAGRAM_URL = "https://www.instagram.com/sgthalexweileraschbach/";
 const SOCIAL_LIMIT = 4;
+const NEWS_LIMIT = 6;
 
 function InstagramFollowCard() {
   return (
@@ -44,11 +45,81 @@ function InstagramFollowCard() {
   );
 }
 
-export default function SocialsNewsSection() {
+interface Props {
+  layout?: "combined" | "separate";
+}
+
+export default function SocialsNewsSection({
+  layout = "combined",
+}: Readonly<Props>) {
   const items = usePublicInstagram();
   const news = usePublicNews();
   const posts = (items ?? []).slice(0, SOCIAL_LIMIT);
   const latestNews = news?.[0] ?? null;
+
+  const socialCards = posts.map((item, index) => (
+    <Socialcard
+      key={item.permalink || `social-${index}`}
+      imageUrl={item.media_url}
+      caption={item.caption}
+      permalink={item.permalink}
+      timestamp={item.timestamp}
+      type={item.media_type}
+    >
+      {item.children}
+    </Socialcard>
+  ));
+
+  if (layout === "separate") {
+    return (
+      <section className="socials-news flex w-full flex-col gap-12 md:gap-16">
+        <div className="socials flex w-full flex-col">
+          <Frontpageheader text="Instagram" />
+          {posts.length === 0 && (
+            <div className="w-full px-4 md:px-20">
+              <InstagramFollowCard />
+            </div>
+          )}
+          {posts.length > 0 && (
+            <div className="grid w-full grid-cols-2 gap-4 px-4 md:px-20 lg:grid-cols-4 xl:grid-cols-5">
+              {socialCards}
+            </div>
+          )}
+        </div>
+
+        <div className="news flex w-full flex-col">
+          <Frontpageheader text="News" />
+          {news === null && (
+            <div className="grid w-full grid-cols-2 gap-4 px-4 md:px-20 lg:grid-cols-4 xl:grid-cols-5">
+              {Array.from({ length: NEWS_LIMIT }).map((_, index) => (
+                <NewscardSkeleton key={index} />
+              ))}
+            </div>
+          )}
+          {news !== null && news.length === 0 && (
+            <p className="px-4 text-sm md:px-20" style={{ color: "var(--ink-3)" }}>
+              Noch keine Neuigkeiten.
+            </p>
+          )}
+          {news !== null && news.length > 0 && (
+            <div className="grid w-full grid-cols-2 gap-4 px-4 md:px-20 lg:grid-cols-4 xl:grid-cols-5">
+              {news.slice(0, NEWS_LIMIT).map((item) => (
+                <Newscard
+                  key={item.path}
+                  title={item.title}
+                  tag={item.tag}
+                  description={item.short}
+                  date={item.date}
+                  image={item.image}
+                  path={item.path}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="socials-news flex w-full flex-col">
@@ -58,18 +129,7 @@ export default function SocialsNewsSection() {
           {posts.length === 0 && <InstagramFollowCard />}
           {posts.length > 0 && (
             <div className="grid w-full grid-cols-2 gap-4 lg:grid-cols-4">
-              {posts.map((item, index) => (
-                <Socialcard
-                  key={item.permalink || `social-${index}`}
-                  imageUrl={item.media_url}
-                  caption={item.caption}
-                  permalink={item.permalink}
-                  timestamp={item.timestamp}
-                  type={item.media_type}
-                >
-                  {item.children}
-                </Socialcard>
-              ))}
+              {socialCards}
             </div>
           )}
         </div>

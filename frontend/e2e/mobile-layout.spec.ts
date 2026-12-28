@@ -60,15 +60,20 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
       await expect(page.locator(".newscardcontainer").first()).toBeVisible();
     });
 
-    test("news cards are at least 75% viewport width on mobile", async ({
+    test("news cards use the compact two-column grid on mobile", async ({
       page,
     }) => {
       await page.goto("/news");
-      const card = page.locator(".newscardcontainer").first();
-      await expect(card).toBeVisible();
-      const box = await card.boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.width).toBeGreaterThanOrEqual(375 * 0.75);
+      const news = page.locator(".news");
+      const cards = news.locator(".newscardcontainer");
+      await expect(cards.first()).toBeVisible();
+      const first = await cards.nth(0).boundingBox();
+      const second = await cards.nth(1).boundingBox();
+      expect(first).not.toBeNull();
+      expect(second).not.toBeNull();
+      expect(first!.width).toBeGreaterThan(150);
+      expect(first!.width).toBeLessThanOrEqual(190);
+      expect(Math.abs(second!.y - first!.y)).toBeLessThan(2);
     });
 
     test("news card images render with correct aspect ratio", async ({

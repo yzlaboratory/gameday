@@ -1,23 +1,9 @@
 import Footer from "../components/Footer";
-import NewsSection from "../components/NewsSection";
 import SocialsNewsSection from "../components/SocialsNewsSection";
-import { usePublicNews } from "../utilities/publicData";
 import { pageTitle, usePageTitle } from "../utilities/pageTitle";
 
 export default function NewsPage() {
   usePageTitle(pageTitle("News"));
-  const news = usePublicNews();
-  const olderNews = news ? news.slice(1) : null;
-  const newsItems = olderNews
-    ? olderNews.map((item) => ({
-        path: item.path,
-        title: item.title,
-        tag: item.tag,
-        short: item.short,
-        date: item.date,
-        image: item.image,
-      }))
-    : null;
 
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
@@ -30,10 +16,7 @@ export default function NewsPage() {
             News
           </h1>
         </header>
-        <SocialsNewsSection />
-        {newsItems !== null && newsItems.length > 0 && (
-          <NewsSection newsItems={newsItems} />
-        )}
+        <SocialsNewsSection layout="separate" />
         <Footer />
       </div>
     </div>
