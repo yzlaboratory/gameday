@@ -33,7 +33,7 @@ export default function Newscard({
         className={
           isHome
             ? "relative aspect-video w-full overflow-hidden lg:aspect-square xl:aspect-auto xl:min-h-0 xl:flex-1"
-            : "aspect-square w-full overflow-hidden 2xl:aspect-[10/9]"
+            : "aspect-square w-full overflow-hidden 2xl:aspect-[9/10]"
         }
       >
         {image ? (
