@@ -168,12 +168,13 @@ describe("training routes", () => {
     expect(res.status).toBe(400);
   });
 
-  it("hidden slots are excluded from /public", async () => {
+  it("training slots are always active and ignore legacy status input", async () => {
     const created = await request(srv)
       .post("/api/training")
       .set("Cookie", auth.cookie)
       .set("x-csrf-token", auth.csrf)
-      .send(VALID_SLOT);
+      .send({ ...VALID_SLOT, status: "hidden" });
+    expect(created.body.status).toBe("active");
     await request(srv)
       .patch(`/api/training/${created.body.id}`)
       .set("Cookie", auth.cookie)
@@ -181,8 +182,8 @@ describe("training routes", () => {
       .send({ status: "hidden" });
     const pub = await request(srv).get("/api/training/public");
     expect(
-      pub.body.slots.find((s: any) => s.id === created.body.id),
-    ).toBeUndefined();
+      pub.body.slots.find((s: any) => s.id === created.body.id)?.status,
+    ).toBe("active");
   });
 
   it("banner: empty/whitespace string clears the message", async () => {

@@ -74,7 +74,6 @@ export interface Sponsor {
   updatedAt: string;
 }
 
-export type VorstandStatus = "active" | "hidden" | "archived";
 export interface Vorstand {
   id: number;
   name: string;
@@ -82,7 +81,6 @@ export interface Vorstand {
   email: string | null;
   phone: string | null;
   notes: string | null;
-  status: VorstandStatus;
   displayOrder: number;
   portrait: Media | null;
   createdAt: string;
@@ -103,8 +101,6 @@ export type TrainingVisibility =
   | "Anmeldung erforderlich"
   | "nur Mitglieder";
 
-export type TrainingStatus = "active" | "hidden" | "archived";
-
 export interface TrainingSlot {
   id: number;
   group: string;
@@ -114,7 +110,6 @@ export interface TrainingSlot {
   trainer: string;
   phone: string;
   visibility: TrainingVisibility;
-  status: TrainingStatus;
   createdAt: string;
   updatedAt: string;
 }

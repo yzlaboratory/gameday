@@ -25,8 +25,8 @@ test.describe("Admin news block editor", () => {
 
     await expect(page.locator('[data-testid="editor-title"]')).toBeVisible();
     await expect(page.getByText("Block-Inspektor")).toBeVisible();
-    await expect(page.getByText("Veröffentlichung")).toBeVisible();
     await expect(page.getByText("Metadaten")).toBeVisible();
+    await expect(page.getByText("Veröffentlichung")).toHaveCount(0);
 
     await page.locator('[data-testid="editor-title"]').fill(title);
     await page
@@ -57,7 +57,7 @@ test.describe("Admin news block editor", () => {
     await page.locator('[data-testid="tag-preset-Verein"]').click();
     await page.locator('[data-testid="metadata-slug-input"]').fill(slug);
 
-    await page.locator('[data-testid="editor-save-draft"]').click();
+    await page.locator('[data-testid="editor-save"]').click();
 
     await page.waitForURL(/\/admin\/news\/\d+$/, { timeout: 10_000 });
 
@@ -70,13 +70,9 @@ test.describe("Admin news block editor", () => {
       page.locator('[data-testid="block-row"]').first(),
     ).toHaveAttribute("data-kind", "heading");
 
-    page.once("dialog", (dialog) => {
-      void dialog.accept();
-    });
     await page.goto("/admin/news");
-    const row = page.getByRole("link").filter({ hasText: title }).first();
-    await row.locator('[aria-label="In Papierkorb verschieben"]').click({
-      force: true,
-    });
+    await expect(
+      page.getByRole("link").filter({ hasText: title }).first(),
+    ).toBeVisible();
   });
 });

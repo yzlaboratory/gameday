@@ -51,7 +51,6 @@ export function sponsorKpi(sponsors: Sponsor[]): SponsorKpi {
 export function vorstandKpi(vorstand: Vorstand[]): VorstandKpi {
   const k: VorstandKpi = { active: 0, withoutPortrait: 0 };
   for (const v of vorstand) {
-    if (v.status !== "active") continue;
     k.active++;
     if (!v.portrait) k.withoutPortrait++;
   }
@@ -74,7 +73,7 @@ export function sponsorSubline(k: SponsorKpi): string {
 }
 
 export function vorstandSubline(k: VorstandKpi): string {
-  if (k.active === 0) return "Keine aktiven Mitglieder";
+  if (k.active === 0) return "Noch keine Mitglieder";
   if (k.withoutPortrait === 0) return "vollständig · alle mit Foto";
   return `${k.withoutPortrait} ohne Portrait`;
 }

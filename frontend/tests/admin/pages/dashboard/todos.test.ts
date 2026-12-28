@@ -51,7 +51,6 @@ function v(over: Partial<Vorstand>): Vorstand {
     email: null,
     phone: null,
     notes: null,
-    status: "active",
     displayOrder: 0,
     portrait: null,
     createdAt: "2026-01-01T00:00:00Z",
@@ -210,18 +209,18 @@ describe("deriveTodos — vorstand portraits", () => {
     expect(deriveTodos([], [], [v({ portrait })], NOW)).toEqual([]);
   });
 
-  it("excludes hidden / archived members", () => {
+  it("includes every member without a portrait", () => {
     expect(
       deriveTodos(
         [],
         [],
         [
-          v({ status: "hidden", portrait: null }),
-          v({ status: "archived", portrait: null }),
+          v({ id: 31, name: "Eins", portrait: null }),
+          v({ id: 32, name: "Zwei", portrait: null }),
         ],
         NOW,
       ),
-    ).toEqual([]);
+    ).toHaveLength(2);
   });
 });
 

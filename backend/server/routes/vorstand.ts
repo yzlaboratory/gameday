@@ -3,8 +3,6 @@ import { z } from "zod";
 import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
 import type { Db, PublicMedia, VorstandRow } from "../types.ts";
 
-const STATUSES = ["active", "hidden", "archived"];
-
 function toPublic(row: VorstandRow, media: PublicMedia | null) {
   return {
     id: row.id,
@@ -62,21 +60,12 @@ export default function vorstandRoutes(db: Db): Router {
     phone: z.string().max(50).nullable().optional(),
     portraitMediaId: z.number().int().nullable().optional(),
     notes: z.string().max(2000).nullable().optional(),
-    status: z.enum(STATUSES),
   });
 
-  router.get("/", requireAuth, (req, res) => {
-    const status =
-      typeof req.query.status === "string" ? req.query.status : null;
-    const rows = (
-      status && STATUSES.includes(status)
-        ? db
-            .prepare(
-              "SELECT * FROM vorstand WHERE status = ? ORDER BY display_order, id",
-            )
-            .all(status)
-        : db.prepare("SELECT * FROM vorstand ORDER BY display_order, id").all()
-    ) as VorstandRow[];
+  router.get("/", requireAuth, (_req, res) => {
+    const rows = db
+      .prepare("SELECT * FROM vorstand ORDER BY display_order, id")
+      .all() as VorstandRow[];
     res.json(
       rows.map((r) => toPublic(r, loadPortrait(db, r.portrait_media_id))),
     );
@@ -117,7 +106,7 @@ export default function vorstandRoutes(db: Db): Router {
         d.phone ?? null,
         d.portraitMediaId ?? null,
         d.notes ?? null,
-        d.status,
+        "active",
         (maxOrder?.m ?? 0) + 1,
         now,
         now,
@@ -166,7 +155,7 @@ export default function vorstandRoutes(db: Db): Router {
         ? (d.portraitMediaId ?? null)
         : row.portrait_media_id,
       "notes" in d ? (d.notes ?? null) : row.notes,
-      d.status ?? row.status,
+      "active",
       now,
       id,
     );

@@ -3,7 +3,6 @@ import { z } from "zod";
 import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
 import type { Db, TrainingSettingsRow, TrainingSlotRow } from "../types.ts";
 
-const STATUSES = ["active", "hidden", "archived"];
 const DAYS = [
   "Montag",
   "Dienstag",
@@ -77,25 +76,12 @@ export default function trainingRoutes(db: Db): Router {
     trainer: z.string().min(1).max(120),
     phone: z.string().min(1).max(50),
     visibility: z.enum(VISIBILITIES),
-    status: z.enum(STATUSES),
   });
 
-  router.get("/", requireAuth, (req, res) => {
-    const status =
-      typeof req.query.status === "string" ? req.query.status : null;
-    const rows = (
-      status && STATUSES.includes(status)
-        ? db
-            .prepare(
-              "SELECT * FROM training_slots WHERE status = ? ORDER BY day, time_from, id",
-            )
-            .all(status)
-        : db
-            .prepare(
-              "SELECT * FROM training_slots ORDER BY day, time_from, id",
-            )
-            .all()
-    ) as TrainingSlotRow[];
+  router.get("/", requireAuth, (_req, res) => {
+    const rows = db
+      .prepare("SELECT * FROM training_slots ORDER BY day, time_from, id")
+      .all() as TrainingSlotRow[];
     res.json(rows.map(toPublic));
   });
 
@@ -135,7 +121,7 @@ export default function trainingRoutes(db: Db): Router {
         d.trainer,
         d.phone,
         d.visibility,
-        d.status,
+        "active",
         now,
         now,
       );
@@ -218,7 +204,7 @@ export default function trainingRoutes(db: Db): Router {
       trainer: d.trainer ?? row.trainer,
       phone: d.phone ?? row.phone,
       visibility: d.visibility ?? row.visibility,
-      status: d.status ?? row.status,
+      status: "active",
     };
     if (next.time_from >= next.time_to) {
       badTimeRange(res);

@@ -2,17 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import slug from "slug";
 import { api, ApiError } from "../api";
-import type { Media, News, NewsBlock, NewsStatus } from "../types";
-import { Button, Card, Pill } from "../ui";
+import type { Media, News, NewsBlock } from "../types";
+import { Button, Card } from "../ui";
 import * as Icons from "../ui/Icons";
 import BlockBody from "./news-editor/BlockBody";
 import BlockInsert from "./news-editor/BlockInsert";
 import BlockInspector from "./news-editor/BlockInspector";
 import BlockRow from "./news-editor/BlockRow";
 import MetadataPanel from "./news-editor/MetadataPanel";
-import PublicationPanel, {
-  type ScheduleMode,
-} from "./news-editor/PublicationPanel";
 import {
   blockIsEmpty,
   insertAfter,
@@ -26,45 +23,6 @@ import {
   wordCount,
 } from "./news-editor/blocks";
 import { useAutosave } from "./news-editor/useAutosave";
-
-function modeFromStatus(status: NewsStatus): ScheduleMode {
-  if (status === "scheduled") return "schedule";
-  if (status === "published") return "publish-now";
-  return "draft";
-}
-
-function statusFromMode(
-  mode: ScheduleMode,
-  currentStatus: NewsStatus | null,
-): NewsStatus {
-  if (mode === "publish-now") return "published";
-  if (mode === "schedule") return "scheduled";
-  return currentStatus === "withdrawn" ? "withdrawn" : "draft";
-}
-
-function statusPillTone(
-  status: NewsStatus | null,
-): "primary" | "accent" | "warn" | "mute" {
-  if (status === "published") return "primary";
-  if (status === "scheduled") return "warn";
-  if (status === "withdrawn") return "accent";
-  return "mute";
-}
-
-function statusLabel(status: NewsStatus | null): string {
-  switch (status) {
-    case "published":
-      return "Veröffentlicht";
-    case "scheduled":
-      return "Geplant";
-    case "withdrawn":
-      return "Zurückgezogen";
-    case "draft":
-      return "Entwurf";
-    default:
-      return "Neu";
-  }
-}
 
 function formatSavedAgo(savedAt: number | null, now: number): string {
   if (!savedAt) return "noch nicht gespeichert";
@@ -93,10 +51,6 @@ export default function NewsEditPage() {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [insertAfterKey, setInsertAfterKey] = useState<string | null>(null);
 
-  const [scheduleMode, setScheduleMode] = useState<ScheduleMode>("draft");
-  const [publishAt, setPublishAt] = useState("");
-  const [status, setStatus] = useState<NewsStatus | null>(null);
-
   const [mediaById, setMediaById] = useState<Map<number, Media>>(new Map());
 
   useEffect(() => {
@@ -122,9 +76,6 @@ export default function NewsEditPage() {
         setTag(n.tag);
         setSlugVal(n.slug);
         setSlugEdited(true);
-        setStatus(n.status);
-        setScheduleMode(modeFromStatus(n.status));
-        setPublishAt(n.publishAt?.slice(0, 16) ?? "");
         const initial = keyBlocks(
           n.blocks.length ? n.blocks : [newBlock("paragraph")],
         );
@@ -185,43 +136,31 @@ export default function NewsEditPage() {
   );
 
   const formState = useMemo(
-    () => ({ title, short, tag, slugVal, blocks, scheduleMode, publishAt }),
-    [title, short, tag, slugVal, blocks, scheduleMode, publishAt],
+    () => ({ title, short, tag, slugVal, blocks }),
+    [title, short, tag, slugVal, blocks],
   );
 
-  const buildPayload = useCallback(
-    (opts: { mode: ScheduleMode; explicitStatus?: NewsStatus }) => {
-      const effectiveStatus =
-        opts.explicitStatus ?? statusFromMode(opts.mode, status);
-      let publishAtValue: string | null = null;
-      if (opts.mode === "schedule" && publishAt) {
-        publishAtValue = new Date(publishAt).toISOString();
-      } else if (opts.mode === "publish-now") {
-        publishAtValue = new Date().toISOString();
-      }
-      const payload: Record<string, unknown> = {
-        title,
-        tag,
-        short,
-        slug: slugVal || undefined,
-        blocks: stripKeys(blocks),
-        status: effectiveStatus,
-        publishAt: publishAtValue,
-      };
-      return payload;
-    },
-    [title, tag, short, slugVal, blocks, publishAt, status],
-  );
+  const buildPayload = useCallback(() => {
+    const payload: Record<string, unknown> = {
+      title,
+      tag,
+      short,
+      slug: slugVal || undefined,
+      blocks: stripKeys(blocks),
+      status: "published",
+    };
+    if (!editing) {
+      payload.publishAt = new Date().toISOString();
+    }
+    return payload;
+  }, [editing, title, tag, short, slugVal, blocks]);
 
   const autosave = useAutosave({
     value: formState,
     delay: 800,
     enabled: editing && !loading,
     save: async () => {
-      const payload = buildPayload({
-        mode: scheduleMode,
-        explicitStatus: status ?? "draft",
-      });
+      const payload = buildPayload();
       delete payload.status;
       delete payload.publishAt;
       await api.patch(`/api/news/${id}`, payload);
@@ -318,7 +257,7 @@ export default function NewsEditPage() {
 
   const [saving, setSaving] = useState(false);
 
-  async function saveAs(mode: ScheduleMode, explicitStatus?: NewsStatus) {
+  async function saveNews() {
     if (!title.trim()) {
       setGlobalError("Titel darf nicht leer sein.");
       return;
@@ -326,7 +265,7 @@ export default function NewsEditPage() {
     setSaving(true);
     setGlobalError(null);
     try {
-      const payload = buildPayload({ mode, explicitStatus });
+      const payload = buildPayload();
       const saved = editing
         ? await api.patch<News>(`/api/news/${id}`, payload)
         : await api.post<News>(`/api/news`, payload);
@@ -334,8 +273,6 @@ export default function NewsEditPage() {
         void nav(`/admin/news/${saved.id}`, { replace: true });
         return;
       }
-      setStatus(saved.status);
-      setScheduleMode(modeFromStatus(saved.status));
       setSlugVal(saved.slug);
       await autosave.flush();
     } catch (e) {
@@ -384,11 +321,10 @@ export default function NewsEditPage() {
       <div className="px-10 pt-4 pb-14">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Pill tone={statusPillTone(status)}>{statusLabel(status)}</Pill>
             <span
               className="font-mono text-[11.5px]"
               data-testid="editor-status-line"
-              style={{ color: "var(--ink-4)" }}
+              style={{ color: "var(--ink-3)" }}
             >
               {blocks.length} {blocks.length === 1 ? "Block" : "Blöcke"} ·{" "}
               {wordCount(blocks)} Wörter
@@ -400,33 +336,20 @@ export default function NewsEditPage() {
               kind="ghost"
               size="sm"
               leading={<Icons.Eye size={13} />}
-              onClick={() => {
-                if (status === "published") {
-                  window.open(`/news/${slugVal}`, "_blank", "noopener");
-                }
-              }}
-              disabled={status !== "published"}
+              onClick={() => window.open(`/news/${slugVal}`, "_blank", "noopener")}
+              disabled={!editing}
               data-testid="editor-preview"
             >
               Vorschau
             </Button>
             <Button
-              kind="ghost"
-              size="sm"
-              disabled={saving}
-              onClick={() => saveAs("draft", "draft")}
-              data-testid="editor-save-draft"
-            >
-              Entwurf speichern
-            </Button>
-            <Button
               kind="primary"
               size="sm"
               disabled={saving}
-              onClick={() => saveAs(scheduleMode)}
-              data-testid="editor-publish"
+              onClick={saveNews}
+              data-testid="editor-save"
             >
-              {scheduleMode === "schedule" ? "Planen" : "Veröffentlichen"}
+              {saving ? "Speichere…" : "Speichern"}
             </Button>
           </div>
         </div>
@@ -517,22 +440,6 @@ export default function NewsEditPage() {
                   onUpdate={(patch) => activeKey && onUpdate(activeKey, patch)}
                 />
               </div>
-            </Card>
-
-            <Card padded={false}>
-              <div
-                className="rule-b caps px-5 py-3 text-[10.5px]"
-                style={{ color: "var(--ink-3)" }}
-              >
-                Veröffentlichung
-              </div>
-              <PublicationPanel
-                mode={scheduleMode}
-                onModeChange={setScheduleMode}
-                publishAt={publishAt}
-                onPublishAtChange={setPublishAt}
-                currentStatus={status ?? undefined}
-              />
             </Card>
 
             <Card padded={false}>

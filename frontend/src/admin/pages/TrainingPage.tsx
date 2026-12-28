@@ -5,7 +5,6 @@ import type {
   TrainingBanner,
   TrainingDay,
   TrainingSlot,
-  TrainingStatus,
   TrainingVisibility,
 } from "../types";
 import { Button, Card, PageHeader, Pill } from "../ui";
@@ -28,28 +27,6 @@ const VISIBILITIES: TrainingVisibility[] = [
   "nur Mitglieder",
 ];
 
-type EditableStatus = Exclude<TrainingStatus, "archived">;
-
-interface FilterSpec {
-  key: EditableStatus;
-  label: string;
-}
-
-const FILTERS: FilterSpec[] = [
-  { key: "active", label: "Aktiv" },
-  { key: "hidden", label: "Verborgen" },
-];
-
-const STATUS_TONES: Record<EditableStatus, PillTone> = {
-  active: "primary",
-  hidden: "warn",
-};
-
-const STATUS_LABELS: Record<EditableStatus, string> = {
-  active: "Aktiv",
-  hidden: "Verborgen",
-};
-
 const VISIBILITY_TONES: Record<TrainingVisibility, PillTone> = {
   "offen für Gäste": "primary",
   "Anmeldung erforderlich": "warn",
@@ -60,13 +37,10 @@ function SlotRow(
   props: Readonly<{
     slot: TrainingSlot;
     onEdit: () => void;
-    onChangeStatus: (s: EditableStatus) => void;
     onHardDelete: () => void;
   }>,
 ) {
-  const { slot, onEdit, onChangeStatus, onHardDelete } = props;
-  const tone = STATUS_TONES[slot.status as EditableStatus] ?? "mute";
-  const label = STATUS_LABELS[slot.status as EditableStatus] ?? slot.status;
+  const { slot, onEdit, onHardDelete } = props;
   return (
     <div
       className="flex flex-wrap items-center gap-3 rounded-md p-3"
@@ -97,29 +71,10 @@ function SlotRow(
         </div>
       </div>
       <Pill tone={VISIBILITY_TONES[slot.visibility]}>{slot.visibility}</Pill>
-      <Pill tone={tone}>{label}</Pill>
       <div className="flex flex-wrap gap-1">
         <Button kind="ghost" size="sm" onClick={onEdit}>
           Bearbeiten
         </Button>
-        {slot.status !== "hidden" && (
-          <Button
-            kind="ghost"
-            size="sm"
-            onClick={() => onChangeStatus("hidden")}
-          >
-            Verbergen
-          </Button>
-        )}
-        {slot.status !== "active" && (
-          <Button
-            kind="ghost"
-            size="sm"
-            onClick={() => onChangeStatus("active")}
-          >
-            Anzeigen
-          </Button>
-        )}
         <Button kind="danger" size="sm" onClick={onHardDelete}>
           Löschen
         </Button>
@@ -228,7 +183,6 @@ function BannerEditor(
 }
 
 export default function TrainingPage() {
-  const [filter, setFilter] = useState<EditableStatus>("active");
   const [all, setAll] = useState<TrainingSlot[]>([]);
   const [banner, setBanner] = useState<TrainingBanner>({
     message: null,
@@ -254,33 +208,16 @@ export default function TrainingPage() {
     void load();
   }, []);
 
-  const counts = useMemo(
-    () => ({
-      active: all.filter((s) => s.status === "active").length,
-      hidden: all.filter((s) => s.status === "hidden").length,
-    }),
-    [all],
-  );
-
-  const visible = all.filter((s) => s.status === filter);
-
   const byDay: Record<TrainingDay, TrainingSlot[]> = useMemo(() => {
     const grouped = Object.fromEntries(
       DAYS_IN_ORDER.map((d) => [d, [] as TrainingSlot[]]),
     ) as Record<TrainingDay, TrainingSlot[]>;
-    for (const s of visible) grouped[s.day].push(s);
+    for (const s of all) grouped[s.day].push(s);
     for (const d of DAYS_IN_ORDER) {
       grouped[d].sort((a, b) => a.timeFrom.localeCompare(b.timeFrom));
     }
     return grouped;
-  }, [visible]);
-
-  async function changeStatus(slot: TrainingSlot, status: EditableStatus) {
-    const updated = await api.patch<TrainingSlot>(`/api/training/${slot.id}`, {
-      status,
-    });
-    setAll((prev) => prev.map((s) => (s.id === slot.id ? updated : s)));
-  }
+  }, [all]);
 
   async function hardDelete(slot: TrainingSlot) {
     const typed = window.prompt(
@@ -313,37 +250,6 @@ export default function TrainingPage() {
         <BannerEditor banner={banner} onSaved={(b) => setBanner(b)} />
 
         <Card padded={false}>
-          <div className="rule-b flex flex-wrap items-center gap-1 p-3">
-            {FILTERS.map((f) => {
-              const active = filter === f.key;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  onClick={() => setFilter(f.key)}
-                  className="cs-focus inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[12.5px] transition"
-                  style={{
-                    background: active ? "var(--paper-3)" : "transparent",
-                    color: active ? "var(--ink)" : "var(--ink-2)",
-                    border: `1px solid ${active ? "var(--rule-2)" : "transparent"}`,
-                    boxShadow: active
-                      ? "0 0 0 1px var(--rule-2) inset, 0 8px 24px -14px var(--glow)"
-                      : undefined,
-                  }}
-                  aria-pressed={active}
-                >
-                  <span>{f.label}</span>
-                  <span
-                    className="font-mono text-[10.5px]"
-                    style={{ color: "var(--ink-3)" }}
-                  >
-                    {counts[f.key]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
           <div className="p-5">
             {loading ? (
               <div
@@ -383,7 +289,6 @@ export default function TrainingPage() {
                               onEdit={() =>
                                 setDialog({ mode: "edit", slot: s })
                               }
-                              onChangeStatus={(next) => changeStatus(s, next)}
                               onHardDelete={() => hardDelete(s)}
                             />
                           ))}
@@ -435,7 +340,6 @@ function SlotDialog(
   const [visibility, setVisibility] = useState<TrainingVisibility>(
     initial?.visibility ?? "offen für Gäste",
   );
-  const [status] = useState<TrainingStatus>(initial?.status ?? "active");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -482,7 +386,6 @@ function SlotDialog(
       trainer,
       phone,
       visibility,
-      status,
     };
     try {
       const saved = initial
@@ -503,6 +406,7 @@ function SlotDialog(
       open
       className="admin-shell"
       aria-modal="true"
+      aria-labelledby="training-dialog-title"
       style={{
         position: "fixed",
         inset: 0,
@@ -530,6 +434,7 @@ function SlotDialog(
         style={{ maxHeight: "calc(100vh - 2rem)", overflowY: "auto" }}
       >
         <h2
+          id="training-dialog-title"
           className="font-display mb-4 text-[24px]"
           style={{ letterSpacing: "-0.01em" }}
         >
@@ -562,6 +467,7 @@ function SlotDialog(
               value={day}
               onChange={(e) => setDay(e.target.value as TrainingDay)}
               className="cs-input"
+              style={{ width: "auto", minWidth: 180 }}
             >
               {DAYS_IN_ORDER.map((d) => (
                 <option key={d} value={d}>

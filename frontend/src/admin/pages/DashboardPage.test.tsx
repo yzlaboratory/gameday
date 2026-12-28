@@ -49,7 +49,6 @@ function v(over: Partial<Vorstand> & { id: number }): Vorstand {
     email: null,
     phone: null,
     notes: null,
-    status: "active",
     displayOrder: 0,
     portrait: null,
     createdAt: "2026-01-01T00:00:00Z",
@@ -119,15 +118,14 @@ beforeEach(() => {
       return [
         v({
           id: 1,
-          status: "active",
           portrait: {
             id: 1,
             variants: { thumb: "/x" },
             mimeType: "image/jpeg",
           },
         }),
-        v({ id: 2, status: "active", portrait: null, name: "Ohne Foto" }),
-        v({ id: 3, status: "hidden", portrait: null }),
+        v({ id: 2, portrait: null, name: "Ohne Foto" }),
+        v({ id: 3, portrait: null }),
       ] as unknown as object;
     }
     return [];
@@ -171,7 +169,7 @@ describe("DashboardPage", () => {
     const values = Array.from(
       container.querySelectorAll(".grid-cols-4 .font-display"),
     ).map((el) => el.textContent);
-    expect(values).toEqual(["2", "100", "2", "2"]);
+    expect(values).toEqual(["2", "100", "2", "3"]);
   });
 
   it("shows the recent-news section heading and at least one row", async () => {
@@ -185,7 +183,7 @@ describe("DashboardPage", () => {
   it("shows the to-do section with derived items", async () => {
     const { getByText, getAllByText } = renderPage();
     await waitFor(() => {
-      expect(getByText("3 Dinge warten auf dich")).toBeTruthy();
+      expect(getByText("4 Dinge warten auf dich")).toBeTruthy();
       expect(getAllByText("Stale draft").length).toBeGreaterThanOrEqual(1);
       expect(getByText("Expiring")).toBeTruthy();
       expect(getByText(/Portrait für Ohne Foto fehlt/)).toBeTruthy();

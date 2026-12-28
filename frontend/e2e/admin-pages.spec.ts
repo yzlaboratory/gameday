@@ -65,6 +65,9 @@ test.describe("Admin pages", () => {
     page,
   }) => {
     await page.goto("/admin/news");
+    await expect(page.getByRole("button", { name: /Entwurf/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Papierkorb/ })).toHaveCount(0);
+    await expect(page.getByText("Status", { exact: true })).toHaveCount(0);
     const firstRow = page.getByRole("link", { name: /bearbeiten$/ }).first();
     await expect(firstRow).toBeVisible();
     await firstRow.click();
@@ -135,6 +138,8 @@ test.describe("Admin pages", () => {
     page,
   }) => {
     await page.goto("/admin/training");
+    await expect(page.getByRole("button", { name: /Verborgen/ })).toHaveCount(0);
+    await expect(page.getByText("Verbergen")).toHaveCount(0);
     await page.getByRole("button", { name: "Neuer Trainingseintrag" }).click();
     const dialog = page.locator("dialog");
     await expect(dialog).toBeVisible();
@@ -201,21 +206,27 @@ test.describe("Admin pages", () => {
     await expect(page.locator("dialog")).toHaveCount(0);
     await expect(page.getByText("E2E Person")).toBeVisible();
 
-    await page.getByLabel("Status von E2E Person").selectOption("hidden");
-    await expect(page.getByLabel("Status von E2E Person")).toHaveCount(0);
-    await page.getByRole("button", { name: /Verborgen/ }).click();
-    await expect(page.getByText("E2E Person")).toBeVisible();
-    await page.getByLabel("Status von E2E Person").selectOption("archived");
-    await expect(page.getByLabel("Status von E2E Person")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Ehemalig/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Verborgen/ })).toHaveCount(0);
+    await expect(page.getByLabel(/Status von/)).toHaveCount(0);
+  });
 
-    await page.getByRole("button", { name: /Ehemalig/ }).click();
-    const archivedCard = page
-      .locator("div.cs-card.flex.flex-col.overflow-hidden.group")
-      .filter({ hasText: "E2E Person" });
-    await expect(archivedCard).toBeVisible();
-    page.once("dialog", (nativeDialog) => nativeDialog.accept("E2E Person"));
-    await archivedCard.getByRole("button", { name: "Löschen" }).click();
-    await expect(page.getByText("E2E Person")).toHaveCount(0);
+  test("vorstand members can be reordered with keyboard drag", async ({
+    page,
+  }) => {
+    await page.goto("/admin/vorstand");
+    const names = page.locator(
+      "div.cs-card.flex.flex-col.overflow-hidden.group .font-display",
+    );
+    const before = await names.allInnerTexts();
+    const handle = page
+      .getByRole("button", { name: "Ziehen zum Umsortieren" })
+      .first();
+    await handle.focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+    await expect.poll(async () => names.allInnerTexts()).not.toEqual(before);
   });
 
   test("public preview switches page and device", async ({ page }) => {

@@ -47,7 +47,6 @@ function v(id: number, name: string, updatedAt: string): Vorstand {
     email: null,
     phone: null,
     notes: null,
-    status: "active",
     displayOrder: 0,
     portrait: null,
     createdAt: updatedAt,

@@ -59,7 +59,7 @@ function sponsorTodo(s: Sponsor, nowMs: number): TodoItem | null {
 }
 
 function portraitTodo(v: Vorstand): TodoItem | null {
-  if (v.status !== "active" || v.portrait) return null;
+  if (v.portrait) return null;
   return {
     kind: "vorstand-portrait",
     tag: "Vorstand",

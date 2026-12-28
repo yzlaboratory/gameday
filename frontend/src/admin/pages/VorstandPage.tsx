@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -17,34 +17,10 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { api, ApiError } from "../api";
-import type { Media, Vorstand, VorstandStatus } from "../types";
+import type { Media, Vorstand } from "../types";
 import MediaUploader from "../components/MediaUploader";
-import { Button, Card, PageHeader, Pill } from "../ui";
-import type { PillTone } from "../ui/Pill";
+import { Button, Card, PageHeader } from "../ui";
 import * as Icons from "../ui/Icons";
-
-interface FilterSpec {
-  key: VorstandStatus;
-  label: string;
-}
-
-const FILTERS: FilterSpec[] = [
-  { key: "active", label: "Aktiv" },
-  { key: "hidden", label: "Verborgen" },
-  { key: "archived", label: "Ehemalig" },
-];
-
-const STATUS_TONES: Record<VorstandStatus, PillTone> = {
-  active: "primary",
-  hidden: "warn",
-  archived: "mute",
-};
-
-const STATUS_LABELS: Record<VorstandStatus, string> = {
-  active: "Aktiv",
-  hidden: "Verborgen",
-  archived: "Ehemalig",
-};
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -57,11 +33,9 @@ function SortableCard(
   props: Readonly<{
     member: Vorstand;
     onEdit: () => void;
-    onChangeStatus: (s: VorstandStatus) => void;
-    onHardDelete: () => void;
   }>,
 ) {
-  const { member, onEdit, onChangeStatus, onHardDelete } = props;
+  const { member, onEdit } = props;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: member.id });
   const style = {
@@ -121,11 +95,6 @@ function SortableCard(
         >
           <Icons.Drag size={14} />
         </button>
-        <div className="absolute top-2 right-2">
-          <Pill tone={STATUS_TONES[member.status]}>
-            {STATUS_LABELS[member.status]}
-          </Pill>
-        </div>
       </div>
       <div className="p-4 flex flex-col gap-2 flex-1">
         <div className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
@@ -150,29 +119,10 @@ function SortableCard(
         >
           {member.phone || "Keine Telefonnummer"}
         </div>
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2 flex">
           <Button kind="ghost" size="sm" onClick={onEdit}>
             Bearbeiten
           </Button>
-          <select
-            aria-label={`Status von ${member.name}`}
-            value={member.status}
-            onChange={(e) =>
-              onChangeStatus(e.target.value as VorstandStatus)
-            }
-            className="cs-input h-8 min-w-0 flex-1 py-1 text-[12px]"
-          >
-            {(["active", "hidden", "archived"] as const).map((status) => (
-              <option key={status} value={status}>
-                {STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
-          {member.status === "archived" && (
-            <Button kind="danger" size="sm" onClick={onHardDelete}>
-              Löschen
-            </Button>
-          )}
         </div>
       </div>
     </div>
@@ -184,7 +134,7 @@ function AddCard({ onClick }: Readonly<{ onClick: () => void }>) {
     <button
       type="button"
       onClick={onClick}
-      className="flex flex-col items-center justify-center gap-2 rounded-[10px] cs-focus transition hover:bg-[var(--paper-3)]"
+      className="flex flex-col items-center justify-center gap-2 rounded-xl cs-focus transition hover:bg-[var(--paper-3)]"
       style={{
         border: "1px dashed var(--rule-2)",
         color: "var(--ink-3)",
@@ -203,7 +153,6 @@ function AddCard({ onClick }: Readonly<{ onClick: () => void }>) {
 }
 
 export default function VorstandPage() {
-  const [filter, setFilter] = useState<VorstandStatus>("active");
   const [all, setAll] = useState<Vorstand[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState<
@@ -227,25 +176,12 @@ export default function VorstandPage() {
     }),
   );
 
-  const counts = useMemo(
-    () => ({
-      active: all.filter((m) => m.status === "active").length,
-      hidden: all.filter((m) => m.status === "hidden").length,
-      archived: all.filter((m) => m.status === "archived").length,
-    }),
-    [all],
-  );
-
-  const visible = all.filter((m) => m.status === filter);
-
   async function onDragEnd(e: DragEndEvent) {
     const { active, over } = e;
     if (!over || active.id === over.id) return;
-    const oldIdx = visible.findIndex((m) => m.id === active.id);
-    const newIdx = visible.findIndex((m) => m.id === over.id);
-    const reordered = arrayMove(visible, oldIdx, newIdx);
-    const rest = all.filter((m) => m.status !== filter);
-    const next = [...reordered, ...rest];
+    const oldIdx = all.findIndex((m) => m.id === active.id);
+    const newIdx = all.findIndex((m) => m.id === over.id);
+    const next = arrayMove(all, oldIdx, newIdx);
     setAll(next);
     try {
       await api.post("/api/vorstand/reorder", {
@@ -254,20 +190,6 @@ export default function VorstandPage() {
     } catch {
       await load();
     }
-  }
-
-  async function changeStatus(m: Vorstand, status: VorstandStatus) {
-    await api.patch(`/api/vorstand/${m.id}`, { status });
-    await load();
-  }
-
-  async function hardDelete(m: Vorstand) {
-    const typed = window.prompt(
-      `Zur Bestätigung den Namen eingeben: „${m.name}"`,
-    );
-    if (typed !== m.name) return;
-    await api.delete(`/api/vorstand/${m.id}`);
-    await load();
   }
 
   return (
@@ -290,37 +212,6 @@ export default function VorstandPage() {
 
       <div className="px-10 pb-10">
         <Card padded={false}>
-          <div className="flex items-center gap-1 p-3 rule-b flex-wrap">
-            {FILTERS.map((f) => {
-              const active = filter === f.key;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  onClick={() => setFilter(f.key)}
-                  className="cs-focus inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-[12.5px] transition"
-                  style={{
-                    background: active ? "var(--paper-3)" : "transparent",
-                    color: active ? "var(--ink)" : "var(--ink-2)",
-                    border: `1px solid ${active ? "var(--rule-2)" : "transparent"}`,
-                    boxShadow: active
-                      ? "0 0 0 1px var(--rule-2) inset, 0 8px 24px -14px var(--glow)"
-                      : undefined,
-                  }}
-                  aria-pressed={active}
-                >
-                  <span>{f.label}</span>
-                  <span
-                    className="font-mono text-[10.5px]"
-                    style={{ color: "var(--ink-3)" }}
-                  >
-                    {counts[f.key]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
           <div className="p-5">
             {loading ? (
               <div
@@ -336,22 +227,18 @@ export default function VorstandPage() {
                 onDragEnd={onDragEnd}
               >
                 <SortableContext
-                  items={visible.map((m) => m.id)}
+                  items={all.map((m) => m.id)}
                   strategy={rectSortingStrategy}
                 >
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {visible.map((m) => (
+                    {all.map((m) => (
                       <SortableCard
                         key={m.id}
                         member={m}
                         onEdit={() => setDialog({ mode: "edit", member: m })}
-                        onChangeStatus={(s) => changeStatus(m, s)}
-                        onHardDelete={() => hardDelete(m)}
                       />
                     ))}
-                    {filter === "active" && (
-                      <AddCard onClick={() => setDialog({ mode: "new" })} />
-                    )}
+                    <AddCard onClick={() => setDialog({ mode: "new" })} />
                   </div>
                 </SortableContext>
               </DndContext>
@@ -387,9 +274,6 @@ function VorstandDialog(
   const [email, setEmail] = useState(initial?.email ?? "");
   const [phone, setPhone] = useState(initial?.phone ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
-  const [status, setStatus] = useState<VorstandStatus>(
-    initial?.status ?? "active",
-  );
   const [portrait, setPortrait] = useState<Media | null>(
     initial?.portrait ?? null,
   );
@@ -416,7 +300,6 @@ function VorstandDialog(
       phone: phone || null,
       portraitMediaId: portrait?.id ?? null,
       notes: notes || null,
-      status,
     };
     try {
       if (initial) await api.patch(`/api/vorstand/${initial.id}`, payload);
@@ -433,6 +316,7 @@ function VorstandDialog(
       ref={dialogRef}
       open
       aria-modal="true"
+      aria-labelledby="vorstand-dialog-title"
       className="admin-shell fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{
         background: "rgba(0,0,0,.7)",
@@ -452,6 +336,7 @@ function VorstandDialog(
         className="cs-card w-full max-w-lg p-6 max-h-[90vh] overflow-auto"
       >
         <h2
+          id="vorstand-dialog-title"
           className="font-display text-[24px] mb-4"
           style={{ letterSpacing: "-0.01em" }}
         >
@@ -534,31 +419,6 @@ function VorstandDialog(
               className="cs-input"
             />
           </label>
-          <fieldset
-            className="rounded-md p-3"
-            style={{ border: "1px solid var(--rule-2)" }}
-          >
-            <legend
-              className="px-2 text-[10.5px] caps"
-              style={{ color: "var(--ink-3)" }}
-            >
-              Status
-            </legend>
-            {(["active", "hidden", "archived"] as const).map((s) => (
-              <label
-                key={s}
-                className="mb-1 flex items-center gap-2 text-[13.5px]"
-              >
-                <input
-                  type="radio"
-                  name="status"
-                  checked={status === s}
-                  onChange={() => setStatus(s)}
-                />
-                {STATUS_LABELS[s]}
-              </label>
-            ))}
-          </fieldset>
         </div>
         {error && (
           <div

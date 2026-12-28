@@ -50,7 +50,6 @@ function s(status: Sponsor["status"], rest: Partial<Sponsor> = {}): Sponsor {
 }
 
 function v(
-  status: Vorstand["status"],
   portrait: Vorstand["portrait"] = null,
   rest: Partial<Vorstand> = {},
 ): Vorstand {
@@ -61,7 +60,6 @@ function v(
     email: null,
     phone: null,
     notes: null,
-    status,
     displayOrder: 0,
     portrait,
     createdAt: "2026-01-01T00:00:00Z",
@@ -106,7 +104,7 @@ describe("sponsorKpi", () => {
 });
 
 describe("vorstandKpi", () => {
-  it("counts active members and active members without portrait", () => {
+  it("counts all members and members without portrait", () => {
     const portrait = {
       id: 1,
       variants: { thumb: "/x" },
@@ -114,20 +112,16 @@ describe("vorstandKpi", () => {
     };
     expect(
       vorstandKpi([
-        v("active", portrait),
-        v("active", null),
-        v("active", null),
-        v("hidden", null),
-        v("archived", null),
+        v(portrait),
+        v(null),
+        v(null),
+        v(null),
       ]),
-    ).toEqual({ active: 3, withoutPortrait: 2 });
+    ).toEqual({ active: 4, withoutPortrait: 3 });
   });
 
-  it("ignores non-active members in the without-portrait count", () => {
-    expect(vorstandKpi([v("hidden", null), v("archived", null)])).toEqual({
-      active: 0,
-      withoutPortrait: 0,
-    });
+  it("handles an empty roster", () => {
+    expect(vorstandKpi([])).toEqual({ active: 0, withoutPortrait: 0 });
   });
 });
 
@@ -168,9 +162,9 @@ describe("subline formatters", () => {
     );
   });
 
-  it("vorstandSubline: 'Keine aktiven Mitglieder' when active is zero", () => {
+  it("vorstandSubline: 'Noch keine Mitglieder' when active is zero", () => {
     expect(vorstandSubline({ active: 0, withoutPortrait: 0 })).toBe(
-      "Keine aktiven Mitglieder",
+      "Noch keine Mitglieder",
     );
   });
 

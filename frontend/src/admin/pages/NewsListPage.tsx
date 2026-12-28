@@ -1,64 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
-import type { News, NewsStatus } from "../types";
-import { Button, Card, PageHeader, Pill } from "../ui";
-import type { PillTone } from "../ui/Pill";
+import type { News } from "../types";
+import { Button, Card, PageHeader } from "../ui";
 import * as Icons from "../ui/Icons";
 
-interface FilterSpec {
-  key: string;
-  label: string;
-  query: string;
-  status: NewsStatus | null;
-}
-
-const FILTERS: FilterSpec[] = [
-  { key: "all", label: "Alle", query: "", status: null },
-  { key: "draft", label: "Entwurf", query: "?status=draft", status: "draft" },
-  {
-    key: "scheduled",
-    label: "Geplant",
-    query: "?status=scheduled",
-    status: "scheduled",
-  },
-  {
-    key: "published",
-    label: "Veröffentlicht",
-    query: "?status=published",
-    status: "published",
-  },
-  {
-    key: "withdrawn",
-    label: "Zurückgezogen",
-    query: "?status=withdrawn",
-    status: "withdrawn",
-  },
-  {
-    key: "deleted",
-    label: "Papierkorb",
-    query: "?status=deleted",
-    status: "deleted",
-  },
-];
-
-const STATUS_TONES: Record<NewsStatus, PillTone> = {
-  draft: "neutral",
-  scheduled: "warn",
-  published: "primary",
-  withdrawn: "mute",
-  deleted: "accent",
-};
-
-const STATUS_LABELS: Record<NewsStatus, string> = {
-  draft: "Entwurf",
-  scheduled: "Geplant",
-  published: "Veröffentlicht",
-  withdrawn: "Zurückgezogen",
-  deleted: "Papierkorb",
-};
-
-const ROW_COLS = "80px 1fr 140px 120px 140px 72px";
+const ROW_COLS = "80px 1fr 140px 140px";
 
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return "—";
@@ -67,58 +14,25 @@ function formatDate(iso: string | null | undefined): string {
 
 export default function NewsListPage() {
   const nav = useNavigate();
-  const [filter, setFilter] = useState("all");
   const [items, setItems] = useState<News[]>([]);
-  const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
-  async function load(key: string) {
+  useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    const f = FILTERS.find((x) => x.key === key)!;
-    const data = await api.get<News[]>(`/api/news${f.query}`);
-    setItems(data);
-    setLoading(false);
-  }
-
-  async function loadCounts() {
-    try {
-      const all = await api.get<News[]>(`/api/news`);
-      const bucket: Record<string, number> = { all: all.length };
-      for (const status of [
-        "draft",
-        "scheduled",
-        "published",
-        "withdrawn",
-        "deleted",
-      ] as NewsStatus[]) {
-        bucket[status] = all.filter((n) => n.status === status).length;
-      }
-      setCounts(bucket);
-    } catch {
-    }
-  }
-
-  useEffect(() => {
-    void load(filter);
-  }, [filter]);
-  useEffect(() => {
-    void loadCounts();
+    api
+      .get<News[]>("/api/news?status=published")
+      .then((data) => {
+        if (!cancelled) setItems(data);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  async function softDelete(n: News) {
-    if (!confirm(`„${n.title}" in den Papierkorb verschieben?`)) return;
-    await api.delete(`/api/news/${n.id}`);
-    await load(filter);
-    await loadCounts();
-  }
-
-  async function hardDelete(n: News) {
-    if (!confirm(`„${n.title}" endgültig löschen?`)) return;
-    await api.delete(`/api/news/${n.id}`);
-    await load(filter);
-    await loadCounts();
-  }
 
   const visible = useMemo(() => {
     if (!search.trim()) return items;
@@ -136,7 +50,7 @@ export default function NewsListPage() {
       <PageHeader
         eyebrow="Redaktion"
         title="News"
-        subtitle="Meldungen, geplante Veröffentlichungen und Archiv."
+        subtitle="Veröffentlichte Meldungen."
         right={
           <Button
             kind="primary"
@@ -152,42 +66,9 @@ export default function NewsListPage() {
       <div className="px-10 pb-10">
         <Card padded={false} className="overflow-hidden">
           <div
-            className="flex items-center gap-2 p-3 rule-b flex-wrap"
+            className="rule-b flex items-center justify-end p-3"
             style={{ minHeight: 56 }}
           >
-            <div className="flex flex-wrap items-center gap-1">
-              {FILTERS.map((f) => {
-                const active = filter === f.key;
-                return (
-                  <button
-                    key={f.key}
-                    type="button"
-                    onClick={() => setFilter(f.key)}
-                    className="cs-focus inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-[12.5px] transition"
-                    style={{
-                      background: active ? "var(--paper-3)" : "transparent",
-                      color: active ? "var(--ink)" : "var(--ink-2)",
-                      border: `1px solid ${active ? "var(--rule-2)" : "transparent"}`,
-                      boxShadow: active
-                        ? "0 0 0 1px var(--rule-2) inset, 0 8px 24px -14px var(--glow)"
-                        : undefined,
-                    }}
-                    aria-pressed={active}
-                  >
-                    <span>{f.label}</span>
-                    {counts[f.key] != null && (
-                      <span
-                        className="font-mono text-[10.5px]"
-                        style={{ color: "var(--ink-3)" }}
-                      >
-                        {counts[f.key]}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex-1" />
             <label
               className="flex items-center gap-2 h-9 w-[260px] px-3 rounded-md"
               style={{
@@ -217,9 +98,7 @@ export default function NewsListPage() {
             <div className="px-4 py-2.5">Bild</div>
             <div className="px-4 py-2.5">Titel</div>
             <div className="px-4 py-2.5">Tag</div>
-            <div className="px-4 py-2.5">Status</div>
             <div className="px-4 py-2.5">Datum</div>
-            <div className="px-4 py-2.5 text-right"></div>
           </div>
 
           {loading && (
@@ -240,7 +119,7 @@ export default function NewsListPage() {
                 : "Keine Einträge."}
             </div>
           )}
-          {!loading && visible.length > 0 && (
+          {!loading &&
             visible.map((n) => (
               <div
                 key={n.id}
@@ -254,7 +133,7 @@ export default function NewsListPage() {
                     nav(`/admin/news/${n.id}`);
                   }
                 }}
-                className="row-hover group grid cs-focus cursor-pointer"
+                className="row-hover grid cs-focus cursor-pointer"
                 style={{
                   gridTemplateColumns: ROW_COLS,
                   borderBottom: "1px solid var(--rule)",
@@ -294,49 +173,14 @@ export default function NewsListPage() {
                 >
                   {n.tag}
                 </div>
-                <div className="px-4 py-3 flex items-center">
-                  <Pill tone={STATUS_TONES[n.status]}>
-                    {STATUS_LABELS[n.status]}
-                  </Pill>
-                </div>
                 <div
                   className="px-4 py-3 font-mono text-[12px] flex items-center"
                   style={{ color: "var(--ink-2)" }}
                 >
                   {formatDate(n.publishAt ?? n.createdAt)}
                 </div>
-                <div className="px-4 py-3 flex items-center justify-end">
-                  {n.status === "deleted" ? (
-                    <button
-                      type="button"
-                      aria-label="Endgültig löschen"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void hardDelete(n);
-                      }}
-                      className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
-                      style={{ color: "oklch(0.7 0.18 25)" }}
-                    >
-                      <Icons.Trash size={14} />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label="In Papierkorb verschieben"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void softDelete(n);
-                      }}
-                      className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
-                      style={{ color: "var(--ink-3)" }}
-                    >
-                      <Icons.Trash size={14} />
-                    </button>
-                  )}
-                </div>
               </div>
-            ))
-          )}
+            ))}
         </Card>
       </div>
     </div>
