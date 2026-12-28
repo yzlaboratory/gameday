@@ -1,14 +1,15 @@
 import Footer from "../components/Footer";
 import NewsSection from "../components/NewsSection";
-import SocialsSection from "../components/SocialsSection";
+import SocialsNewsSection from "../components/SocialsNewsSection";
 import { usePublicNews } from "../utilities/publicData";
 import { pageTitle, usePageTitle } from "../utilities/pageTitle";
 
 export default function NewsPage() {
   usePageTitle(pageTitle("News"));
   const news = usePublicNews();
-  const newsItems = news
-    ? news.map((item) => ({
+  const olderNews = news ? news.slice(1) : null;
+  const newsItems = olderNews
+    ? olderNews.map((item) => ({
         path: item.path,
         title: item.title,
         tag: item.tag,
@@ -29,8 +30,10 @@ export default function NewsPage() {
             News
           </h1>
         </header>
-        <NewsSection newsItems={newsItems} />
-        <SocialsSection />
+        <SocialsNewsSection />
+        {newsItems !== null && newsItems.length > 0 && (
+          <NewsSection newsItems={newsItems} />
+        )}
         <Footer />
       </div>
     </div>

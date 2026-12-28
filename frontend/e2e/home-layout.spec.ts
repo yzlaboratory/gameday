@@ -230,18 +230,31 @@ test.describe("Homepage layout", () => {
     });
     await page.goto("/");
     const socials = page.locator(".socials");
-    const news = page.locator(".news");
+    const latestNews = page.locator(".latest-news");
     await expect(socials.locator(".socialcard")).toHaveCount(4);
-    await expect(news.locator(".newscardcontainer")).toHaveCount(1);
-    await expect(news.locator(".newscardcontainer")).toContainText(
+    await expect(latestNews.locator(".newscardcontainer")).toHaveCount(1);
+    await expect(latestNews.locator(".newscardcontainer")).toContainText(
       "Dreikampf 2026",
     );
     const socialsBox = await socials.boundingBox();
-    const newsBox = await news.boundingBox();
+    const newsBox = await latestNews.boundingBox();
     expect(socialsBox).not.toBeNull();
     expect(newsBox).not.toBeNull();
     expect(newsBox!.x).toBeGreaterThanOrEqual(socialsBox!.x + socialsBox!.width);
     expect(Math.abs(newsBox!.y - socialsBox!.y)).toBeLessThan(4);
+    const cards = await page
+      .locator(".socials .socialcard, .latest-news .newscardcontainer")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const rect = node.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        }),
+      );
+    expect(cards).toHaveLength(5);
+    for (const card of cards) {
+      expect(Math.abs(card.width - cards[0]!.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(card.height - cards[0]!.height)).toBeLessThanOrEqual(1);
+    }
   });
 
   test("stacks the latest news card below socials on mobile", async ({
@@ -267,11 +280,11 @@ test.describe("Homepage layout", () => {
     });
     await page.goto("/");
     const socials = page.locator(".socials");
-    const news = page.locator(".news");
+    const latestNews = page.locator(".latest-news");
     await expect(socials.locator(".socialcard")).toHaveCount(4);
-    await expect(news.locator(".newscardcontainer")).toHaveCount(1);
+    await expect(latestNews.locator(".newscardcontainer")).toHaveCount(1);
     const socialsBox = await socials.boundingBox();
-    const newsBox = await news.boundingBox();
+    const newsBox = await latestNews.boundingBox();
     expect(socialsBox).not.toBeNull();
     expect(newsBox).not.toBeNull();
     expect(newsBox!.y).toBeGreaterThanOrEqual(socialsBox!.y + socialsBox!.height);

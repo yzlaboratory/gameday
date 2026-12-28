@@ -27,16 +27,19 @@ test.describe("Homepage", () => {
     await expect(link).toHaveText("News");
   });
 
-  test("News tab shows the news grid and the Instagram section", async ({
+  test("News tab shows the combined section and the older news grid", async ({
     page,
   }) => {
     await page.goto("/news");
     await expect(page.locator("h1")).toHaveText("News");
+    await expect(
+      page.locator(".latest-news .newscardcontainer"),
+    ).toHaveCount(1);
     await expect(page.locator(".news .newscardcontainer").first()).toBeVisible();
-    const socials = page.locator(".socials h2");
-    await socials.scrollIntoViewIfNeeded();
-    await expect(socials).toBeVisible();
-    await expect(socials).toHaveText(/instagram/i);
+    const heading = page.locator(".socials h2");
+    await heading.scrollIntoViewIfNeeded();
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveText(/instagram/i);
   });
 
   test("displays the Vorstand section", async ({ page }) => {

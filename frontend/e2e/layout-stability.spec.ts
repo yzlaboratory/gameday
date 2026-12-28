@@ -209,22 +209,25 @@ test.describe("layout stability", () => {
   });
 
   for (const width of [390, 640]) {
-    test(`news and socials keep their height across loading at ${width}px`, async ({
+    test(`latest news and socials keep their height across loading at ${width}px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
       const gates = await holdPublicApis(page);
       await page.goto("/news");
-      const news = page.locator(".news");
+      const latestNews = page.locator(".latest-news");
       const socials = page.locator(".socials");
-      await expect(news.locator(".skeleton").first()).toBeVisible();
+      await expect(latestNews.locator(".skeleton").first()).toBeVisible();
       await expect(socials.getByText("Folge uns auf Instagram")).toBeVisible();
-      const newsBefore = await news.boundingBox();
+      const newsBefore = await latestNews.boundingBox();
       const socialsBefore = await socials.boundingBox();
       gates.releaseNews.resolve();
       gates.releaseInstagram.resolve();
-      await expect(news.locator(".newscardcontainer").first()).toBeVisible();
-      const newsAfter = await news.boundingBox();
+      await expect(
+        latestNews.locator(".newscardcontainer").first(),
+      ).toBeVisible();
+      await expect(page.locator(".news .newscardcontainer").first()).toBeVisible();
+      const newsAfter = await latestNews.boundingBox();
       const socialsAfter = await socials.boundingBox();
       expect(Math.abs(newsAfter!.height - newsBefore!.height)).toBeLessThanOrEqual(1);
       expect(
@@ -394,7 +397,7 @@ test.describe("layout stability", () => {
       }),
     );
     await page.goto("/news");
-    await expect(page.locator(".socialcard")).toHaveCount(6);
+    await expect(page.locator(".socialcard")).toHaveCount(4);
     expect(await page.locator(".socialcard video").count()).toBeGreaterThan(0);
   });
 

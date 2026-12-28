@@ -10,6 +10,7 @@ interface Props {
   date: string;
   image: PublicNewsImage | null;
   path: string;
+  variant?: "default" | "home";
 }
 
 export default function Newscard({
@@ -19,23 +20,35 @@ export default function Newscard({
   date,
   image,
   path,
+  variant = "default",
 }: Readonly<Props>) {
+  const isHome = variant === "home";
   return (
     <Link
       to={"/news/" + path}
-      className="newscardcontainer cs-tile cs-focus group relative flex h-full w-full flex-col overflow-hidden no-underline"
+      className={`newscardcontainer cs-tile cs-focus group relative flex h-full w-full flex-col overflow-hidden no-underline ${isHome ? "xl:min-h-0 xl:flex-1" : ""}`}
       style={{ color: "var(--ink)" }}
     >
-      <div className="aspect-video w-full overflow-hidden">
+      <div
+        className={
+          isHome
+            ? "relative aspect-video w-full overflow-hidden lg:aspect-square xl:aspect-auto xl:min-h-0 xl:flex-1"
+            : "aspect-video w-full overflow-hidden"
+        }
+      >
         {image ? (
           <img
             src={image.src}
             srcSet={image.srcSet}
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            sizes={
+              isHome
+                ? "(min-width: 1280px) 20vw, (min-width: 1024px) 50vw, 100vw"
+                : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            }
             alt=""
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className={`${isHome ? "absolute inset-0 " : ""}h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
           />
         ) : (
           <div
@@ -47,7 +60,13 @@ export default function Newscard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
+      <div
+        className={
+          isHome
+            ? "flex flex-col gap-3 p-4 md:p-5"
+            : "flex flex-1 flex-col gap-3 p-4 md:p-5"
+        }
+      >
         <div className="flex items-center gap-2">
           <span
             className="chip"

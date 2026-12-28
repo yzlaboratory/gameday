@@ -23,7 +23,9 @@ test.describe("Training times", () => {
 
     test("shows the latest news card on the homepage", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator(".news .newscardcontainer")).toHaveCount(1);
+      await expect(
+        page.locator(".latest-news .newscardcontainer"),
+      ).toHaveCount(1);
     });
 
     test("shows a calm message instead of placeholder boxes when no slots exist", async ({
