@@ -4,6 +4,8 @@ import iglogo from "../assets/instagramwhite.svg";
 import { usePublicInstagram } from "../utilities/publicData";
 
 const INSTAGRAM_URL = "https://www.instagram.com/sgthalexweileraschbach/";
+const CARD_CLASS =
+  "w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)] min-[1800px]:w-[calc((100%-5rem)/6)]";
 
 function InstagramFollowCard() {
   return (
@@ -52,18 +54,22 @@ export default function SocialsSection() {
       <Frontpageheader text="Instagram" />
       {posts.length === 0 && <InstagramFollowCard />}
       {posts.length > 0 && (
-        <div className="grid w-full grid-cols-2 gap-4 px-4 md:px-20 lg:grid-cols-3">
+        <div className="flex w-full flex-wrap justify-center gap-4 px-4 md:px-20">
           {posts.map((item, index) => (
-            <Socialcard
+            <div
               key={item.permalink || `social-${index}`}
-              imageUrl={item.media_url}
-              caption={item.caption}
-              permalink={item.permalink}
-              timestamp={item.timestamp}
-              type={item.media_type}
+              className={CARD_CLASS}
             >
-              {item.children}
-            </Socialcard>
+              <Socialcard
+                imageUrl={item.media_url}
+                caption={item.caption}
+                permalink={item.permalink}
+                timestamp={item.timestamp}
+                type={item.media_type}
+              >
+                {item.children}
+              </Socialcard>
+            </div>
           ))}
         </div>
       )}
