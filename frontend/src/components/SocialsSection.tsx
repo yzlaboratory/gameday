@@ -5,7 +5,7 @@ import { usePublicInstagram } from "../utilities/publicData";
 
 const INSTAGRAM_URL = "https://www.instagram.com/sgthalexweileraschbach/";
 const CARD_CLASS =
-  "w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)] min-[1800px]:w-[calc((100%-5rem)/6)]";
+  "w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)] 2xl:w-[calc((100%-5rem)/6)]";
 
 function InstagramFollowCard() {
   return (
