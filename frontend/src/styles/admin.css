@@ -364,3 +364,8 @@
   font-size: 12px;
   line-height: 1.35;
 }
+
+dialog.admin-shell {
+  position: fixed;
+  min-height: 0;
+}
