@@ -103,7 +103,7 @@ export default function Socialcard({
       className="socialcard cs-tile cs-focus group relative flex w-full flex-col overflow-hidden no-underline"
       style={{ color: "var(--ink)" }}
     >
-      <div className="aspect-video w-full overflow-hidden">
+      <div className="aspect-[4/5] w-full overflow-hidden">
         <SocialMedia type={type} imageUrl={imageUrl} album={children} />
       </div>
 

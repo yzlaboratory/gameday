@@ -29,7 +29,7 @@ export default function Vorstandcard({
       className="vorstandcard cs-tile group relative flex h-full w-full flex-col overflow-hidden"
       style={{ color: "var(--ink)" }}
     >
-      <div className="aspect-square w-full overflow-hidden">
+      <div className="aspect-[4/3] w-full overflow-hidden">
         {imageSrc ? (
           <img
             src={imageSrc}
@@ -45,7 +45,7 @@ export default function Vorstandcard({
             style={{ background: "var(--paper-3)" }}
           >
             <span
-              className="font-display text-[40px]"
+              className="font-display text-[32px]"
               style={{ color: "var(--ink-2)" }}
             >
               {initialsOf(name)}
@@ -53,7 +53,7 @@ export default function Vorstandcard({
           </div>
         )}
       </div>
-      <div className="flex flex-col gap-2 p-4">
+      <div className="flex flex-col gap-2 p-3">
         <h3
           className="font-display text-[16px] leading-[1.15]"
           style={{ letterSpacing: "-0.01em", color: "var(--ink)" }}

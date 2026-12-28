@@ -91,6 +91,7 @@ test.describe("Mobile Layout (375x812 - iPhone)", () => {
       const box = await card.boundingBox();
       expect(box).not.toBeNull();
       expect(box!.width).toBeGreaterThanOrEqual(375 * 0.75);
+      expect(box!.width).toBeLessThanOrEqual(375 * 0.85);
     });
 
     test("footer sponsors wrap and stay within viewport", async ({ page }) => {
