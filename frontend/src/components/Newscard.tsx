@@ -82,7 +82,7 @@ export default function Newscard({
             {tag}
           </span>
           <span
-            className="font-mono text-[11.5px]"
+            className="font-mono text-[12px]"
             style={{ color: "var(--ink-3)" }}
           >
             {formatDate(date)}
@@ -97,7 +97,7 @@ export default function Newscard({
         </h3>
 
         <p
-          className="line-clamp-3 min-h-[4.65em] text-[13.5px] leading-[1.55]"
+          className="line-clamp-3 min-h-[4.65em] text-[14px] leading-[1.55]"
           style={{ color: "var(--ink-2)" }}
         >
           {description}

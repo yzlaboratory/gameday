@@ -82,6 +82,7 @@ export function newsImage(hero: MediaPayload | null): PublicNewsImage | null {
     variants["1600w"] ||
     variants["400w"] ||
     variants.fallbackJpg ||
+    variants.svg ||
     null;
   if (!src) return null;
   const candidates = [

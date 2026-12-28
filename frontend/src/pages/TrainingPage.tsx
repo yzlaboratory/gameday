@@ -6,7 +6,7 @@ export default function TrainingPage() {
   usePageTitle(pageTitle("Training"));
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
-      <div className="mt-10 flex w-full flex-col gap-14 md:mt-16">
+      <div className="mt-10 flex w-full flex-col gap-10 md:mt-16 md:gap-14">
         <header className="flex flex-col gap-3 px-6 md:px-20">
           <h1
             className="section-eyebrow caps text-[13px] md:text-[14px]"

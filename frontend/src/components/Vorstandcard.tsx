@@ -60,10 +60,10 @@ export default function Vorstandcard({
         >
           {name}
         </h3>
-        <p className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
+        <p className="caps text-[12px]" style={{ color: "var(--ink-3)" }}>
           {title}
         </p>
-        <div className="mt-1 flex flex-col gap-1 text-[12px]">
+        <div className="mt-1 flex flex-col gap-1 text-[13px]">
           {mail && (
             <a
               href={`mailto:${mail}`}

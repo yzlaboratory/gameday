@@ -11,7 +11,7 @@ const GRID_CLASS =
 const CARD_TITLE_CLASS =
   "font-display line-clamp-2 min-h-[2.5em] text-[14px] leading-tight md:text-[15px]";
 const CARD_TAGLINE_CLASS =
-  "line-clamp-2 min-h-[2.75em] text-[12px] leading-snug";
+  "line-clamp-2 min-h-[2.75em] text-[13px] leading-snug";
 
 const PARTNER_SKELETONS = Array.from({ length: 4 }).map((_, index) => (
   <div
@@ -23,7 +23,7 @@ const PARTNER_SKELETONS = Array.from({ length: 4 }).map((_, index) => (
     </div>
     <div className="flex flex-1 flex-col gap-1 p-3 md:p-4">
       <Skeleton className="h-[35px] w-3/4 md:h-[37.5px]" />
-      <Skeleton className="h-[33px] w-1/2" />
+      <Skeleton className="h-[35.75px] w-1/2" />
     </div>
   </div>
 ));

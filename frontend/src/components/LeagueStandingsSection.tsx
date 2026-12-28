@@ -36,7 +36,7 @@ interface Props {
   hideHeading?: boolean;
 }
 
-const HEAD_CLASS = "caps text-[11px]";
+const HEAD_CLASS = "caps text-[12px]";
 const META_ROW_CLASS = "min-h-[37.5px] sm:min-h-[18.75px]";
 const ROW_RADIUS = 2;
 
@@ -100,13 +100,13 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
       {!hideHeading && <Frontpageheader text="Tabelle" />}
 
       <div
-        className={`px-6 text-[12.5px] md:px-20 ${META_ROW_CLASS}`}
+        className={`px-6 text-[13px] md:px-20 ${META_ROW_CLASS}`}
         style={{ color: "var(--ink-3)" }}
       >
         {!loaded ? (
           <span className="flex flex-col justify-center sm:flex-row sm:items-center sm:gap-x-3">
-            <Skeleton className="h-[18.75px] w-[190px]" />
-            <Skeleton className="h-[18.75px] w-[150px]" />
+            <Skeleton className="h-[19.5px] w-[190px]" />
+            <Skeleton className="h-[19.5px] w-[150px]" />
           </span>
         ) : (
           <>
@@ -126,7 +126,7 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
         <div className="cs-card w-full overflow-hidden p-0">
           <table
             id={tableId}
-            className="leaguetable w-full table-fixed border-collapse text-[12.5px] md:text-[13px]"
+            className="leaguetable w-full table-fixed border-collapse text-[13px] md:text-[14px]"
           >
             <thead>
               <tr

@@ -63,7 +63,7 @@ function SlotCard({ slot }: Readonly<{ slot: TrainingSlot }>) {
     >
       <div className="flex items-center gap-2">
         <span
-          className="font-mono text-[12px]"
+          className="font-mono text-[13px]"
           style={{ color: "var(--ink-2)" }}
         >
           {slot.timeFrom}–{slot.timeTo}
@@ -76,7 +76,7 @@ function SlotCard({ slot }: Readonly<{ slot: TrainingSlot }>) {
         {slot.group}
       </h4>
       <div
-        className="flex flex-col gap-0.5 text-[12px]"
+        className="flex flex-col gap-0.5 text-[13px]"
         style={{ color: "var(--ink-3)" }}
       >
         <span>Trainer: {slot.trainer}</span>
@@ -109,7 +109,7 @@ export default function TrainingSection({ hideHeading = false }: Readonly<Props>
 
       {banner.message && (
         <output
-          className="trainingbanner mx-4 mb-6 flex items-start gap-2 rounded-md p-3 text-[13px] md:mx-20"
+          className="trainingbanner mx-4 mb-6 flex items-start gap-2 rounded-md p-3 text-[14px] md:mx-20"
           style={{
             background: "oklch(0.5 0.16 85 / 0.12)",
             border: "1px solid oklch(0.6 0.16 85 / 0.35)",
@@ -147,14 +147,14 @@ export default function TrainingSection({ hideHeading = false }: Readonly<Props>
                 data-day={day}
               >
                 <h3
-                  className="caps py-1 text-[11px] md:py-2 md:text-center"
+                  className="caps py-1 text-[12px] md:py-2 md:text-center"
                   style={{ color: "var(--ink-3)" }}
                 >
                   {day}
                 </h3>
                 {daySlots.length === 0 ? (
                   <div
-                    className="rounded-md border border-dashed py-3 text-center text-[11.5px]"
+                    className="rounded-md border border-dashed py-3 text-center text-[12px]"
                     style={{
                       borderColor: "var(--rule)",
                       color: "var(--ink-3)",

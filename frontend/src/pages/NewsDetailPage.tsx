@@ -39,7 +39,7 @@ export default function NewsDetailPage() {
         <p className="text-[14px]">Artikel nicht gefunden</p>
         <Link
           to="/news"
-          className="cs-focus text-[13px] font-medium"
+          className="cs-focus inline-flex min-h-11 items-center text-[14px] font-medium"
           style={{ color: "var(--primary-2)" }}
         >
           Zurück zu News

@@ -31,13 +31,13 @@ export default function NewscardSkeleton({
         }
       >
         <div className="flex items-center gap-2">
-          <Skeleton className="h-[20.5px] w-[76px] rounded-full" />
+          <Skeleton className="h-[22px] w-[76px] rounded-full" />
           <Skeleton className="h-[18px] w-16" />
         </div>
         <div className="text-[19px] leading-[1.15] md:text-[21px]">
           <Skeleton className="h-[2.3em] w-full" />
         </div>
-        <div className="text-[13.5px] leading-[1.55]">
+        <div className="text-[14px] leading-[1.55]">
           <Skeleton className="h-[4.65em] w-full" />
         </div>
       </div>

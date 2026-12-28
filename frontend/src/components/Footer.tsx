@@ -11,7 +11,7 @@ export default function Footer() {
 
   return (
     <footer
-      className="rule-t mt-20 flex w-full flex-col gap-10 px-6 pt-12 pb-10 md:gap-14 md:px-20 md:pt-16"
+      className="rule-t mt-14 flex w-full flex-col gap-10 px-6 pt-10 pb-10 md:mt-20 md:gap-14 md:px-20 md:pt-16"
       style={{
         background:
           "linear-gradient(to bottom, transparent, color-mix(in oklab, var(--paper-2) 80%, transparent))",
@@ -20,7 +20,7 @@ export default function Footer() {
     >
       {(sponsorsLoading || visibleSponsors.length > 0) && (
         <div className="flex flex-col gap-3">
-          <span className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
+          <span className="caps text-[12px]" style={{ color: "var(--ink-3)" }}>
             Partner &amp; Förderer
           </span>
           <div className="allsponsors grid w-full grid-cols-2 gap-2 min-[380px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 md:gap-3 lg:grid-cols-7">
@@ -70,7 +70,7 @@ export default function Footer() {
                 SVALEMANNIA
               </span>
               <span
-                className="text-[10px] tracking-[0.18em]"
+                className="text-[11px] tracking-[0.18em]"
                 style={{ color: "var(--ink-3)" }}
               >
                 THALEXWEILER
@@ -78,7 +78,7 @@ export default function Footer() {
             </span>
           </Link>
           <p
-            className="text-[13px] leading-[1.55]"
+            className="text-[14px] leading-[1.55]"
             style={{ color: "var(--ink-3)" }}
           >
             Fußball, Gemeinschaft und Ehrenamt in Thalexweiler.
@@ -87,13 +87,13 @@ export default function Footer() {
 
         <div className="flex flex-col gap-2">
           <span
-            className="caps text-[11px]"
+            className="caps text-[12px]"
             style={{ color: "var(--ink-3)" }}
           >
             Adresse
           </span>
           <div
-            className="informationcontainer flex flex-col text-[13px] leading-[1.6]"
+            className="informationcontainer flex flex-col text-[14px] leading-[1.6]"
             style={{ color: "var(--ink-2)" }}
           >
             <span>SV Alemannia Thalexweiler</span>
@@ -104,13 +104,13 @@ export default function Footer() {
 
         <div className="flex flex-col gap-2">
           <span
-            className="caps text-[11px]"
+            className="caps text-[12px]"
             style={{ color: "var(--ink-3)" }}
           >
             Navigation
           </span>
           <nav
-            className="flex flex-col text-[13px] leading-[1.8]"
+            className="flex flex-col text-[14px] leading-[1.9]"
             aria-label="Footer-Navigation"
           >
             <Link
@@ -176,7 +176,7 @@ export default function Footer() {
       </div>
 
       <div
-        className="rule-t flex flex-col items-start justify-between gap-2 pt-6 text-[12px] md:flex-row md:items-center"
+        className="rule-t flex flex-col items-start justify-between gap-2 pt-6 text-[13px] md:flex-row md:items-center"
         style={{ color: "var(--ink-3)" }}
       >
         <span>&copy; {new Date().getFullYear()} SV Alemannia Thalexweiler</span>

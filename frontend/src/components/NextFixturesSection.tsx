@@ -85,7 +85,7 @@ export function FixtureCardSkeleton({
       {featured && (
         <Skeleton className="inline-flex h-[20.5px] w-28 rounded-full" />
       )}
-      <header className="flex items-center justify-between gap-2 text-[12px]">
+      <header className="flex items-center justify-between gap-2 text-[13px]">
         <Skeleton className="h-[18px] w-24" />
         <Skeleton className="h-[18px] w-10" />
       </header>
@@ -100,7 +100,7 @@ export function FixtureCardSkeleton({
           </div>
         ))}
       </div>
-      <footer className="rule-t flex items-center justify-between gap-2 pt-3 text-[12px]">
+      <footer className="rule-t flex items-center justify-between gap-2 pt-3 text-[13px]">
         <Skeleton className="h-[22.5px] w-[58px] rounded-md" />
         <Skeleton className="h-[18px] w-24" />
       </footer>
@@ -134,7 +134,7 @@ export function FixtureCard({
     >
       {featured && (
         <span
-          className="caps inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px]"
+          className="caps inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px]"
           style={{
             background: "oklch(0.55 0.17 262 / 0.2)",
             color: "var(--primary-2)",
@@ -147,13 +147,13 @@ export function FixtureCard({
           <span>Nächstes Spiel</span>
         </span>
       )}
-      <header className="flex items-center justify-between gap-2 text-[12px]">
+      <header className="flex items-center justify-between gap-2 text-[13px]">
         <span className="font-mono" style={{ color: "var(--ink-3)" }}>
           {formatKickoffDay(kickoff)}
         </span>
         {fixture.live ? (
           <span
-            className="fixture-live caps inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]"
+            className="fixture-live caps inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px]"
             style={{
               background: "oklch(0.55 0.2 25 / 0.18)",
               color: "oklch(0.85 0.15 25)",
@@ -177,11 +177,11 @@ export function FixtureCard({
         <TeamRow team={fixture.away} emphasise={fixture.ourSide === "away"} />
       </div>
       <footer
-        className="rule-t flex items-center justify-between gap-2 pt-3 text-[12px]"
+        className="rule-t flex items-center justify-between gap-2 pt-3 text-[13px]"
         style={{ color: "var(--ink-3)" }}
       >
         <span
-          className="caps inline-flex shrink-0 items-center justify-center rounded-md px-2 py-0.5 text-[11px]"
+          className="caps inline-flex shrink-0 items-center justify-center rounded-md px-2 py-0.5 text-[12px]"
           style={{
             background: "var(--paper-3)",
             border: "1px solid var(--rule-2)",

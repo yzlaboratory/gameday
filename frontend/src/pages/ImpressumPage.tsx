@@ -7,7 +7,7 @@ import {
 } from "../utilities/publicData";
 
 const CARD_CLASS = "cs-card flex flex-col gap-2 p-5";
-const HEADING_CLASS = "caps text-[11px]";
+const HEADING_CLASS = "caps text-[12px]";
 const TEXT_CLASS = "text-[14px] leading-[1.6]";
 const VORSTAND_PLACEHOLDER_ROWS = [
   "vorstand-placeholder-1",
@@ -63,7 +63,7 @@ export default function ImpressumPage() {
   const vorstand = usePublicVorstand();
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
-      <div className="mt-10 flex w-full flex-col gap-14 md:mt-16">
+      <div className="mt-10 flex w-full flex-col gap-10 md:mt-16 md:gap-14">
         <header className="flex flex-col gap-3 px-6 md:px-20">
           <h1
             className="section-eyebrow caps text-[13px] md:text-[14px]"
@@ -118,7 +118,7 @@ export default function ImpressumPage() {
               E-Mail:{" "}
               <a
                 href="mailto:vorstand@svthalexweiler.de"
-                className="underline underline-offset-2"
+                className="inline-block py-1 underline underline-offset-2"
                 style={{ color: "var(--ink-2)" }}
               >
                 vorstand@svthalexweiler.de

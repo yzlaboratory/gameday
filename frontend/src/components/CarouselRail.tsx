@@ -238,7 +238,7 @@ export default function CarouselRail({
           <button
             type="button"
             onClick={() => setExpanded(false)}
-            className="cs-focus text-[13px] font-medium"
+            className="cs-focus inline-flex min-h-11 items-center px-2 text-[14px] font-medium"
             style={{ color: "var(--primary-2)" }}
           >
             Weniger anzeigen
@@ -302,7 +302,7 @@ export default function CarouselRail({
                   : "Automatisches Weiterscrollen pausieren"
               }
               aria-pressed={pausedByUser}
-              className="cs-focus inline-flex h-8 w-8 items-center justify-center rounded-full"
+              className="cs-focus inline-flex h-11 w-11 items-center justify-center rounded-full md:h-8 md:w-8"
               style={buttonStyle}
             >
               {pausedByUser ? (
@@ -317,7 +317,7 @@ export default function CarouselRail({
             onClick={() => scrollPage(-1)}
             disabled={bounds.atStart}
             aria-label="Vorherige Elemente"
-            className="cs-focus inline-flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-35"
+            className="cs-focus inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-35 md:h-8 md:w-8"
             style={buttonStyle}
           >
             <ChevronLeftIcon className="h-4 w-4" />
@@ -327,7 +327,7 @@ export default function CarouselRail({
             onClick={() => scrollPage(1)}
             disabled={bounds.atEnd}
             aria-label="Weitere Elemente"
-            className="cs-focus inline-flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-35"
+            className="cs-focus inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-35 md:h-8 md:w-8"
             style={buttonStyle}
           >
             <ChevronRightIcon className="h-4 w-4" />
@@ -335,7 +335,7 @@ export default function CarouselRail({
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className="cs-focus ml-1 text-[13px] font-medium"
+            className="cs-focus ml-1 inline-flex min-h-11 items-center px-2 text-[14px] font-medium"
             style={{ color: "var(--primary-2)" }}
           >
             Alle anzeigen

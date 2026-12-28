@@ -12,9 +12,12 @@ const media = (variants: Record<string, string>) => ({
 });
 
 describe("newsImage", () => {
-  it("returns null when there is no hero or only an svg placeholder", () => {
+  it("returns null when there is no hero and uses an svg hero as fallback", () => {
     expect(newsImage(null)).toBeNull();
-    expect(newsImage(media({ svg: "/media/logo.svg" }))).toBeNull();
+    expect(newsImage(media({}))).toBeNull();
+    expect(newsImage(media({ svg: "/media/hero.svg" }))).toEqual({
+      src: "/media/hero.svg",
+    });
   });
 
   it("prefers 800w as src and builds a srcset from raster variants", () => {

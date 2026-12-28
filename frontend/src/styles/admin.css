@@ -16,20 +16,20 @@
 
   --ink: #f2f1ee;
   --ink-2: #c9c8c2;
-  --ink-3: #7a7985;
-  --ink-4: #4a4955;
+  --ink-3: #92919f;
+  --ink-4: #7a7985;
 
   --rule: #25252e;
   --rule-2: #35353f;
 
-  --primary: oklch(0.62 0.22 290);
-  --primary-2: oklch(0.7 0.22 290);
+  --primary: oklch(0.55 0.17 262);
+  --primary-2: oklch(0.76 0.12 255);
   --accent: oklch(0.72 0.19 25);
   --accent-2: oklch(0.78 0.19 25);
   --warn: oklch(0.78 0.16 85);
   --tertiary: oklch(0.58 0.22 330);
   --moss: oklch(0.68 0.18 250);
-  --glow: oklch(0.62 0.22 290 / 0.35);
+  --glow: oklch(0.55 0.17 262 / 0.35);
 
   background: var(--paper);
   color: var(--ink);
@@ -356,4 +356,11 @@
   100% {
     opacity: 0.2;
   }
+}
+.admin-shell .text-\[10px\],
+.admin-shell .text-\[10\.5px\],
+.admin-shell .text-\[11px\],
+.admin-shell .text-\[11\.5px\] {
+  font-size: 12px;
+  line-height: 1.35;
 }

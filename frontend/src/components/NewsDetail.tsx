@@ -10,7 +10,7 @@ export function NewsDetailSkeleton() {
       className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-10 md:px-8 md:py-16"
     >
       <span className="sr-only">Artikel wird geladen …</span>
-      <div className="inline-flex w-fit items-center gap-1.5 text-[13px] font-medium">
+      <div className="inline-flex w-fit items-center gap-1.5 text-[14px] font-medium">
         <Skeleton className="h-[19.5px] w-32" />
       </div>
       <header className="flex flex-col gap-3">
@@ -63,7 +63,7 @@ export default function NewsDetail({
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 py-10 md:px-8 md:py-16">
       <Link
         to="/news"
-        className="cs-focus inline-flex w-fit items-center gap-1.5 text-[13px] font-medium"
+        className="cs-focus inline-flex min-h-11 w-fit items-center gap-1.5 text-[14px] font-medium"
         style={{ color: "var(--primary-2)" }}
       >
         <span aria-hidden="true">←</span> Zurück zu News
@@ -84,7 +84,7 @@ export default function NewsDetail({
             {tag}
           </span>
           <span
-            className="font-mono text-[12px]"
+            className="font-mono text-[13px]"
             style={{ color: "var(--ink-3)" }}
           >
             {date}

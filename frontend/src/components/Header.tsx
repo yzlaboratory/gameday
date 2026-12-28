@@ -29,7 +29,7 @@ export default function Header() {
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-4 px-4 md:px-8 lg:gap-8">
         <Link
           to="/"
-          className="cs-focus flex items-center gap-3 select-none"
+          className="cs-focus flex items-center gap-3 py-1 select-none"
           style={{ color: "var(--ink)" }}
         >
           <img src={logo} alt="" width="36" height="36" className="h-9 w-9 rounded-md" />
@@ -41,7 +41,7 @@ export default function Header() {
               SVALEMANNIA
             </span>
             <span
-              className="text-[10px] tracking-[0.18em] md:text-[10.5px]"
+              className="text-[11px] tracking-[0.18em] md:text-[12px]"
               style={{ color: "var(--ink-3)" }}
             >
               THALEXWEILER
@@ -72,7 +72,7 @@ export default function Header() {
             href="https://www.instagram.com/sgthalexweileraschbach/"
             target="_blank"
             rel="noopener noreferrer"
-            className="cs-focus inline-flex h-9 w-9 items-center justify-center rounded-md"
+            className="cs-focus inline-flex h-11 w-11 items-center justify-center rounded-md"
             style={{
               background: "var(--paper-2)",
               border: "1px solid var(--rule-2)",

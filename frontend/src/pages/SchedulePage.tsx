@@ -41,11 +41,14 @@ const SKELETON_GROUPS = [
     ],
   },
 ].map((group) => (
-  <section key={group.id} className="flex flex-col gap-4">
-    <div className="px-6 md:px-20">
+  <section
+    key={group.id}
+    className="flex flex-col gap-4 px-4 md:flex-row md:gap-6 md:px-20"
+  >
+    <div className="md:w-28 md:shrink-0 md:pt-4">
       <Skeleton className="h-[16.5px] w-24" />
     </div>
-    <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3">
+    <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {group.cardKeys.map((cardKey) => (
         <FixtureCardSkeleton key={cardKey} />
       ))}
@@ -112,7 +115,7 @@ export default function SchedulePage() {
 
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
-      <div className="mt-10 flex w-full flex-col gap-12 md:mt-16">
+      <div className="mt-10 flex w-full flex-col gap-10 md:mt-16 md:gap-12">
         <header className="flex flex-col gap-3 px-6 md:px-20">
           <h1
             className="section-eyebrow caps text-[13px] md:text-[14px]"
@@ -126,7 +129,7 @@ export default function SchedulePage() {
 
         {loaded && byMonth.length === 0 && (
           <p
-            className="px-6 text-[13px] md:px-20"
+            className="px-6 text-[14px] md:px-20"
             style={{ color: "var(--ink-3)" }}
           >
             Derzeit sind keine Spiele angesetzt.
@@ -134,14 +137,17 @@ export default function SchedulePage() {
         )}
 
         {byMonth.map(([month, fixtures]) => (
-          <section key={month} className="flex flex-col gap-4">
+          <section
+            key={month}
+            className="flex flex-col gap-4 px-4 md:flex-row md:gap-6 md:px-20"
+          >
             <h2
-              className="caps px-6 text-[11px] md:px-20"
+              className="caps text-[12px] md:w-28 md:shrink-0 md:pt-4"
               style={{ color: "var(--ink-3)" }}
             >
               {month}
             </h2>
-            <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3">
+            <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {fixtures.map((f) => (
                 <FixtureCard key={f.id} fixture={f} />
               ))}

@@ -110,7 +110,7 @@ export default function Socialcard({
       <div className="flex flex-col gap-2.5 p-4 md:p-5">
         <div className="flex items-center justify-between gap-2">
           <span
-            className="font-mono text-[11.5px]"
+            className="font-mono text-[12px]"
             style={{ color: "var(--ink-3)" }}
           >
             {formatDate(timestamp)}
@@ -126,7 +126,7 @@ export default function Socialcard({
           </span>
         </div>
         <p
-          className="line-clamp-3 min-h-[4.65em] text-[13.5px] leading-[1.55]"
+          className="line-clamp-3 min-h-[4.65em] text-[14px] leading-[1.55]"
           style={{ color: "var(--ink-2)" }}
         >
           {caption}

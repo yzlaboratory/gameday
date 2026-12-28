@@ -13,6 +13,8 @@ const INSTAGRAM_URL = "https://www.instagram.com/sgthalexweileraschbach/";
 const SOCIAL_LIMIT = 4;
 const SEPARATE_SOCIAL_LIMIT = 5;
 const NEWS_LIMIT = 6;
+const NEWS_CARD_CLASS =
+  "flex w-[calc((100%-1rem)/2)] min-w-0 lg:w-[calc((100%-3rem)/4)] xl:w-[calc((100%-4rem)/5)]";
 
 function SocialPostCard({ item }: Readonly<{ item: PublicSocialItem }>) {
   return (
@@ -49,12 +51,12 @@ function InstagramFollowCard() {
         </span>
         <span className="font-display text-[16px]">Folge uns auf Instagram</span>
       </span>
-      <span className="text-[13px] leading-[1.55]" style={{ color: "var(--ink-2)" }}>
+      <span className="text-[14px] leading-[1.55]" style={{ color: "var(--ink-2)" }}>
         Auf Instagram zeigen wir Fotos, Spielberichte und Termine aus dem
         Vereinsleben.
       </span>
       <span
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium"
+        className="inline-flex items-center gap-1.5 text-[14px] font-medium"
         style={{ color: "var(--primary-2)" }}
       >
         <span>@sgthalexweileraschbach</span>
@@ -79,7 +81,7 @@ export default function SocialsNewsSection({
   if (layout === "separate") {
     const posts = allPosts.slice(0, SEPARATE_SOCIAL_LIMIT);
     return (
-      <section className="socials-news flex w-full flex-col gap-12 md:gap-16">
+      <section className="socials-news flex w-full flex-col gap-10 md:gap-16">
         <div className="socials flex w-full flex-col">
           <Frontpageheader text="Instagram" />
           {posts.length === 0 && (
@@ -108,9 +110,11 @@ export default function SocialsNewsSection({
         <div className="news flex w-full flex-col">
           <Frontpageheader text="News" />
           {news === null && (
-            <div className="grid w-full grid-cols-2 gap-4 px-4 md:px-20 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="flex w-full flex-wrap justify-center gap-4 px-4 md:px-20">
               {Array.from({ length: NEWS_LIMIT }).map((_, index) => (
-                <NewscardSkeleton key={index} />
+                <div key={index} className={NEWS_CARD_CLASS}>
+                  <NewscardSkeleton />
+                </div>
               ))}
             </div>
           )}
@@ -120,17 +124,18 @@ export default function SocialsNewsSection({
             </p>
           )}
           {news !== null && news.length > 0 && (
-            <div className="grid w-full grid-cols-2 gap-4 px-4 md:px-20 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="flex w-full flex-wrap justify-center gap-4 px-4 md:px-20">
               {news.slice(0, NEWS_LIMIT).map((item) => (
-                <Newscard
-                  key={item.path}
-                  title={item.title}
-                  tag={item.tag}
-                  description={item.short}
-                  date={item.date}
-                  image={item.image}
-                  path={item.path}
-                />
+                <div key={item.path} className={NEWS_CARD_CLASS}>
+                  <Newscard
+                    title={item.title}
+                    tag={item.tag}
+                    description={item.short}
+                    date={item.date}
+                    image={item.image}
+                    path={item.path}
+                  />
+                </div>
               ))}
             </div>
           )}
