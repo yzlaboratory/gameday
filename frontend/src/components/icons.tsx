@@ -43,6 +43,14 @@ export function ChevronRightIcon({ className }: Readonly<IconProps>) {
   );
 }
 
+export function ChevronDownIcon({ className }: Readonly<IconProps>) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="m6 9 6 6 6-6" />
+    </StrokeIcon>
+  );
+}
+
 export function PauseIcon({ className }: Readonly<IconProps>) {
   return (
     <StrokeIcon className={className}>

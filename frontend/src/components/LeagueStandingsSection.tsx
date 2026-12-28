@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Skeleton from "./Skeleton";
 import Frontpageheader from "./Frontpageheader";
+import { ChevronDownIcon } from "./icons";
 import { formatDate } from "../utilities/format";
 import { readInitialData } from "../utilities/publicData";
 
@@ -37,6 +38,7 @@ interface Props {
 
 const HEAD_CLASS = "caps text-[11px]";
 const META_ROW_CLASS = "min-h-[37.5px] sm:min-h-[18.75px]";
+const ROW_RADIUS = 2;
 
 let cachedStandings: StandingsPayload | null =
   readInitialData<StandingsPayload>("/api/fupa/standings");
@@ -62,6 +64,8 @@ function loadStandings(): Promise<StandingsPayload> {
 export default function LeagueStandingsSection({ hideHeading = false }: Readonly<Props>) {
   const [data, setData] = useState<StandingsPayload | null>(cachedStandings);
   const [loaded, setLoaded] = useState(cachedStandings !== null);
+  const [expanded, setExpanded] = useState(false);
+  const tableId = useId();
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +84,16 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
 
   const rows = data?.standings ?? [];
   const competition = data?.competition;
+  const ownIndex = rows.findIndex((row) => row.isOwnClub);
+  const collapsedRows =
+    ownIndex >= 0
+      ? rows.slice(
+          Math.max(0, ownIndex - ROW_RADIUS),
+          ownIndex + ROW_RADIUS + 1,
+        )
+      : rows.slice(0, ROW_RADIUS * 2 + 1);
+  const visibleRows = expanded ? rows : collapsedRows;
+  const canToggle = collapsedRows.length < rows.length;
 
   return (
     <section className="leaguestandings flex w-full flex-col">
@@ -110,7 +124,10 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
 
       <div className="mt-4 w-full px-4 md:px-20">
         <div className="cs-card w-full overflow-hidden p-0">
-          <table className="leaguetable w-full table-fixed border-collapse text-[12.5px] md:text-[13px]">
+          <table
+            id={tableId}
+            className="leaguetable w-full table-fixed border-collapse text-[12.5px] md:text-[13px]"
+          >
             <thead>
               <tr
                 className={HEAD_CLASS}
@@ -140,7 +157,7 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
             </thead>
             <tbody>
               {!loaded &&
-                Array.from({ length: 16 }).map((_, i) => (
+                Array.from({ length: ROW_RADIUS * 2 + 1 }).map((_, i) => (
                   <tr
                     key={`sk-${i}`}
                     style={{ borderTop: "1px solid var(--rule)" }}
@@ -186,7 +203,7 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
                 </tr>
               )}
 
-              {rows.map((row) => (
+              {visibleRows.map((row) => (
                 <tr
                   key={row.team.slug}
                   data-own-club={row.isOwnClub ? "true" : "false"}
@@ -244,6 +261,33 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
               ))}
             </tbody>
           </table>
+          {!loaded ? (
+            <div
+              className="flex items-center justify-center px-4 py-2.5"
+              style={{ borderTop: "1px solid var(--rule)" }}
+            >
+              <Skeleton className="h-5 w-[170px]" />
+            </div>
+          ) : canToggle ? (
+            <div
+              className="flex items-center justify-center px-4 py-2.5"
+              style={{ borderTop: "1px solid var(--rule)" }}
+            >
+              <button
+                type="button"
+                onClick={() => setExpanded((value) => !value)}
+                aria-expanded={expanded}
+                aria-controls={tableId}
+                className="cs-focus inline-flex items-center gap-1.5 text-[13px] leading-5 font-medium"
+                style={{ color: "var(--primary-2)" }}
+              >
+                {expanded ? "Weniger anzeigen" : "Alle Plätze anzeigen"}
+                <ChevronDownIcon
+                  className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+                />
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

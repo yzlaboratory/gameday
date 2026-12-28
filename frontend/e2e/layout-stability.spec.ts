@@ -199,10 +199,11 @@ test.describe("layout stability", () => {
     const gates = await holdPublicApis(page);
     await page.goto("/");
     const section = page.locator(".leaguestandings");
-    await expect(section.locator("tbody tr")).toHaveCount(16);
+    await expect(section.locator("tbody tr")).toHaveCount(5);
     const before = await section.boundingBox();
     gates.releaseStandings.resolve();
     await expect(section.locator(".leaguetable")).toBeVisible();
+    await expect(section.locator("tbody tr")).toHaveCount(5);
     const after = await section.boundingBox();
     expect(Math.abs(after!.height - before!.height)).toBeLessThanOrEqual(1);
   });
@@ -293,12 +294,12 @@ test.describe("layout stability", () => {
       });
     });
     await page.goto("/");
-    await expect(page.locator(".leaguetable tbody tr")).toHaveCount(16);
+    await expect(page.locator(".leaguetable tbody tr")).toHaveCount(5);
     expect(requests).toBe(1);
     await page.locator("header a[href='/spiele']").first().click();
     await expect(page).toHaveURL(/\/spiele$/);
     await page.locator("header a[href='/']").first().click();
-    await expect(page.locator(".leaguetable tbody tr")).toHaveCount(16);
+    await expect(page.locator(".leaguetable tbody tr")).toHaveCount(5);
     await expect(page.locator(".leaguestandings .skeleton")).toHaveCount(0);
     expect(requests).toBe(1);
   });

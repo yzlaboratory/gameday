@@ -182,6 +182,113 @@ test.describe("FuPa standings + fixtures", () => {
         page.getByText("zuletzt aktualisiert", { exact: false }),
       ).toBeVisible();
     });
+
+    test("collapses to two rows around the club and expands on click", async ({
+      page,
+    }) => {
+      const standings = Array.from({ length: 16 }, (_, index) => ({
+        rank: index + 1,
+        matches: 17,
+        wins: 8,
+        draws: 5,
+        defeats: 4,
+        goalsFor: 30,
+        goalsAgainst: 20,
+        goalDifference: 10,
+        points: 29,
+        penaltyPoints: 0,
+        team: {
+          slug: `team-${index + 1}`,
+          clubSlug: `club-${index + 1}`,
+          name: `Team ${index + 1}`,
+          shortName: `T${index + 1}`,
+          logo: null,
+        },
+        isOwnClub: index === 7,
+      }));
+      await mockFupa(page, {
+        standings: {
+          fetchedAt: standingsFixture.fetchedAt,
+          competition: standingsFixture.competition,
+          standings,
+        },
+      });
+      await page.goto("/");
+
+      const table = page.locator(".leaguetable");
+      const rows = table.locator("tbody tr");
+      const toggle = page.locator(".leaguestandings button");
+      await expect(rows).toHaveCount(5);
+      await expect(rows.first()).toContainText("Team 6");
+      await expect(rows.last()).toContainText("Team 10");
+      await expect(
+        table.locator("tbody tr[data-own-club='true']"),
+      ).toContainText("Team 8");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(toggle).toHaveText(/alle plätze anzeigen/i);
+      await expect(toggle).toHaveAttribute("aria-controls", /.+/);
+
+      await toggle.click();
+      await expect(rows).toHaveCount(16);
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await expect(toggle).toHaveText(/weniger anzeigen/i);
+
+      await toggle.click();
+      await expect(rows).toHaveCount(5);
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    });
+
+    test("keeps the table within bounds when the club is near either end", async ({
+      page,
+    }) => {
+      const makeStandings = (ownIndex: number) =>
+        Array.from({ length: 16 }, (_, index) => ({
+          rank: index + 1,
+          matches: 17,
+          wins: 8,
+          draws: 5,
+          defeats: 4,
+          goalsFor: 30,
+          goalsAgainst: 20,
+          goalDifference: 10,
+          points: 29,
+          penaltyPoints: 0,
+          team: {
+            slug: `team-${index + 1}`,
+            clubSlug: `club-${index + 1}`,
+            name: `Team ${index + 1}`,
+            shortName: `T${index + 1}`,
+            logo: null,
+          },
+          isOwnClub: index === ownIndex,
+        }));
+
+      await mockFupa(page, {
+        standings: {
+          fetchedAt: standingsFixture.fetchedAt,
+          competition: standingsFixture.competition,
+          standings: makeStandings(0),
+        },
+      });
+      await page.goto("/");
+      const rows = page.locator(".leaguetable tbody tr");
+      await expect(rows).toHaveCount(3);
+      await expect(rows.first()).toContainText("Team 1");
+      await expect(rows.last()).toContainText("Team 3");
+
+      await page.unroute("**/api/fupa/standings");
+      await mockFupa(page, {
+        standings: {
+          fetchedAt: standingsFixture.fetchedAt,
+          competition: standingsFixture.competition,
+          standings: makeStandings(15),
+        },
+      });
+      await page.reload();
+      await expect(rows).toHaveCount(3);
+      await expect(rows.first()).toContainText("Team 14");
+      await expect(rows.last()).toContainText("Team 16");
+    });
   });
 
   test.describe("NÄCHSTE SPIELE section", () => {
