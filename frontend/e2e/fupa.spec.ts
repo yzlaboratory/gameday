@@ -227,6 +227,7 @@ test.describe("FuPa standings + fixtures", () => {
       await expect(toggle).toHaveAttribute("aria-expanded", "false");
       await expect(toggle).toHaveText(/alle plätze anzeigen/i);
       await expect(toggle).toHaveAttribute("aria-controls", /.+/);
+      expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
       await toggle.click();
       await expect(rows).toHaveCount(16);

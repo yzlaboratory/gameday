@@ -52,7 +52,7 @@ export default function SocialsSection() {
       <Frontpageheader text="Instagram" />
       {posts.length === 0 && <InstagramFollowCard />}
       {posts.length > 0 && (
-        <div className="grid w-full grid-cols-1 gap-4 px-4 sm:grid-cols-2 md:px-20 lg:grid-cols-3">
+        <div className="grid w-full grid-cols-2 gap-4 px-4 md:px-20 lg:grid-cols-3">
           {posts.map((item, index) => (
             <Socialcard
               key={item.permalink || `social-${index}`}

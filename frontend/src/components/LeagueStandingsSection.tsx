@@ -263,30 +263,28 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
           </table>
           {!loaded ? (
             <div
-              className="flex items-center justify-center px-4 py-2.5"
+              className="flex min-h-11 items-center justify-center px-4 py-3"
               style={{ borderTop: "1px solid var(--rule)" }}
             >
               <Skeleton className="h-5 w-[170px]" />
             </div>
           ) : canToggle ? (
-            <div
-              className="flex items-center justify-center px-4 py-2.5"
-              style={{ borderTop: "1px solid var(--rule)" }}
+            <button
+              type="button"
+              onClick={() => setExpanded((value) => !value)}
+              aria-expanded={expanded}
+              aria-controls={tableId}
+              className="cs-focus flex min-h-11 w-full items-center justify-center gap-1.5 px-4 py-3 text-[13px] leading-5 font-medium"
+              style={{
+                borderTop: "1px solid var(--rule)",
+                color: "var(--primary-2)",
+              }}
             >
-              <button
-                type="button"
-                onClick={() => setExpanded((value) => !value)}
-                aria-expanded={expanded}
-                aria-controls={tableId}
-                className="cs-focus inline-flex items-center gap-1.5 text-[13px] leading-5 font-medium"
-                style={{ color: "var(--primary-2)" }}
-              >
-                {expanded ? "Weniger anzeigen" : "Alle Plätze anzeigen"}
-                <ChevronDownIcon
-                  className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
-                />
-              </button>
-            </div>
+              {expanded ? "Weniger anzeigen" : "Alle Plätze anzeigen"}
+              <ChevronDownIcon
+                className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+              />
+            </button>
           ) : null}
         </div>
       </div>
