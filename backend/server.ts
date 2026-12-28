@@ -199,10 +199,9 @@ function newsInitialData(
   meta: PageMeta | null,
   newsSlug: string | null,
 ): void {
-  if (meta?.path === "/news") {
+  const isNewsSurface = meta?.path === "/news" || meta?.path === "/";
+  if (isNewsSurface) {
     data["/api/news/public"] = listPublicNews(db);
-  }
-  if (meta?.path === "/news" || meta?.path === "/") {
     const instagram = instagramFeed.peek();
     if (instagram !== null) {
       data["/api/instagram"] = instagram;

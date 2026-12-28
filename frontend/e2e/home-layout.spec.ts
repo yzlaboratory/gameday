@@ -207,6 +207,76 @@ test.describe("Homepage layout", () => {
     expect(classes).not.toContain("grayscale");
   });
 
+  test("shows four Instagram posts beside the latest news card on wide screens", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await mockPublicData(page);
+    await page.route("**/api/instagram", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(
+          Array.from({ length: 6 }, (_, index) => ({
+            media_url: PNG,
+            caption: `Beitrag ${index + 1}`,
+            permalink: `https://www.instagram.com/p/mock-${index + 1}/`,
+            timestamp: "2026-12-20T10:00:00+0000",
+            media_type: "IMAGE",
+            media_product_type: "FEED",
+          })),
+        ),
+      });
+    });
+    await page.goto("/");
+    const socials = page.locator(".socials");
+    const news = page.locator(".news");
+    await expect(socials.locator(".socialcard")).toHaveCount(4);
+    await expect(news.locator(".newscardcontainer")).toHaveCount(1);
+    await expect(news.locator(".newscardcontainer")).toContainText(
+      "Dreikampf 2026",
+    );
+    const socialsBox = await socials.boundingBox();
+    const newsBox = await news.boundingBox();
+    expect(socialsBox).not.toBeNull();
+    expect(newsBox).not.toBeNull();
+    expect(newsBox!.x).toBeGreaterThanOrEqual(socialsBox!.x + socialsBox!.width);
+    expect(Math.abs(newsBox!.y - socialsBox!.y)).toBeLessThan(4);
+  });
+
+  test("stacks the latest news card below socials on mobile", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockPublicData(page);
+    await page.route("**/api/instagram", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(
+          Array.from({ length: 6 }, (_, index) => ({
+            media_url: PNG,
+            caption: `Beitrag ${index + 1}`,
+            permalink: `https://www.instagram.com/p/mock-${index + 1}/`,
+            timestamp: "2026-12-20T10:00:00+0000",
+            media_type: "IMAGE",
+            media_product_type: "FEED",
+          })),
+        ),
+      });
+    });
+    await page.goto("/");
+    const socials = page.locator(".socials");
+    const news = page.locator(".news");
+    await expect(socials.locator(".socialcard")).toHaveCount(4);
+    await expect(news.locator(".newscardcontainer")).toHaveCount(1);
+    const socialsBox = await socials.boundingBox();
+    const newsBox = await news.boundingBox();
+    expect(socialsBox).not.toBeNull();
+    expect(newsBox).not.toBeNull();
+    expect(newsBox!.y).toBeGreaterThanOrEqual(socialsBox!.y + socialsBox!.height);
+  });
+
   test("vorstand cards use a grid with portrait alts and a monogram fallback", async ({
     page,
   }) => {

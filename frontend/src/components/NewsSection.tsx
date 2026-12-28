@@ -11,7 +11,7 @@ export interface NewsItem {
   image: PublicNewsImage | null;
 }
 
-function NewscardSkeleton() {
+export function NewscardSkeleton() {
   return (
     <div className="cs-tile flex h-full w-full flex-col overflow-hidden">
       <div className="aspect-video w-full overflow-hidden">

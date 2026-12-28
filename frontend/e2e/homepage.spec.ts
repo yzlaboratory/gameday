@@ -91,6 +91,7 @@ test.describe("Homepage", () => {
       "Nächste Spiele",
       "Tabelle",
       "Instagram",
+      "News",
       "Partner & Förderer",
       "Training",
       "Vorstand",

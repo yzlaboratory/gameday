@@ -7,41 +7,39 @@ const INSTAGRAM_URL = "https://www.instagram.com/sgthalexweileraschbach/";
 const CARD_CLASS =
   "w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)] 2xl:w-[calc((100%-5rem)/6)]";
 
-function InstagramFollowCard() {
+export function InstagramFollowCard() {
   return (
-    <div className="w-full px-4 md:px-20">
-      <a
-        href={INSTAGRAM_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="cs-tile cs-focus flex w-fit max-w-full flex-col gap-3 p-5 no-underline"
-        style={{ color: "var(--ink)" }}
-      >
-        <span className="flex items-center gap-2.5">
-          <span
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full"
-            style={{
-              background: "var(--paper-3)",
-              border: "1px solid var(--rule-2)",
-            }}
-          >
-            <img src={iglogo} alt="" className="h-4 w-4" />
-          </span>
-          <span className="font-display text-[16px]">Folge uns auf Instagram</span>
-        </span>
-        <span className="text-[13px] leading-[1.55]" style={{ color: "var(--ink-2)" }}>
-          Auf Instagram zeigen wir Fotos, Spielberichte und Termine aus dem
-          Vereinsleben.
-        </span>
+    <a
+      href={INSTAGRAM_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="cs-tile cs-focus flex w-fit max-w-full flex-col gap-3 p-5 no-underline"
+      style={{ color: "var(--ink)" }}
+    >
+      <span className="flex items-center gap-2.5">
         <span
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium"
-          style={{ color: "var(--primary-2)" }}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full"
+          style={{
+            background: "var(--paper-3)",
+            border: "1px solid var(--rule-2)",
+          }}
         >
-          <span>@sgthalexweileraschbach</span>
-          <span aria-hidden="true">→</span>
+          <img src={iglogo} alt="" className="h-4 w-4" />
         </span>
-      </a>
-    </div>
+        <span className="font-display text-[16px]">Folge uns auf Instagram</span>
+      </span>
+      <span className="text-[13px] leading-[1.55]" style={{ color: "var(--ink-2)" }}>
+        Auf Instagram zeigen wir Fotos, Spielberichte und Termine aus dem
+        Vereinsleben.
+      </span>
+      <span
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium"
+        style={{ color: "var(--primary-2)" }}
+      >
+        <span>@sgthalexweileraschbach</span>
+        <span aria-hidden="true">→</span>
+      </span>
+    </a>
   );
 }
 
@@ -52,7 +50,11 @@ export default function SocialsSection() {
   return (
     <section className="socials flex w-full flex-col">
       <Frontpageheader text="Instagram" />
-      {posts.length === 0 && <InstagramFollowCard />}
+      {posts.length === 0 && (
+        <div className="w-full px-4 md:px-20">
+          <InstagramFollowCard />
+        </div>
+      )}
       {posts.length > 0 && (
         <div className="flex w-full flex-wrap justify-center gap-4 px-4 md:px-20">
           {posts.map((item, index) => (
