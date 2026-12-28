@@ -138,7 +138,6 @@ test.describe("Homepage layout", () => {
     const expandedThird = await partners.nth(2).boundingBox();
     expect(Math.abs(expandedSecond!.y - expandedFirst!.y)).toBeLessThan(2);
     expect(expandedThird!.y).toBeGreaterThan(expandedFirst!.y + 50);
-    await expect(page.locator(".socials")).toHaveCount(0);
   });
 
   test("partner rail paginates with arrows on desktop and expands to four columns", async ({

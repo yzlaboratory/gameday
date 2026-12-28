@@ -181,8 +181,9 @@ const DATENSCHUTZ_HTML = `
 
         <h2 class="font-display">7. Instagram</h2>
         <p>
-          Auf der News-Seite binden wir Beitr&auml;ge unseres Instagram-Kanals
-          ein. Die Beitr&auml;ge werden serverseitig &uuml;ber die Instagram
+          Auf der Startseite und der News-Seite binden wir Beitr&auml;ge
+          unseres Instagram-Kanals ein. Die Beitr&auml;ge werden serverseitig
+          &uuml;ber die Instagram
           Graph API der Meta Platforms Ireland Limited, Merrion Road, Dublin 4,
           D04 X2K5, Irland, abgerufen. Die dabei geladenen Bilder und Videos
           werden &uuml;ber unseren eigenen Server

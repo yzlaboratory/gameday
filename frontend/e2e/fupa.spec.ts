@@ -131,7 +131,7 @@ test.describe("FuPa standings + fixtures", () => {
   });
 
   test.describe("homepage order", () => {
-    test("renders sections in the self-updating-first order (fixtures → table → partners → training → vorstand)", async ({
+    test("renders sections in the self-updating-first order (fixtures → table → instagram → partners → training → vorstand)", async ({
       page,
     }) => {
       await mockFupa(page);
@@ -147,6 +147,7 @@ test.describe("FuPa standings + fixtures", () => {
       expect(titles).toEqual([
         "Nächste Spiele",
         "Tabelle",
+        "Instagram",
         "Partner & Förderer",
         "Training",
         "Vorstand",

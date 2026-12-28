@@ -221,6 +221,7 @@ test.describe("SEO and delivery", () => {
     expect(Array.isArray(news["/api/news/public"])).toBe(true);
     expect(Array.isArray(news["/api/sponsors/public"])).toBe(true);
     const home = decode(await (await request.get("/")).text());
+    expect(Array.isArray(home["/api/instagram"])).toBe(true);
     expect(Array.isArray(home["/api/sponsors/public"])).toBe(true);
     expect(Array.isArray(home["/api/vorstand/public"])).toBe(true);
     expect(Array.isArray(home["/api/training/public"])).toBe(false);

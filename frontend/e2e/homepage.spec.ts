@@ -90,6 +90,7 @@ test.describe("Homepage", () => {
     expect(headings).toEqual([
       "Nächste Spiele",
       "Tabelle",
+      "Instagram",
       "Partner & Förderer",
       "Training",
       "Vorstand",

@@ -21,12 +21,9 @@ test.describe("Training times", () => {
       expect(vorstand).toBeGreaterThan(training);
     });
 
-    test("does not render news or Instagram on the homepage anymore", async ({
-      page,
-    }) => {
+    test("does not render news on the homepage", async ({ page }) => {
       await page.goto("/");
       await expect(page.locator(".news")).toHaveCount(0);
-      await expect(page.locator(".socials")).toHaveCount(0);
     });
 
     test("shows a calm message instead of placeholder boxes when no slots exist", async ({
