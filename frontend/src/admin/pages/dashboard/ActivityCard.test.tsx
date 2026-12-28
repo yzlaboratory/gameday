@@ -76,9 +76,4 @@ describe("ActivityCard — empty", () => {
     const { getByText } = renderCard([]);
     expect(getByText("Noch keine Aktivität.")).toBeTruthy();
   });
-
-  it("renders the live badge in the header", () => {
-    const { getByText } = renderCard([]);
-    expect(getByText("live")).toBeTruthy();
-  });
 });

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Button, Card, Pill } from "../../ui";
+import { Card, Pill } from "../../ui";
 import * as Icons from "../../ui/Icons";
 import type { TodoItem } from "./todos";
 
@@ -22,15 +22,10 @@ export function TodoCard({ items }: Readonly<TodoCardProps>) {
       <div className="rule-b flex items-center justify-between px-5 py-4">
         <div>
           <div className="caps text-[10.5px]" style={{ color: "var(--ink-3)" }}>
-            Heute zu erledigen
+            Offene Aufgaben
           </div>
           <div className="font-display mt-1 text-[22px]">{headline}</div>
         </div>
-        {hasItems && (
-          <Button kind="ghost" size="sm" disabled aria-disabled="true">
-            Alle anzeigen
-          </Button>
-        )}
       </div>
 
       {hasItems ? (

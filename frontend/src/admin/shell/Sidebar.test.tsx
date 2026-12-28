@@ -39,19 +39,13 @@ describe("Sidebar", () => {
     },
   );
 
-  describe.each(["Termine", "Mitglieder", "Einstellungen"])(
-    '"%s" is disabled (feature not yet shipped)',
-    (label) => {
-      it("renders as disabled button with 'bald' badge", () => {
-        const { getByText } = renderAt("/admin/news");
-        const entry = getByText(label);
-        const button = entry.closest("button")!;
-        expect(button.tagName).toBe("BUTTON");
-        expect(button.disabled).toBe(true);
-        expect(button.className).toContain("opacity-50");
-      });
-    },
-  );
+  it("does not render placeholder navigation entries", () => {
+    const { queryByText } = renderAt("/admin/news");
+    expect(queryByText("Termine")).toBeNull();
+    expect(queryByText("Mitglieder")).toBeNull();
+    expect(queryByText("Einstellungen")).toBeNull();
+    expect(queryByText("bald")).toBeNull();
+  });
 
   it("links live entries to their admin routes", () => {
     const { getByText } = renderAt("/admin");

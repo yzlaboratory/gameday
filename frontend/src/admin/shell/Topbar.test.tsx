@@ -40,14 +40,15 @@ describe("Topbar", () => {
     expect(crumbsNode.textContent).toContain("Bearbeiten");
   });
 
-  it("renders the search input with ⌘K hint", () => {
-    const { getByPlaceholderText, getByText } = render(
+  it("does not render non-functional search or notification controls", () => {
+    const { queryByPlaceholderText, queryByText, queryByLabelText } = render(
       <Wrapper>
         <Topbar />
       </Wrapper>,
     );
-    expect(getByPlaceholderText("Suchen…")).toBeInTheDocument();
-    expect(getByText("⌘K")).toBeInTheDocument();
+    expect(queryByPlaceholderText("Suchen…")).toBeNull();
+    expect(queryByText("⌘K")).toBeNull();
+    expect(queryByLabelText("Benachrichtigungen")).toBeNull();
   });
 
   it("renders a link to the public website in a new tab", () => {
@@ -60,15 +61,6 @@ describe("Topbar", () => {
     expect(link.getAttribute("href")).toBe("/");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toContain("noopener");
-  });
-
-  it("exposes a notifications button with an accessible label", () => {
-    const { getByLabelText } = render(
-      <Wrapper>
-        <Topbar />
-      </Wrapper>,
-    );
-    expect(getByLabelText("Benachrichtigungen")).toBeInTheDocument();
   });
 
   it("derives initials from the admin email local-part", () => {

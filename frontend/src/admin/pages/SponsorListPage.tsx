@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import type { Sponsor, SponsorStatus } from "../types";
 import { Button, Card, PageHeader, Pill } from "../ui";
@@ -303,9 +303,18 @@ export default function SponsorListPage() {
                 s.logo?.variants["200w"] ||
                 s.logo?.variants.svg;
               return (
-                <Link
+                <div
                   key={s.id}
-                  to={`/admin/sponsors/${s.id}`}
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`${s.name} bearbeiten`}
+                  onClick={() => nav(`/admin/sponsors/${s.id}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      nav(`/admin/sponsors/${s.id}`);
+                    }
+                  }}
                   className="row-hover group grid cs-focus cursor-pointer"
                   style={{
                     gridTemplateColumns: ROW_COLS,
@@ -361,7 +370,7 @@ export default function SponsorListPage() {
                           e.stopPropagation();
                           void setStatus(s, "paused");
                         }}
-                        className="cs-focus opacity-0 group-hover:opacity-100 transition px-2 py-1 rounded text-[11px]"
+                        className="cs-focus inline-flex h-8 items-center rounded-md px-2.5 text-[12px]"
                         style={{
                           color: "var(--ink-2)",
                           background: "var(--paper-3)",
@@ -378,7 +387,7 @@ export default function SponsorListPage() {
                           e.stopPropagation();
                           void setStatus(s, "active");
                         }}
-                        className="cs-focus opacity-0 group-hover:opacity-100 transition px-2 py-1 rounded text-[11px]"
+                        className="cs-focus inline-flex h-8 items-center rounded-md px-2.5 text-[12px]"
                         style={{
                           color: "var(--ink-2)",
                           background: "var(--paper-3)",
@@ -395,7 +404,7 @@ export default function SponsorListPage() {
                           e.stopPropagation();
                           void hardDelete(s);
                         }}
-                        className="cs-focus opacity-0 group-hover:opacity-100 transition p-1 rounded"
+                        className="cs-focus inline-flex h-8 w-8 items-center justify-center rounded-md"
                         style={{ color: "oklch(0.7 0.18 25)" }}
                       >
                         <Icons.Trash size={14} />
@@ -408,14 +417,14 @@ export default function SponsorListPage() {
                           e.stopPropagation();
                           void setStatus(s, "archived");
                         }}
-                        className="cs-focus opacity-0 group-hover:opacity-100 transition p-1 rounded"
+                        className="cs-focus inline-flex h-8 w-8 items-center justify-center rounded-md"
                         style={{ color: "var(--ink-3)" }}
                       >
                         <Icons.Trash size={14} />
                       </button>
                     )}
                   </div>
-                </Link>
+                </div>
               );
             })
           )}

@@ -190,22 +190,31 @@ export function UploadDialog({
             </fieldset>
           )}
 
-          <label className="block">
+          <div>
             <span
               className="caps mb-1 block text-[10.5px]"
               style={{ color: "var(--ink-3)" }}
             >
               Datei
             </span>
-            <input
-              type="file"
-              accept={accept(kind)}
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              disabled={busy}
-              data-testid="upload-file"
-              className="block w-full text-[12.5px]"
-            />
-          </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="btn-ghost cs-focus inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-4 text-[13px] font-medium">
+                <Icons.Upload size={13} />
+                Datei auswählen
+                <input
+                  type="file"
+                  accept={accept(kind)}
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                  disabled={busy}
+                  data-testid="upload-file"
+                  className="sr-only"
+                />
+              </label>
+              <span className="text-[12px]" style={{ color: "var(--ink-3)" }}>
+                {file ? file.name : "Noch keine Datei ausgewählt"}
+              </span>
+            </div>
+          </div>
 
           {error && (
             <div

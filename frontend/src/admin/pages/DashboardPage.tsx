@@ -6,7 +6,7 @@ import { Button, PageHeader } from "../ui";
 import * as Icons from "../ui/Icons";
 import { ActivityCard } from "./dashboard/ActivityCard";
 import { mergeActivity } from "./dashboard/activity";
-import { formatLongDate, greetingFor } from "./dashboard/format";
+import { formatLongDate } from "./dashboard/format";
 import { KpiStrip } from "./dashboard/KpiStrip";
 import {
   newsKpi,
@@ -18,7 +18,6 @@ import {
   type VorstandKpi,
 } from "./dashboard/kpi";
 import { RecentNewsCard } from "./dashboard/RecentNewsCard";
-import { TermineCard } from "./dashboard/TermineCard";
 import { TodoCard } from "./dashboard/TodoCard";
 import { deriveTodos } from "./dashboard/todos";
 
@@ -99,9 +98,8 @@ export default function DashboardPage() {
   return (
     <div>
       <PageHeader
-        eyebrow={`Übersicht · ${formatLongDate(now)}`}
-        title={`${greetingFor(now)}.`}
-        subtitle="Hier ist, was heute anliegt."
+        eyebrow={formatLongDate(now)}
+        title="Übersicht"
         right={
           <>
             <Button
@@ -150,7 +148,6 @@ export default function DashboardPage() {
             <RecentNewsCard news={data?.news ?? []} />
           </div>
           <div className="col-span-4 space-y-6">
-            <TermineCard />
             <ActivityCard items={activity} now={now} />
           </div>
         </div>

@@ -95,7 +95,7 @@ export default function AdminsPage() {
           <div
             className="grid text-[10.5px] caps rule-b"
             style={{
-              gridTemplateColumns: "1fr 180px 180px",
+              gridTemplateColumns: "1fr 140px 220px",
               color: "var(--ink-3)",
             }}
           >
@@ -108,7 +108,7 @@ export default function AdminsPage() {
               key={r.id}
               className="grid items-center"
               style={{
-                gridTemplateColumns: "1fr 180px 180px",
+                gridTemplateColumns: "1fr 140px 220px",
                 borderBottom: "1px solid var(--rule)",
               }}
             >
@@ -133,6 +133,7 @@ export default function AdminsPage() {
                 <Button
                   kind="ghost"
                   size="sm"
+                  className="whitespace-nowrap"
                   leading={<Icons.Link size={12} />}
                   onClick={() => issueReset(r)}
                 >
@@ -187,6 +188,8 @@ export default function AdminsPage() {
               </span>
               <input
                 required
+                type="password"
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="cs-input font-mono"

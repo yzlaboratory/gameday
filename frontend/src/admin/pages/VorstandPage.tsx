@@ -53,14 +53,6 @@ function initials(name: string): string {
   return (parts[0][0] + (parts.at(-1)?.[0] ?? "")).toUpperCase();
 }
 
-function nameHue(name: string): number {
-  let h = 0;
-  for (const character of name) {
-    h = (h * 31 + (character.codePointAt(0) ?? 0)) & 0xffffff;
-  }
-  return h % 360;
-}
-
 function SortableCard(
   props: Readonly<{
     member: Vorstand;
@@ -81,7 +73,6 @@ function SortableCard(
     member.portrait?.variants["320w"] ||
     member.portrait?.variants["160w"] ||
     member.portrait?.variants["640w"];
-  const hue = nameHue(member.name);
 
   return (
     <div
@@ -92,11 +83,10 @@ function SortableCard(
       <div
         className="relative"
         style={{
-          aspectRatio: "4 / 5",
-          background: `linear-gradient(135deg, oklch(0.55 0.16 ${hue}), var(--paper-3))`,
+          aspectRatio: "4 / 3",
+          background: "var(--paper-3)",
         }}
       >
-        <div className="absolute inset-0 stripes" />
         {portrait ? (
           <img
             src={portrait}
@@ -106,11 +96,11 @@ function SortableCard(
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
             <div
-              className="w-20 h-20 rounded-full flex items-center justify-center font-display text-[26px]"
+              className="flex h-16 w-16 items-center justify-center rounded-full font-display text-[22px]"
               style={{
-                background: `oklch(0.62 0.2 ${hue})`,
-                color: "#fff",
-                boxShadow: "0 0 24px oklch(0.62 0.2 " + hue + " / 0.5)",
+                background: "var(--paper-2)",
+                border: "1px solid var(--rule-2)",
+                color: "var(--ink-2)",
               }}
             >
               {initials(member.name)}
@@ -122,7 +112,7 @@ function SortableCard(
           {...attributes}
           {...listeners}
           aria-label="Ziehen zum Umsortieren"
-          className="absolute top-2 left-2 p-1 rounded cs-focus opacity-0 group-hover:opacity-100 transition cursor-grab active:cursor-grabbing"
+          className="cs-focus absolute top-2 left-2 inline-flex h-8 w-8 items-center justify-center rounded-md cursor-grab active:cursor-grabbing"
           style={{
             background: "color-mix(in oklab, var(--paper) 70%, transparent)",
             backdropFilter: "blur(4px)",
@@ -138,62 +128,46 @@ function SortableCard(
         </div>
       </div>
       <div className="p-4 flex flex-col gap-2 flex-1">
-        <div
-          className="caps text-[10px]"
-          style={{ color: "var(--ink-3)" }}
-        >
+        <div className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
           {member.role}
         </div>
         <div
-          className="font-display text-[19px] leading-tight"
+          className="font-display text-[18px] leading-tight"
           style={{ color: "var(--ink)", textWrap: "balance" }}
         >
           {member.name}
         </div>
         <div className="flex-1" />
         <div
-          className="font-mono text-[11px] truncate"
-          style={{ color: member.email ? "var(--ink-2)" : "var(--ink-4)" }}
+          className="truncate text-[12px]"
+          style={{ color: member.email ? "var(--ink-2)" : "var(--ink-3)" }}
         >
-          {member.email || "— E-Mail fehlt"}
+          {member.email || "Keine E-Mail"}
         </div>
         <div
-          className="text-[11px]"
-          style={{ color: member.phone ? "var(--ink-2)" : "var(--ink-4)" }}
+          className="text-[12px]"
+          style={{ color: member.phone ? "var(--ink-2)" : "var(--ink-3)" }}
         >
-          {member.phone || "— Telefon fehlt"}
+          {member.phone || "Keine Telefonnummer"}
         </div>
-        <div className="flex flex-wrap gap-1 mt-2">
+        <div className="mt-2 flex items-center gap-2">
           <Button kind="ghost" size="sm" onClick={onEdit}>
             Bearbeiten
           </Button>
-          {member.status !== "hidden" && (
-            <Button
-              kind="ghost"
-              size="sm"
-              onClick={() => onChangeStatus("hidden")}
-            >
-              Verbergen
-            </Button>
-          )}
-          {member.status !== "active" && (
-            <Button
-              kind="ghost"
-              size="sm"
-              onClick={() => onChangeStatus("active")}
-            >
-              Anzeigen
-            </Button>
-          )}
-          {member.status !== "archived" && (
-            <Button
-              kind="ghost"
-              size="sm"
-              onClick={() => onChangeStatus("archived")}
-            >
-              Archivieren
-            </Button>
-          )}
+          <select
+            aria-label={`Status von ${member.name}`}
+            value={member.status}
+            onChange={(e) =>
+              onChangeStatus(e.target.value as VorstandStatus)
+            }
+            className="cs-input h-8 min-w-0 flex-1 py-1 text-[12px]"
+          >
+            {(["active", "hidden", "archived"] as const).map((status) => (
+              <option key={status} value={status}>
+                {STATUS_LABELS[status]}
+              </option>
+            ))}
+          </select>
           {member.status === "archived" && (
             <Button kind="danger" size="sm" onClick={onHardDelete}>
               Löschen
@@ -214,18 +188,15 @@ function AddCard({ onClick }: Readonly<{ onClick: () => void }>) {
       style={{
         border: "1px dashed var(--rule-2)",
         color: "var(--ink-3)",
-        minHeight: 320,
+        minHeight: 220,
       }}
     >
-      <Icons.Plus size={24} />
+      <Icons.Plus size={22} />
       <div
-        className="font-display text-[17px]"
+        className="font-display text-[16px]"
         style={{ color: "var(--ink-2)" }}
       >
         Mitglied hinzufügen
-      </div>
-      <div className="text-[11.5px] px-6 text-center">
-        Neue Person im Vorstand erfassen.
       </div>
     </button>
   );

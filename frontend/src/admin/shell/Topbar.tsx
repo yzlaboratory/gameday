@@ -64,23 +64,6 @@ export default function Topbar() {
 
       <div className="flex-1" />
 
-      <label
-        className="hidden md:flex items-center gap-2 w-[260px] h-9 px-3 rounded-md cursor-text"
-        style={{
-          background: "var(--paper-2)",
-          border: "1px solid var(--rule)",
-        }}
-      >
-        <Icons.Search size={14} stroke="var(--ink-3)" />
-        <input
-          type="search"
-          placeholder="Suchen…"
-          className="flex-1 bg-transparent outline-none text-[12.5px]"
-          style={{ color: "var(--ink)" }}
-        />
-        <kbd>⌘K</kbd>
-      </label>
-
       <a
         href="/"
         target="_blank"
@@ -94,19 +77,11 @@ export default function Topbar() {
 
       <div className="hidden md:block w-px h-5" style={{ background: "var(--rule-2)" }} />
 
-      <button type="button" className="relative cs-focus" aria-label="Benachrichtigungen">
-        <Icons.Bell size={17} stroke="var(--ink-2)" />
-        <span
-          className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full"
-          style={{ background: "var(--accent)" }}
-        />
-      </button>
-
       <div className="flex items-center gap-2">
         <div
           className="w-8 h-8 rounded-full flex items-center justify-center font-medium text-[11px]"
           style={{
-            background: "linear-gradient(135deg, var(--accent), var(--tertiary))",
+            background: "var(--primary)",
             color: "#fff",
           }}
           title={admin?.email ?? ""}
@@ -114,18 +89,12 @@ export default function Topbar() {
         >
           {admin ? initials(admin.email) : "··"}
         </div>
-        <div className="hidden lg:block leading-tight max-w-[160px]">
+        <div className="hidden lg:block leading-tight max-w-[180px]">
           <div
             className="text-[12.5px] font-medium truncate"
             style={{ color: "var(--ink)" }}
           >
             {admin?.email ?? ""}
-          </div>
-          <div
-            className="text-[10.5px]"
-            style={{ color: "var(--ink-3)" }}
-          >
-            Redakteur
           </div>
         </div>
         <button

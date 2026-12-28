@@ -17,16 +17,10 @@ export interface ActivityCardProps {
 export function ActivityCard({ items, now }: Readonly<ActivityCardProps>) {
   return (
     <Card padded={false}>
-      <div className="rule-b flex items-center justify-between px-5 py-4">
+      <div className="rule-b px-5 py-4">
         <div className="caps text-[10.5px]" style={{ color: "var(--ink-3)" }}>
           Aktivität
         </div>
-        <span
-          className="font-mono text-[10.5px]"
-          style={{ color: "var(--ink-4)" }}
-        >
-          live
-        </span>
       </div>
 
       {items.length === 0 ? (

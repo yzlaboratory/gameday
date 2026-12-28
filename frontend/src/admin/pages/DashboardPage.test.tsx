@@ -147,10 +147,12 @@ function renderPage() {
 }
 
 describe("DashboardPage", () => {
-  it("renders the eyebrow + greeting before data loads", () => {
-    const { getByText, container } = renderPage();
-    expect(container.textContent).toMatch(/Übersicht ·/);
-    expect(getByText(/Guten /)).toBeTruthy();
+  it("renders the date eyebrow and overview title before data loads", () => {
+    const { getByRole, getByText } = renderPage();
+    expect(getByRole("heading", { name: "Übersicht" })).toBeTruthy();
+    expect(
+      getByText(/(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)/),
+    ).toBeTruthy();
   });
 
   it("calls all three list endpoints and the analytics endpoint", async () => {
@@ -187,14 +189,6 @@ describe("DashboardPage", () => {
       expect(getAllByText("Stale draft").length).toBeGreaterThanOrEqual(1);
       expect(getByText("Expiring")).toBeTruthy();
       expect(getByText(/Portrait für Ohne Foto fehlt/)).toBeTruthy();
-    });
-  });
-
-  it("renders the Termine 'Bald verfügbar' placeholder card", async () => {
-    const { getByText } = renderPage();
-    await waitFor(() => {
-      expect(getByText("Nächste Termine")).toBeTruthy();
-      expect(getByText("Bald verfügbar.")).toBeTruthy();
     });
   });
 

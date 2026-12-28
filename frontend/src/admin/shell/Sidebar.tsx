@@ -8,15 +8,13 @@ interface NavEntry {
   id: string;
   label: string;
   icon: IconName;
-  to?: string;
+  to: string;
   count?: number;
-  soon?: boolean;
 }
 
 const CONTENT_NAV: NavEntry[] = [
   { id: "dashboard", label: "Übersicht", icon: "Dashboard", to: "/admin" },
   { id: "news", label: "News", icon: "News", to: "/admin/news" },
-  { id: "events", label: "Termine", icon: "Schedule", soon: true },
   { id: "media", label: "Mediathek", icon: "Media", to: "/admin/media" },
   {
     id: "sponsors",
@@ -36,7 +34,6 @@ const CONTENT_NAV: NavEntry[] = [
     icon: "Schedule",
     to: "/admin/training",
   },
-  { id: "members", label: "Mitglieder", icon: "Vorstand", soon: true },
 ];
 
 const CONFIG_NAV: NavEntry[] = [
@@ -52,7 +49,6 @@ const CONFIG_NAV: NavEntry[] = [
     icon: "Vorstand",
     to: "/admin/admins",
   },
-  { id: "settings", label: "Einstellungen", icon: "Settings", soon: true },
 ];
 
 function NavItem({
@@ -64,31 +60,13 @@ function NavItem({
 }>) {
   const IconComponent = Icons[entry.icon];
   const active =
-    entry.to !== undefined &&
-    (entry.to === "/admin"
+    entry.to === "/admin"
       ? activePath === "/admin" || activePath === "/admin/"
-      : activePath.startsWith(entry.to));
-
-  if (entry.soon) {
-    return (
-      <button
-        type="button"
-        disabled
-        className="nav-item cursor-not-allowed opacity-50"
-        aria-disabled="true"
-      >
-        <IconComponent className="nav-icon" />
-        <span className="flex-1">{entry.label}</span>
-        <span className="caps text-[10px]" style={{ color: "var(--ink-4)" }}>
-          bald
-        </span>
-      </button>
-    );
-  }
+      : activePath.startsWith(entry.to);
 
   return (
     <NavLink
-      to={entry.to!}
+      to={entry.to}
       className={`nav-item ${active ? "active" : ""}`.trim()}
       end={entry.to === "/admin"}
     >
@@ -169,54 +147,6 @@ export default function Sidebar() {
           ))}
         </div>
       </nav>
-
-      <div className="rule-t p-3">
-        <div
-          className="relative overflow-hidden rounded-lg p-3"
-          style={{
-            background: "var(--paper-3)",
-            border: "1px solid var(--rule-2)",
-          }}
-        >
-          <div
-            className="absolute inset-0 opacity-30"
-            style={{
-              background:
-                "radial-gradient(circle at 100% 0%, var(--glow), transparent 60%)",
-            }}
-          />
-          <div className="relative flex items-center gap-1.5">
-            <span
-              className="live-dot h-1.5 w-1.5 rounded-full"
-              style={{ background: "var(--accent)" }}
-            />
-            <span
-              className="caps text-[10px]"
-              style={{ color: "var(--ink-3)" }}
-            >
-              Saison 2025 / 26
-            </span>
-          </div>
-          <div
-            className="font-display relative mt-1 text-[17px] leading-tight"
-            style={{ color: "var(--ink)" }}
-          >
-            Rückrunde läuft
-          </div>
-          <div
-            className="relative mt-0.5 text-[11px]"
-            style={{ color: "var(--ink-3)" }}
-          >
-            Noch Spieltage bis zur Sommerpause.
-          </div>
-        </div>
-        <div
-          className="mt-3 flex items-center justify-between px-1 text-[11px]"
-          style={{ color: "var(--ink-3)" }}
-        >
-          <span>admin · svthalexweiler</span>
-        </div>
-      </div>
     </aside>
   );
 }

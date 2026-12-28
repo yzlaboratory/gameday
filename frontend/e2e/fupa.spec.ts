@@ -102,6 +102,21 @@ const fixturesFixture = {
   ],
 };
 
+async function stripInitialData(page: import("@playwright/test").Page) {
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") {
+      await route.fallback();
+      return;
+    }
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      /<meta name="gameday-initial-data" content="[^"]*" \/>\n?/,
+      "",
+    );
+    await route.fulfill({ response, body });
+  });
+}
+
 async function mockFupa(
   page: import("@playwright/test").Page,
   overrides: {
@@ -109,6 +124,7 @@ async function mockFupa(
     fixtures?: unknown;
   } = {},
 ) {
+  await stripInitialData(page);
   await page.route("**/api/fupa/standings", async (route) => {
     await route.fulfill({
       status: 200,
@@ -407,6 +423,7 @@ test.describe("FuPa standings + fixtures", () => {
     test("shows the empty state on /spiele when the fixtures request fails", async ({
       page,
     }) => {
+      await stripInitialData(page);
       await page.route("**/api/fupa/fixtures", (route) =>
         route.fulfill({ status: 500, body: "{}" }),
       );
@@ -419,6 +436,7 @@ test.describe("FuPa standings + fixtures", () => {
     test("shows the placeholder on the homepage when the fixtures request fails", async ({
       page,
     }) => {
+      await stripInitialData(page);
       await page.route("**/api/fupa/fixtures", (route) =>
         route.fulfill({ status: 500, body: "{}" }),
       );

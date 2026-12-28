@@ -28,9 +28,9 @@ const DEVICE_LABEL: Record<Device, string> = {
 };
 
 const DEVICE_GLYPH: Record<Device, string> = {
-  desktop: "▭",
-  tablet: "▢",
-  mobile: "▯",
+  desktop: "Desktop",
+  tablet: "Tablet",
+  mobile: "Mobil",
 };
 
 function newsDisabledReason(
@@ -97,8 +97,8 @@ export default function PublicPreviewPage() {
     <div className="page-enter">
       <PageHeader
         eyebrow="Vorschau · Öffentliche Website"
-        title="Was Besucher:innen sehen."
-        subtitle="Die echte Website in einem Bilderrahmen — alle Änderungen aus News, Sponsoren und Vorstand erscheinen hier sofort. Ideal vor dem nächsten Veröffentlichen."
+        title="Website-Vorschau"
+        subtitle="Die öffentliche Website mit den aktuell veröffentlichten Inhalten."
         right={
           <Button
             kind="primary"
@@ -177,7 +177,7 @@ export default function PublicPreviewPage() {
                   aria-checked={active}
                   aria-label={DEVICE_LABEL[d]}
                   onClick={() => setDevice(d)}
-                  className="cs-focus flex h-7 w-9 items-center justify-center rounded-sm text-[14px]"
+                  className="cs-focus h-8 rounded-sm px-3 text-[12px] font-medium"
                   style={{
                     background: active ? "var(--paper-3)" : "transparent",
                     color: active ? "var(--ink)" : "var(--ink-3)",

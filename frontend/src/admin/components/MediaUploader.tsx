@@ -53,21 +53,34 @@ export default function MediaUploader({
 
   return (
     <div>
-      <div className="mb-1 text-xs text-neutral-400">{label}</div>
+      <div
+        className="caps mb-1.5 text-[11px]"
+        style={{ color: "var(--ink-3)" }}
+      >
+        {label}
+      </div>
       <div className="flex items-center gap-4">
-        <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-neutral-800 bg-neutral-950">
+        <div
+          className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md"
+          style={{
+            border: "1px solid var(--rule-2)",
+            background: "var(--paper)",
+          }}
+        >
           {preview ? (
             <img src={preview} alt="" className="h-full w-full object-contain" />
           ) : (
-            <span className="text-xs text-neutral-600">kein Bild</span>
+            <span className="text-[12px]" style={{ color: "var(--ink-3)" }}>
+              Kein Bild
+            </span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="cursor-pointer rounded-sm border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm hover:bg-neutral-800">
+          <label className="btn-ghost cs-focus inline-flex h-9 cursor-pointer items-center rounded-md px-4 text-[13px] font-medium">
             {uploadLabel}
             <input
               type="file"
-              className="hidden"
+              className="sr-only"
               accept={
                 kind === "sponsor"
                   ? "image/png,image/jpeg,image/svg+xml"
@@ -83,14 +96,15 @@ export default function MediaUploader({
             onClick={() => setPickerOpen(true)}
             disabled={busy}
             data-testid={`media-uploader-pick-${kind}`}
-            className="rounded-sm border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm hover:bg-neutral-800 disabled:opacity-50"
+            className="btn-ghost cs-focus inline-flex h-9 items-center rounded-md px-4 text-[13px] font-medium disabled:opacity-50"
           >
             Aus Bibliothek
           </button>
           {value && (
             <button
               type="button"
-              className="text-xs text-neutral-400 hover:text-neutral-200"
+              className="cs-focus text-[12px]"
+              style={{ color: "var(--ink-3)" }}
               onClick={() => onChange(null)}
             >
               Entfernen
@@ -98,8 +112,16 @@ export default function MediaUploader({
           )}
         </div>
       </div>
-      {helper && <div className="mt-1 text-xs text-neutral-500">{helper}</div>}
-      {err && <div className="mt-1 text-xs text-red-400">{err}</div>}
+      {helper && (
+        <div className="mt-2 text-[12px]" style={{ color: "var(--ink-3)" }}>
+          {helper}
+        </div>
+      )}
+      {err && (
+        <div className="mt-1 text-[12px]" style={{ color: "var(--accent)" }}>
+          {err}
+        </div>
+      )}
 
       <MediaLibraryPicker
         open={pickerOpen}
