@@ -42,12 +42,12 @@ test.describe("Homepage", () => {
     expect(socialsBox).not.toBeNull();
     expect(newsBox).not.toBeNull();
     expect(newsBox!.y).toBeGreaterThanOrEqual(socialsBox!.y + socialsBox!.height);
-    const lastCard = await cards.nth(5).boundingBox();
-    const viewportCenter = (await page.evaluate(() => window.innerWidth)) / 2;
-    expect(lastCard).not.toBeNull();
-    expect(
-      Math.abs(lastCard!.x + lastCard!.width / 2 - viewportCenter),
-    ).toBeLessThan(2);
+    const firstCardBox = await cards.first().boundingBox();
+    const lastCardBox = await cards.nth(5).boundingBox();
+    expect(firstCardBox).not.toBeNull();
+    expect(lastCardBox).not.toBeNull();
+    expect(Math.abs(lastCardBox!.x - firstCardBox!.x)).toBeLessThan(2);
+    expect(lastCardBox!.y).toBeGreaterThan(firstCardBox!.y);
   });
 
   test("exposes a main landmark and keyboard skip link", async ({ page }) => {

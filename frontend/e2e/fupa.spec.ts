@@ -231,9 +231,20 @@ test.describe("FuPa standings + fixtures", () => {
       expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
       await toggle.click();
+      await page.evaluate(() => {
+        (
+          document.querySelector(
+            ".leaguestandings button",
+          ) as HTMLButtonElement
+        ).click();
+      });
+      await expect(rows).toHaveCount(5);
+
+      await toggle.click();
       await expect(rows).toHaveCount(16);
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
       await expect(toggle).toHaveText(/weniger anzeigen/i);
+      await page.waitForTimeout(350);
 
       await toggle.click();
       await expect(rows).toHaveCount(5);

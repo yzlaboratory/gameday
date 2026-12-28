@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Skeleton from "./Skeleton";
 import Frontpageheader from "./Frontpageheader";
 import { ChevronDownIcon } from "./icons";
@@ -66,6 +66,9 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
   const [loaded, setLoaded] = useState(cachedStandings !== null);
   const [expanded, setExpanded] = useState(false);
   const tableId = useId();
+  const tableWrapRef = useRef<HTMLDivElement>(null);
+  const animationStartHeightRef = useRef<number | null>(null);
+  const animationCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -81,6 +84,51 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      animationCleanupRef.current?.();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const wrap = tableWrapRef.current;
+    const from = animationStartHeightRef.current;
+    animationCleanupRef.current?.();
+    animationCleanupRef.current = null;
+    animationStartHeightRef.current = null;
+    if (!wrap || from === null) return;
+    wrap.style.transition = "";
+    wrap.style.height = "";
+    wrap.style.overflow = "";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = wrap.scrollHeight;
+    if (Math.abs(to - from) < 1) return;
+    wrap.style.transition = "none";
+    wrap.style.height = `${from}px`;
+    wrap.style.overflow = "hidden";
+    void wrap.offsetHeight;
+    wrap.style.transition = "height 280ms cubic-bezier(0.2, 0.7, 0.2, 1)";
+    wrap.style.height = `${to}px`;
+    const finish = (event: TransitionEvent) => {
+      if (event.propertyName !== "height") return;
+      wrap.style.transition = "";
+      wrap.style.height = "";
+      wrap.style.overflow = "";
+      animationCleanupRef.current = null;
+      wrap.removeEventListener("transitionend", finish);
+    };
+    wrap.addEventListener("transitionend", finish);
+    animationCleanupRef.current = () => {
+      wrap.removeEventListener("transitionend", finish);
+    };
+  }, [expanded]);
+
+  const toggleExpanded = () => {
+    const wrap = tableWrapRef.current;
+    if (wrap) animationStartHeightRef.current = wrap.getBoundingClientRect().height;
+    setExpanded((value) => !value);
+  };
 
   const rows = data?.standings ?? [];
   const competition = data?.competition;
@@ -124,10 +172,11 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
 
       <div className="mt-4 w-full px-4 md:px-20">
         <div className="cs-card w-full overflow-hidden p-0">
-          <table
-            id={tableId}
-            className="leaguetable w-full table-fixed border-collapse text-[13px] md:text-[14px]"
-          >
+          <div ref={tableWrapRef} className="overflow-hidden">
+            <table
+              id={tableId}
+              className="leaguetable w-full table-fixed border-collapse text-[13px] md:text-[14px]"
+            >
             <thead>
               <tr
                 className={HEAD_CLASS}
@@ -259,8 +308,9 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+          </div>
           {!loaded ? (
             <div
               className="flex min-h-11 items-center justify-center px-4 py-3"
@@ -271,7 +321,7 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
           ) : canToggle ? (
             <button
               type="button"
-              onClick={() => setExpanded((value) => !value)}
+              onClick={toggleExpanded}
               aria-expanded={expanded}
               aria-controls={tableId}
               className="cs-focus flex min-h-11 w-full items-center justify-center gap-1.5 px-4 py-3 text-[13px] leading-5 font-medium"

@@ -110,7 +110,7 @@ export default function SocialsNewsSection({
         <div className="news flex w-full flex-col">
           <Frontpageheader text="News" />
           {news === null && (
-            <div className="flex w-full flex-wrap justify-center gap-4 px-4 md:px-20">
+            <div className="flex w-full flex-wrap gap-4 px-4 md:px-20">
               {Array.from({ length: NEWS_LIMIT }).map((_, index) => (
                 <div key={index} className={NEWS_CARD_CLASS}>
                   <NewscardSkeleton />
@@ -124,7 +124,7 @@ export default function SocialsNewsSection({
             </p>
           )}
           {news !== null && news.length > 0 && (
-            <div className="flex w-full flex-wrap justify-center gap-4 px-4 md:px-20">
+            <div className="flex w-full flex-wrap gap-4 px-4 md:px-20">
               {news.slice(0, NEWS_LIMIT).map((item) => (
                 <div key={item.path} className={NEWS_CARD_CLASS}>
                   <Newscard
