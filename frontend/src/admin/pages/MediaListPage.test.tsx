@@ -382,6 +382,18 @@ describe("MediaListPage — unhappy paths", () => {
     expect(screen.getByText("Leer")).toBeInTheDocument();
   });
 
+  it("retries the fetch from the error banner", async () => {
+    vi.spyOn(api, "get")
+      .mockRejectedValueOnce(new Error("Boom"))
+      .mockResolvedValueOnce(FIXTURE as unknown as never);
+    renderPage();
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/Boom/);
+    fireEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }));
+    await waitFor(() => expect(screen.getByTestId("media-cell-1")).toBeInTheDocument());
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("shows the empty state with onboarding copy when no media exist", async () => {
     vi.spyOn(api, "get").mockResolvedValueOnce([] as unknown as never);
     renderPage();

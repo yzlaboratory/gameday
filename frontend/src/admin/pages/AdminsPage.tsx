@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../api";
-import { Button, Card, PageHeader, Pill } from "../ui";
+import { Button, Card, PageHeader, Pill, useToast } from "../ui";
 import * as Icons from "../ui/Icons";
 
 interface AdminRow {
@@ -11,14 +11,25 @@ interface AdminRow {
 }
 
 export default function AdminsPage() {
+  const { notify } = useToast();
   const [rows, setRows] = useState<AdminRow[]>([]);
+  const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [resetLink, setResetLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   async function load() {
-    setRows(await api.get<AdminRow[]>("/api/auth/admins"));
+    setLoading(true);
+    setError(null);
+    try {
+      setRows(await api.get<AdminRow[]>("/api/auth/admins"));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unbekannter Fehler");
+    } finally {
+      setLoading(false);
+    }
   }
   useEffect(() => {
     void load();
@@ -35,6 +46,7 @@ export default function AdminsPage() {
       });
       setEmail("");
       setPassword("");
+      notify("Administrator angelegt");
       void load();
     } catch (error_) {
       setError(error_ instanceof ApiError ? error_.message : "Fehler");
@@ -47,8 +59,21 @@ export default function AdminsPage() {
         email: r.email,
       });
       setResetLink(`${window.location.origin}/admin/reset?token=${res.token}`);
+      setCopied(false);
     } catch (error_) {
       setError(error_ instanceof ApiError ? error_.message : "Fehler");
+    }
+  }
+
+  async function copyResetLink() {
+    if (!resetLink) return;
+    try {
+      await navigator.clipboard.writeText(resetLink);
+      setCopied(true);
+      notify("Reset-Link kopiert");
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      notify("Kopieren nicht möglich.", "error");
     }
   }
 
@@ -60,18 +85,21 @@ export default function AdminsPage() {
         subtitle="Wer darf Inhalte bearbeiten, und wer benötigt ein Passwort-Reset."
       />
 
-      <div className="px-10 pb-10 space-y-6">
+      <div className="px-4 pb-10 md:px-10 space-y-6">
         {error && (
           <div
             role="alert"
-            className="rounded-md px-3 py-2 text-[12.5px]"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3 text-[12.5px]"
             style={{
               border: "1px solid oklch(0.5 0.15 25 / 0.5)",
               background: "oklch(0.25 0.15 25 / 0.25)",
               color: "oklch(0.85 0.12 25)",
             }}
           >
-            {error}
+            <span>{error}</span>
+            <Button kind="ghost" size="sm" onClick={() => void load()}>
+              Erneut versuchen
+            </Button>
           </div>
         )}
 
@@ -84,14 +112,29 @@ export default function AdminsPage() {
               color: "oklch(0.88 0.1 160)",
             }}
           >
-            Einmalig verwendbarer Reset-Link — manuell weitergeben:
-            <div className="font-mono text-[11.5px] mt-1 break-all">
-              {resetLink}
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                Einmalig verwendbarer Reset-Link — manuell weitergeben:
+                <div className="font-mono text-[11.5px] mt-1 break-all">
+                  {resetLink}
+                </div>
+              </div>
+              <Button
+                kind="ghost"
+                size="sm"
+                leading={copied ? <Icons.Check size={12} /> : <Icons.Link size={12} />}
+                onClick={() => void copyResetLink()}
+                data-testid="admins-copy-reset"
+              >
+                {copied ? "Kopiert" : "Link kopieren"}
+              </Button>
             </div>
           </div>
         )}
 
         <Card padded={false} className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <div className="min-w-[600px]">
           <div
             className="grid text-[10.5px] caps rule-b"
             style={{
@@ -103,6 +146,15 @@ export default function AdminsPage() {
             <div className="px-5 py-3">Erstellt</div>
             <div className="px-5 py-3 text-right">Aktion</div>
           </div>
+          {loading && (
+            <div
+              role="status"
+              className="px-5 py-8 text-center text-[12.5px]"
+              style={{ color: "var(--ink-3)" }}
+            >
+              Lade…
+            </div>
+          )}
           {rows.map((r) => (
             <div
               key={r.id}
@@ -142,7 +194,7 @@ export default function AdminsPage() {
               </div>
             </div>
           ))}
-          {rows.length === 0 && (
+          {!loading && rows.length === 0 && (
             <div
               className="px-5 py-8 text-center text-[12.5px]"
               style={{ color: "var(--ink-3)" }}
@@ -150,6 +202,8 @@ export default function AdminsPage() {
               Keine Administratoren erfasst.
             </div>
           )}
+            </div>
+          </div>
         </Card>
 
         <Card>

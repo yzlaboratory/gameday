@@ -74,7 +74,7 @@ describe("deriveTodos — news drafts", () => {
       label: "Alt",
       action: "Prüfen & veröffentlichen",
       href: "/admin/news/5",
-      tone: "accent",
+      tone: "primary",
     });
     expect(items[0].meta).toMatch(/Entwurf seit/);
   });
@@ -132,7 +132,7 @@ describe("deriveTodos — sponsor expirations", () => {
       label: "Reifen Stiegler",
       action: "Verlängern oder archivieren",
       href: "/admin/sponsors/11",
-      tone: "warn",
+      tone: "accent",
     });
     expect(items[0].meta).toMatch(/läuft in 7 T/);
   });
@@ -195,8 +195,8 @@ describe("deriveTodos — vorstand portraits", () => {
       tag: "Vorstand",
       label: "Portrait für Thomas Brandt fehlt",
       action: "Hochladen",
-      href: "/admin/vorstand",
-      tone: "tertiary",
+      href: "/admin/vorstand?edit=21",
+      tone: "warn",
     });
   });
 

@@ -16,15 +16,23 @@ export default function NewsListPage() {
   const nav = useNavigate();
   const [items, setItems] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setError(null);
     api
       .get<News[]>("/api/news?status=published")
       .then((data) => {
         if (!cancelled) setItems(data);
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "Unbekannter Fehler");
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -32,7 +40,7 @@ export default function NewsListPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const visible = useMemo(() => {
     if (!search.trim()) return items;
@@ -63,8 +71,30 @@ export default function NewsListPage() {
         }
       />
 
-      <div className="px-10 pb-10">
+      <div className="px-4 pb-10 md:px-10">
+        {error && (
+          <div
+            role="alert"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3 text-[13px]"
+            style={{
+              background: "oklch(0.5 0.18 25 / 0.12)",
+              color: "var(--accent)",
+              border: "1px solid oklch(0.5 0.18 25 / 0.4)",
+            }}
+          >
+            <span>Meldungen konnten nicht geladen werden: {error}</span>
+            <Button
+              kind="ghost"
+              size="sm"
+              onClick={() => setReloadKey((k) => k + 1)}
+            >
+              Erneut versuchen
+            </Button>
+          </div>
+        )}
         <Card padded={false} className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <div className="min-w-[640px]">
           <div
             className="rule-b flex items-center justify-end p-3"
             style={{ minHeight: 56 }}
@@ -80,6 +110,7 @@ export default function NewsListPage() {
               <input
                 type="search"
                 placeholder="Suchen…"
+                aria-label="Meldungen durchsuchen"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="flex-1 bg-transparent outline-none text-[12.5px]"
@@ -103,13 +134,14 @@ export default function NewsListPage() {
 
           {loading && (
             <div
+              role="status"
               className="px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
             >
               Lade…
             </div>
           )}
-          {!loading && visible.length === 0 && (
+          {!loading && !error && visible.length === 0 && (
             <div
               className="px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
@@ -181,6 +213,8 @@ export default function NewsListPage() {
                 </div>
               </div>
             ))}
+            </div>
+          </div>
         </Card>
       </div>
     </div>

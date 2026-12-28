@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "../api";
 import type {
   TrainingBanner,
@@ -7,7 +6,15 @@ import type {
   TrainingSlot,
   TrainingVisibility,
 } from "../types";
-import { Button, Card, PageHeader, Pill } from "../ui";
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  Modal,
+  PageHeader,
+  Pill,
+  useToast,
+} from "../ui";
 import type { PillTone } from "../ui/Pill";
 import * as Icons from "../ui/Icons";
 
@@ -90,6 +97,7 @@ function BannerEditor(
   }>,
 ) {
   const { banner, onSaved } = props;
+  const { notify } = useToast();
   const [message, setMessage] = useState(banner.message ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +116,7 @@ function BannerEditor(
         message: nextMessage,
       });
       onSaved(next);
+      notify("Saisonbanner gespeichert");
     } catch (e) {
       if (e instanceof ApiError) setError(e.message);
       else setError("Speichern fehlgeschlagen.");
@@ -139,6 +148,7 @@ function BannerEditor(
       </div>
       <textarea
         value={message}
+        aria-label="Saisonbanner-Text"
         onChange={(e) => setMessage(e.target.value)}
         rows={2}
         maxLength={280}
@@ -183,30 +193,40 @@ function BannerEditor(
 }
 
 export default function TrainingPage() {
+  const { notify } = useToast();
   const [all, setAll] = useState<TrainingSlot[]>([]);
   const [banner, setBanner] = useState<TrainingBanner>({
     message: null,
     updatedAt: null,
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [dialog, setDialog] = useState<
     null | { mode: "new" } | { mode: "edit"; slot: TrainingSlot }
   >(null);
+  const [pendingDelete, setPendingDelete] = useState<TrainingSlot | null>(null);
 
   async function load() {
     setLoading(true);
-    const [slots, b] = await Promise.all([
-      api.get<TrainingSlot[]>("/api/training"),
-      api.get<TrainingBanner>("/api/training/banner"),
-    ]);
-    setAll(slots);
-    setBanner(b);
-    setLoading(false);
+    setError(null);
+    try {
+      const [slots, b] = await Promise.all([
+        api.get<TrainingSlot[]>("/api/training"),
+        api.get<TrainingBanner>("/api/training/banner"),
+      ]);
+      setAll(slots);
+      setBanner(b);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unbekannter Fehler");
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [reloadKey]);
 
   const byDay: Record<TrainingDay, TrainingSlot[]> = useMemo(() => {
     const grouped = Object.fromEntries(
@@ -219,14 +239,23 @@ export default function TrainingPage() {
     return grouped;
   }, [all]);
 
-  async function hardDelete(slot: TrainingSlot) {
-    const typed = window.prompt(
-      `Zur Bestätigung den Gruppennamen eingeben: „${slot.group}"`,
-    );
-    if (typed !== slot.group) return;
-    await api.delete(`/api/training/${slot.id}`);
-    setAll((prev) => prev.filter((s) => s.id !== slot.id));
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    try {
+      await api.delete(`/api/training/${pendingDelete.id}`);
+      setAll((prev) => prev.filter((s) => s.id !== pendingDelete.id));
+      setPendingDelete(null);
+      notify("Trainingseintrag gelöscht");
+    } catch (e) {
+      setPendingDelete(null);
+      notify(
+        e instanceof Error ? e.message : "Löschen fehlgeschlagen.",
+        "error",
+      );
+    }
   }
+
+  const populatedDays = DAYS_IN_ORDER.filter((day) => byDay[day].length > 0);
 
   return (
     <div>
@@ -246,21 +275,52 @@ export default function TrainingPage() {
         }
       />
 
-      <div className="space-y-6 px-10 pb-10">
-        <BannerEditor banner={banner} onSaved={(b) => setBanner(b)} />
+      <div className="space-y-6 px-4 pb-10 md:px-10">
+        {error && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3 text-[13px]"
+            style={{
+              background: "oklch(0.5 0.18 25 / 0.12)",
+              color: "var(--accent)",
+              border: "1px solid oklch(0.5 0.18 25 / 0.4)",
+            }}
+          >
+            <span>Trainingsplan konnte nicht geladen werden: {error}</span>
+            <Button
+              kind="ghost"
+              size="sm"
+              onClick={() => setReloadKey((k) => k + 1)}
+            >
+              Erneut versuchen
+            </Button>
+          </div>
+        )}
+        <BannerEditor
+          banner={banner}
+          onSaved={(b) => setBanner(b)}
+        />
 
         <Card padded={false}>
           <div className="p-5">
             {loading ? (
               <div
+                role="status"
                 className="py-12 text-center"
                 style={{ color: "var(--ink-3)" }}
               >
                 Lade…
               </div>
+            ) : populatedDays.length === 0 ? (
+              <div
+                className="py-10 text-center text-[13px]"
+                style={{ color: "var(--ink-3)" }}
+              >
+                Noch keine Trainingszeiten eingetragen.
+              </div>
             ) : (
               <div className="space-y-5">
-                {DAYS_IN_ORDER.map((day) => {
+                {populatedDays.map((day) => {
                   const slots = byDay[day];
                   return (
                     <section key={day}>
@@ -270,30 +330,16 @@ export default function TrainingPage() {
                       >
                         {day}
                       </div>
-                      {slots.length === 0 ? (
-                        <div
-                          className="rounded-md border border-dashed px-3 py-3 text-[12px]"
-                          style={{
-                            borderColor: "var(--rule)",
-                            color: "var(--ink-3)",
-                          }}
-                        >
-                          Keine Einträge.
-                        </div>
-                      ) : (
-                        <div className="flex flex-col gap-2">
-                          {slots.map((s) => (
-                            <SlotRow
-                              key={s.id}
-                              slot={s}
-                              onEdit={() =>
-                                setDialog({ mode: "edit", slot: s })
-                              }
-                              onHardDelete={() => hardDelete(s)}
-                            />
-                          ))}
-                        </div>
-                      )}
+                      <div className="flex flex-col gap-2">
+                        {slots.map((s) => (
+                          <SlotRow
+                            key={s.id}
+                            slot={s}
+                            onEdit={() => setDialog({ mode: "edit", slot: s })}
+                            onHardDelete={() => setPendingDelete(s)}
+                          />
+                        ))}
+                      </div>
                     </section>
                   );
                 })}
@@ -316,7 +362,18 @@ export default function TrainingPage() {
               next[idx] = saved;
               return next;
             });
+            notify("Trainingseintrag gespeichert");
           }}
+        />
+      )}
+      {pendingDelete && (
+        <ConfirmDialog
+          title="Trainingseintrag löschen"
+          description={`„${pendingDelete.group}“ wird dauerhaft gelöscht.`}
+          confirmLabel="Löschen"
+          requireText={pendingDelete.group}
+          onConfirm={confirmDelete}
+          onClose={() => setPendingDelete(null)}
         />
       )}
     </div>
@@ -342,34 +399,6 @@ function SlotDialog(
   );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    function onClick(e: MouseEvent) {
-      if (e.target === dialog) onClose();
-    }
-    dialog.addEventListener("click", onClick);
-    return () => dialog.removeEventListener("click", onClick);
-  }, [onClose]);
-
   async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
@@ -400,46 +429,12 @@ function SlotDialog(
     }
   }
 
-  return createPortal(
-    <dialog
-      ref={dialogRef}
-      open
-      className="admin-shell"
-      aria-modal="true"
-      aria-labelledby="training-dialog-title"
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 50,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "1rem",
-        background: "rgba(0,0,0,.7)",
-        backdropFilter: "blur(4px)",
-        overflowY: "auto",
-        border: "none",
-        margin: 0,
-        width: "auto",
-        height: "auto",
-        maxWidth: "none",
-        maxHeight: "none",
-        color: "inherit",
-        font: "inherit",
-      }}
+  return (
+    <Modal
+      title={initial ? "Trainingseintrag bearbeiten" : "Neuer Trainingseintrag"}
+      onClose={onClose}
     >
-      <form
-        onSubmit={onSubmit}
-        className="cs-card w-full max-w-lg p-6"
-        style={{ maxHeight: "calc(100vh - 2rem)", overflowY: "auto" }}
-      >
-        <h2
-          id="training-dialog-title"
-          className="font-display mb-4 text-[24px]"
-          style={{ letterSpacing: "-0.01em" }}
-        >
-          {initial ? "Trainingseintrag bearbeiten" : "Neuer Trainingseintrag"}
-        </h2>
+      <form onSubmit={onSubmit}>
         <div className="space-y-3">
           <label className="block">
             <span
@@ -547,20 +542,41 @@ function SlotDialog(
             >
               Sichtbarkeit
             </legend>
-            {VISIBILITIES.map((v) => (
-              <label
-                key={v}
-                className="mb-1 flex items-center gap-2 text-[13.5px]"
-              >
-                <input
-                  type="radio"
-                  name="visibility"
-                  checked={visibility === v}
-                  onChange={() => setVisibility(v)}
-                />
-                {v}
-              </label>
-            ))}
+            <div className="mt-2 flex flex-wrap gap-2">
+              {VISIBILITIES.map((v) => {
+                const active = visibility === v;
+                return (
+                  <label
+                    key={v}
+                    className="cs-focus inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-[12.5px]"
+                    style={{
+                      border: `1px solid ${active ? "var(--primary)" : "var(--rule-2)"}`,
+                      background: active
+                        ? "color-mix(in oklab, var(--primary) 18%, transparent)"
+                        : "transparent",
+                      color: active ? "var(--ink)" : "var(--ink-2)",
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="visibility"
+                      checked={active}
+                      onChange={() => setVisibility(v)}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden
+                      className="inline-block h-2.5 w-2.5 rounded-full"
+                      style={{
+                        background: active ? "var(--primary)" : "transparent",
+                        border: active ? "none" : "1px solid var(--ink-3)",
+                      }}
+                    />
+                    {v}
+                  </label>
+                );
+              })}
+            </div>
           </fieldset>
         </div>
         {error && (
@@ -585,7 +601,6 @@ function SlotDialog(
           </Button>
         </div>
       </form>
-    </dialog>,
-    document.body,
+    </Modal>
   );
 }

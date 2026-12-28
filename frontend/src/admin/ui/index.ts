@@ -11,3 +11,7 @@ export type { InputProps, TextareaProps } from "./Input";
 export { Kbd } from "./Kbd";
 export * as Icons from "./Icons";
 export { Wordmark } from "./Icons";
+export { Modal } from "./Modal";
+export { ConfirmDialog } from "./ConfirmDialog";
+export { ToastProvider, useToast } from "./Toast";
+export type { ToastTone } from "./Toast";

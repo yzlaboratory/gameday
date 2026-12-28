@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import type { Sponsor, SponsorStatus } from "../types";
-import { Button, Card, PageHeader, Pill } from "../ui";
+import { Button, Card, ConfirmDialog, PageHeader, Pill, useToast } from "../ui";
 import type { PillTone } from "../ui/Pill";
 import * as Icons from "../ui/Icons";
 
@@ -43,7 +43,6 @@ const SEGMENT_COLORS = [
   "var(--primary)",
   "var(--accent)",
   "var(--warn)",
-  "var(--tertiary)",
   "var(--moss)",
 ];
 
@@ -100,19 +99,29 @@ function WeightBar({ sponsors }: Readonly<{ sponsors: Sponsor[] }>) {
 
 export default function SponsorListPage() {
   const nav = useNavigate();
+  const { notify } = useToast();
   const [filter, setFilter] = useState("all");
   const [items, setItems] = useState<Sponsor[]>([]);
   const [allForBar, setAllForBar] = useState<Sponsor[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<Sponsor | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   async function load(key: string) {
     setLoading(true);
+    setError(null);
     const f = FILTERS.find((x) => x.key === key)!;
-    const data = await api.get<Sponsor[]>(`/api/sponsors${f.query}`);
-    setItems(data);
-    setLoading(false);
+    try {
+      const data = await api.get<Sponsor[]>(`/api/sponsors${f.query}`);
+      setItems(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unbekannter Fehler");
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function loadAll() {
@@ -129,6 +138,11 @@ export default function SponsorListPage() {
     }
   }
 
+  function reload() {
+    void load(filter);
+    void loadAll();
+  }
+
   useEffect(() => {
     void load(filter);
   }, [filter]);
@@ -137,19 +151,38 @@ export default function SponsorListPage() {
   }, []);
 
   async function setStatus(s: Sponsor, status: SponsorStatus) {
-    await api.patch(`/api/sponsors/${s.id}`, { status });
-    await load(filter);
-    await loadAll();
+    try {
+      await api.patch(`/api/sponsors/${s.id}`, { status });
+      await load(filter);
+      await loadAll();
+      if (status === "paused") notify("Sponsor pausiert");
+      else if (status === "active") notify("Sponsor aktiviert");
+      else notify("Sponsor archiviert");
+    } catch (e) {
+      notify(
+        e instanceof Error ? e.message : "Status konnte nicht geändert werden.",
+        "error",
+      );
+    }
   }
 
-  async function hardDelete(s: Sponsor) {
-    const typed = window.prompt(
-      `Zur Bestätigung den Namen eingeben: „${s.name}"`,
-    );
-    if (typed !== s.name) return;
-    await api.delete(`/api/sponsors/${s.id}`);
-    await load(filter);
-    await loadAll();
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/api/sponsors/${pendingDelete.id}`);
+      setPendingDelete(null);
+      await load(filter);
+      await loadAll();
+      notify("Sponsor gelöscht");
+    } catch (e) {
+      notify(
+        e instanceof Error ? e.message : "Löschen fehlgeschlagen.",
+        "error",
+      );
+    } finally {
+      setDeleting(false);
+    }
   }
 
   const visible = useMemo(() => {
@@ -180,7 +213,23 @@ export default function SponsorListPage() {
         }
       />
 
-      <div className="px-10 pb-10 space-y-5">
+      <div className="px-4 pb-10 md:px-10 space-y-5">
+        {error && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3 text-[13px]"
+            style={{
+              background: "oklch(0.5 0.18 25 / 0.12)",
+              color: "var(--accent)",
+              border: "1px solid oklch(0.5 0.18 25 / 0.4)",
+            }}
+          >
+            <span>Sponsoren konnten nicht geladen werden: {error}</span>
+            <Button kind="ghost" size="sm" onClick={reload}>
+              Erneut versuchen
+            </Button>
+          </div>
+        )}
         <Card>
           <div className="flex items-center justify-between mb-3">
             <div>
@@ -208,6 +257,8 @@ export default function SponsorListPage() {
         </Card>
 
         <Card padded={false} className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <div className="min-w-[720px]">
           <div
             className="flex items-center gap-2 p-3 rule-b flex-wrap"
             style={{ minHeight: 56 }}
@@ -256,6 +307,7 @@ export default function SponsorListPage() {
               <input
                 type="search"
                 placeholder="Suchen…"
+                aria-label="Sponsoren durchsuchen"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="flex-1 bg-transparent outline-none text-[12.5px]"
@@ -280,13 +332,14 @@ export default function SponsorListPage() {
 
           {loading && (
             <div
+              role="status"
               className="px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
             >
               Lade…
             </div>
           )}
-          {!loading && visible.length === 0 && (
+          {!loading && !error && visible.length === 0 && (
             <div
               className="px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
@@ -402,7 +455,7 @@ export default function SponsorListPage() {
                         aria-label="Endgültig löschen"
                         onClick={(e) => {
                           e.stopPropagation();
-                          void hardDelete(s);
+                          setPendingDelete(s);
                         }}
                         className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
                         style={{ color: "oklch(0.7 0.18 25)" }}
@@ -428,8 +481,21 @@ export default function SponsorListPage() {
               );
             })
           )}
+            </div>
+          </div>
         </Card>
       </div>
+      {pendingDelete && (
+        <ConfirmDialog
+          title="Sponsor löschen"
+          description={`„${pendingDelete.name}“ wird dauerhaft gelöscht.`}
+          confirmLabel="Löschen"
+          busy={deleting}
+          requireText={pendingDelete.name}
+          onConfirm={confirmDelete}
+          onClose={() => setPendingDelete(null)}
+        />
+      )}
     </div>
   );
 }

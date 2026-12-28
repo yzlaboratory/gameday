@@ -134,12 +134,38 @@ test.describe("Admin pages", () => {
     await expect(page.getByText("Aktiv").first()).toBeVisible();
   });
 
+  test("archiving and deleting a sponsor requires typed confirmation", async ({
+    page,
+  }) => {
+    await page.goto("/admin/sponsors");
+    const row = page
+      .getByRole("link", { name: "Allianz bearbeiten" })
+      .first();
+    await expect(row).toBeVisible();
+    await row.getByRole("button", { name: "Archivieren" }).click();
+    await expect(page.getByTestId("toast").filter({ hasText: "Sponsor archiviert" })).toBeVisible();
+    const archivedRow = page
+      .getByRole("link", { name: "Allianz bearbeiten" })
+      .first();
+    await archivedRow.getByRole("button", { name: "Endgültig löschen" }).click();
+    const dialog = page.locator("dialog");
+    await expect(dialog.getByRole("heading", { name: "Sponsor löschen" })).toBeVisible();
+    const confirm = dialog.getByRole("button", { name: "Löschen" });
+    await expect(confirm).toBeDisabled();
+    await dialog.getByLabel("Bestätigungstext").fill("Allianz");
+    await expect(confirm).toBeEnabled();
+    await confirm.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Allianz bearbeiten" })).toHaveCount(0);
+  });
+
   test("training dialog opens, validates and creates a slot", async ({
     page,
   }) => {
     await page.goto("/admin/training");
     await expect(page.getByRole("button", { name: /Verborgen/ })).toHaveCount(0);
     await expect(page.getByText("Verbergen")).toHaveCount(0);
+    await expect(page.getByText("Keine Einträge.")).toHaveCount(0);
     await page.getByRole("button", { name: "Neuer Trainingseintrag" }).click();
     const dialog = page.locator("dialog");
     await expect(dialog).toBeVisible();
@@ -156,11 +182,28 @@ test.describe("Admin pages", () => {
     await dialog.getByRole("button", { name: "Speichern" }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByText("E2E Training")).toBeVisible();
+
+    const row = page
+      .locator("div")
+      .filter({ hasText: "E2E Training" })
+      .filter({ has: page.getByRole("button", { name: "Löschen" }) })
+      .last();
+    await row.getByRole("button", { name: "Löschen" }).click();
+    const confirmDialog = page.locator("dialog");
+    await expect(
+      confirmDialog.getByRole("heading", { name: "Trainingseintrag löschen" }),
+    ).toBeVisible();
+    await confirmDialog.getByLabel("Bestätigungstext").fill("E2E Training");
+    await confirmDialog.getByRole("button", { name: "Löschen" }).click();
+    await expect(confirmDialog).toHaveCount(0);
+    await expect(page.getByText("E2E Training")).toHaveCount(0);
   });
 
   test("admins page creates an administrator and issues a reset link", async ({
     page,
+    context,
   }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/admin/admins");
     const email = `e2e-admin-${Date.now()}@example.com`;
     await page.locator("form input[type=email]").fill(email);
@@ -177,6 +220,10 @@ test.describe("Admin pages", () => {
       .last();
     await row.getByRole("button", { name: "Reset-Link ausstellen" }).click();
     await expect(page.getByText("Einmalig verwendbarer Reset-Link")).toBeVisible();
+    await page.locator("[data-testid=admins-copy-reset]").click();
+    await expect(
+      page.getByTestId("toast").filter({ hasText: "Reset-Link kopiert" }),
+    ).toBeVisible();
   });
 
   test("vorstand edit dialog saves, creates, changes status and deletes", async ({
@@ -211,6 +258,23 @@ test.describe("Admin pages", () => {
     await expect(page.getByLabel(/Status von/)).toHaveCount(0);
   });
 
+  test("vorstand portrait todo deep link opens the edit dialog", async ({
+    page,
+  }) => {
+    const res = await page.request.get("/api/vorstand");
+    expect(res.status()).toBe(200);
+    const members = (await res.json()) as Array<{ id: number }>;
+    expect(members.length).toBeGreaterThan(0);
+    await page.goto(`/admin/vorstand?edit=${members[0].id}`);
+    const dialog = page.locator("dialog");
+    await expect(
+      dialog.getByRole("heading", { name: "Mitglied bearbeiten" }),
+    ).toBeVisible();
+    await expect(page).not.toHaveURL(/[?&]edit=/);
+    await dialog.getByRole("button", { name: "Dialog schließen" }).click();
+    await expect(dialog).toHaveCount(0);
+  });
+
   test("vorstand members can be reordered with keyboard drag", async ({
     page,
   }) => {
@@ -229,6 +293,46 @@ test.describe("Admin pages", () => {
     await expect.poll(async () => names.allInnerTexts()).not.toEqual(before);
   });
 
+  test("list pages surface load errors and recover via retry", async ({
+    page,
+  }) => {
+    const failBody = JSON.stringify({
+      code: "error",
+      message: "Server nicht erreichbar",
+    });
+    await page.route("**/api/auth/admins", async (route) => {
+      if (route.request().method() === "GET") {
+        await route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: failBody,
+        });
+      } else {
+        await route.continue();
+      }
+    });
+    await page.goto("/admin/admins");
+    await expect(page.getByRole("alert")).toContainText("Server nicht erreichbar");
+    await page.unroute("**/api/auth/admins");
+    await page.getByRole("button", { name: "Erneut versuchen" }).click();
+    await expect(
+      page.getByRole("button", { name: "Reset-Link ausstellen" }).first(),
+    ).toBeVisible();
+
+    await page.route(/\/api\/news\?status=published/, (route) =>
+      route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: failBody,
+      }),
+    );
+    await page.goto("/admin/news");
+    await expect(page.getByRole("alert")).toContainText("Server nicht erreichbar");
+    await page.unroute(/\/api\/news\?status=published/);
+    await page.getByRole("button", { name: "Erneut versuchen" }).click();
+    await expect(page.getByRole("link", { name: /bearbeiten$/ }).first()).toBeVisible();
+  });
+
   test("public preview switches page and device", async ({ page }) => {
     await page.goto("/admin/public");
     const frame = page.locator("iframe").first();
@@ -239,5 +343,7 @@ test.describe("Admin pages", () => {
     await expect(
       page.locator("[data-testid=preview-frame-wrapper]"),
     ).toHaveAttribute("data-device", "mobile");
+    await page.locator("[data-testid=preview-reload]").click();
+    await expect(page.locator("iframe").first()).toHaveAttribute("src", "/training");
   });
 });

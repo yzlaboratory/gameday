@@ -12,7 +12,10 @@ function initials(email: string): string {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-export default function Topbar() {
+export default function Topbar({
+  navOpen = false,
+  onToggleNav = () => {},
+}: Readonly<{ navOpen?: boolean; onToggleNav?: () => void }>) {
   const { admin, logout } = useAuth();
   const nav = useNavigate();
   const { pathname } = useLocation();
@@ -31,12 +34,23 @@ export default function Topbar() {
 
   return (
     <header
-      className="h-[60px] sticky top-0 z-20 flex items-center px-8 gap-6 rule-b"
+      className="h-[60px] sticky top-0 z-20 flex items-center gap-3 px-4 rule-b md:gap-6 md:px-8"
       style={{
         background: "color-mix(in oklab, var(--paper) 70%, transparent)",
         backdropFilter: "blur(16px)",
       }}
     >
+      <button
+        type="button"
+        onClick={onToggleNav}
+        aria-label={navOpen ? "Navigation schließen" : "Navigation öffnen"}
+        aria-expanded={navOpen}
+        className="cs-focus inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md lg:hidden"
+        style={{ color: "var(--ink-2)" }}
+      >
+        <Icons.Menu size={18} />
+      </button>
+
       <div
         className="flex items-center gap-2 text-[13px] min-w-0"
         style={{ color: "var(--ink-3)" }}

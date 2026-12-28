@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "../api";
 import type { CardPalette, Media, Sponsor, SponsorStatus } from "../types";
 import MediaUploader from "../components/MediaUploader";
-import { Button, Card, PageHeader } from "../ui";
+import { Button, Card, PageHeader, useToast } from "../ui";
 
 const STATUS_LABEL: Record<SponsorStatus, string> = {
   active: "Aktiv",
@@ -43,8 +43,10 @@ export default function SponsorEditPage() {
   const nav = useNavigate();
   const { id } = useParams();
   const editing = id !== undefined;
+  const { notify } = useToast();
   const [loading, setLoading] = useState(editing);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const [name, setName] = useState("");
   const [tagline, setTagline] = useState("");
@@ -60,26 +62,38 @@ export default function SponsorEditPage() {
 
   useEffect(() => {
     if (!editing) return;
-    void api.get<Sponsor[]>("/api/sponsors").then((all) => {
-      const s = all.find((x) => x.id === Number(id));
-      if (!s) {
-        setError("Sponsor nicht gefunden.");
+    let cancelled = false;
+    api
+      .get<Sponsor[]>("/api/sponsors")
+      .then((all) => {
+        if (cancelled) return;
+        const s = all.find((x) => x.id === Number(id));
+        if (!s) {
+          setError("Sponsor nicht gefunden.");
+          setLoading(false);
+          return;
+        }
+        setName(s.name);
+        setTagline(s.tagline ?? "");
+        setLinkUrl(s.linkUrl);
+        setLogo(s.logo);
+        setLogoHasOwnBackground(s.logoHasOwnBackground);
+        setCardPalette(s.cardPalette);
+        setWeight(s.weight);
+        setStatus(s.status);
+        setActiveFrom(s.activeFrom?.slice(0, 16) ?? "");
+        setActiveUntil(s.activeUntil?.slice(0, 16) ?? "");
+        setNotes(s.notes ?? "");
         setLoading(false);
-        return;
-      }
-      setName(s.name);
-      setTagline(s.tagline ?? "");
-      setLinkUrl(s.linkUrl);
-      setLogo(s.logo);
-      setLogoHasOwnBackground(s.logoHasOwnBackground);
-      setCardPalette(s.cardPalette);
-      setWeight(s.weight);
-      setStatus(s.status);
-      setActiveFrom(s.activeFrom?.slice(0, 16) ?? "");
-      setActiveUntil(s.activeUntil?.slice(0, 16) ?? "");
-      setNotes(s.notes ?? "");
-      setLoading(false);
-    });
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setError(e instanceof Error ? e.message : "Sponsor konnte nicht geladen werden.");
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [editing, id]);
 
   async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -89,6 +103,7 @@ export default function SponsorEditPage() {
       setError("Bitte ein Logo hochladen.");
       return;
     }
+    setSaving(true);
     const payload = {
       name,
       tagline: tagline || null,
@@ -105,17 +120,20 @@ export default function SponsorEditPage() {
     try {
       if (editing) await api.patch(`/api/sponsors/${id}`, payload);
       else await api.post("/api/sponsors", payload);
+      notify("Sponsor gespeichert");
       void nav("/admin/sponsors");
     } catch (error_) {
       if (error_ instanceof ApiError) setError(error_.message);
       else setError("Speichern fehlgeschlagen.");
+      setSaving(false);
     }
   }
 
   if (loading) {
     return (
       <div
-        className="px-10 py-20 text-center"
+        role="status"
+        className="px-4 py-20 md:px-10 text-center"
         style={{ color: "var(--ink-3)" }}
       >
         Lade…
@@ -140,7 +158,7 @@ export default function SponsorEditPage() {
         }
       />
 
-      <div className="px-10 pb-10">
+      <div className="px-4 pb-10 md:px-10">
         <form
           onSubmit={onSubmit}
           className="grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]"
@@ -220,7 +238,8 @@ export default function SponsorEditPage() {
                     key={p.key}
                     type="button"
                     onClick={() => setCardPalette(p.key)}
-                    className={`rounded-md p-3 text-[12px] transition ${p.previewClass}`}
+                    aria-pressed={cardPalette === p.key}
+                    className={`cs-focus min-h-11 rounded-md p-3 text-[12px] transition ${p.previewClass}`}
                     style={{
                       border: `2px solid ${cardPalette === p.key ? "var(--primary)" : "var(--rule-2)"}`,
                       color: ["warm-neutral", "cool-neutral"].includes(p.key)
@@ -236,7 +255,7 @@ export default function SponsorEditPage() {
                   </button>
                 ))}
               </div>
-              <label className="mt-3 flex items-center gap-2 text-[13px]">
+              <label className="mt-3 flex min-h-9 cursor-pointer items-center gap-2 text-[13px]">
                 <input
                   type="checkbox"
                   checked={logoHasOwnBackground}
@@ -320,7 +339,7 @@ export default function SponsorEditPage() {
             </Card>
           </div>
 
-          <aside className="space-y-4">
+          <aside aria-label="Vorschau und Status" className="space-y-4">
             <Card>
               <div
                 className="caps text-[10.5px] mb-3"
@@ -385,7 +404,7 @@ export default function SponsorEditPage() {
                 {(["active", "paused", "archived"] as const).map((s) => (
                   <label
                     key={s}
-                    className="mb-1 flex items-center gap-2 text-[13px]"
+                    className="mb-1 flex min-h-8 cursor-pointer items-center gap-2 py-1 text-[13px]"
                   >
                     <input
                       type="radio"
@@ -416,8 +435,9 @@ export default function SponsorEditPage() {
               kind="primary"
               size="lg"
               className="w-full justify-center"
+              disabled={saving}
             >
-              Speichern
+              {saving ? "Speichere…" : "Speichern"}
             </Button>
           </aside>
         </form>

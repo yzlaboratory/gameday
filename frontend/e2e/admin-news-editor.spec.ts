@@ -1,18 +1,36 @@
-
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test, expect } from "./support/fixtures";
 import { getAdminCreds, loginViaForm } from "./support/admin";
 
 const creds = getAdminCreds();
 const hasAdminCredentials = creds !== null;
+const authFile = join(
+  mkdtempSync(join(tmpdir(), "gameday-news-auth-")),
+  "state.json",
+);
+
+if (hasAdminCredentials) {
+  writeFileSync(authFile, JSON.stringify({ cookies: [], origins: [] }));
+  test.use({ storageState: authFile });
+}
 
 test.describe("Admin news block editor", () => {
-  test.beforeEach(async ({ page, context }, testInfo) => {
+  test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.skip(!hasAdminCredentials, "admin credentials not configured");
-    await context.clearCookies();
+    const context = await browser.newContext();
+    const page = await context.newPage();
     await loginViaForm(page, creds!);
     await page.waitForURL((url) => new URL(url).pathname !== "/admin/login", {
       timeout: 10_000,
     });
+    await context.storageState({ path: authFile });
+    await context.close();
+  });
+
+  test.beforeEach(({}, testInfo) => {
+    testInfo.skip(!hasAdminCredentials, "admin credentials not configured");
   });
 
   test("creates, edits, reorders, and deletes a block-based article", async ({
@@ -23,6 +41,7 @@ test.describe("Admin news block editor", () => {
 
     await page.goto("/admin/news/new");
 
+    await expect(page.getByRole("heading", { name: "Neue Meldung" })).toBeAttached();
     await expect(page.locator('[data-testid="editor-title"]')).toBeVisible();
     await expect(page.getByText("Block-Inspektor")).toBeVisible();
     await expect(page.getByText("Metadaten")).toBeVisible();
@@ -74,5 +93,21 @@ test.describe("Admin news block editor", () => {
     await expect(
       page.getByRole("link").filter({ hasText: title }).first(),
     ).toBeVisible();
+  });
+
+  test("guards unsaved changes when navigating back", async ({ page }) => {
+    await page.goto("/admin/news/new");
+    await page.locator('[data-testid="editor-title"]').fill("Entwurf ohne Speichern");
+    await page.getByRole("button", { name: "Meldungen" }).click();
+    const dialog = page.locator("dialog");
+    await expect(
+      dialog.getByRole("heading", { name: "Ungespeicherte Änderungen" }),
+    ).toBeVisible();
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/admin\/news\/new$/);
+    await page.getByRole("button", { name: "Meldungen" }).click();
+    await page.locator("dialog").getByRole("button", { name: "Verwerfen" }).click();
+    await expect(page).toHaveURL(/\/admin\/news$/);
   });
 });

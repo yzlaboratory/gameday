@@ -167,7 +167,7 @@ describe("DashboardPage", () => {
     const { getByText, container } = renderPage();
     await waitFor(() => expect(getByText("Aktive Sponsoren")).toBeTruthy());
     const values = Array.from(
-      container.querySelectorAll(".grid-cols-4 .font-display"),
+      container.querySelectorAll("[data-testid=kpi-strip] .font-display"),
     ).map((el) => el.textContent);
     expect(values).toEqual(["2", "100", "2", "3"]);
   });

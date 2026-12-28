@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import slug from "slug";
 import { api, ApiError } from "../api";
 import type { Media, News, NewsBlock } from "../types";
-import { Button, Card } from "../ui";
+import { Button, Card, ConfirmDialog, useToast } from "../ui";
 import * as Icons from "../ui/Icons";
 import BlockBody from "./news-editor/BlockBody";
 import BlockInsert from "./news-editor/BlockInsert";
@@ -38,9 +38,11 @@ export default function NewsEditPage() {
   const nav = useNavigate();
   const { id } = useParams();
   const editing = id !== undefined;
+  const { notify } = useToast();
 
   const [loading, setLoading] = useState(editing);
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState("");
 
   const [title, setTitle] = useState("");
   const [short, setShort] = useState("");
@@ -81,6 +83,15 @@ export default function NewsEditPage() {
         );
         setBlocks(initial);
         setActiveKey(initial[0]?.__key ?? null);
+        setSavedSnapshot(
+          JSON.stringify({
+            title: n.title,
+            short: n.short,
+            tag: n.tag,
+            slugVal: n.slug,
+            blocks: initial,
+          }),
+        );
         setLoading(false);
       })
       .catch((e) => {
@@ -99,6 +110,9 @@ export default function NewsEditPage() {
     const seed = keyBlocks([newBlock("paragraph")]);
     setBlocks(seed);
     setActiveKey(seed[0].__key);
+    setSavedSnapshot(
+      JSON.stringify({ title: "", short: "", tag: "", slugVal: "", blocks: seed }),
+    );
   }, [editing, blocks.length]);
 
   useEffect(() => {
@@ -139,6 +153,17 @@ export default function NewsEditPage() {
     () => ({ title, short, tag, slugVal, blocks }),
     [title, short, tag, slugVal, blocks],
   );
+  const dirty = !loading && JSON.stringify(formState) !== savedSnapshot;
+
+  useEffect(() => {
+    if (!dirty) return;
+    function onBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
 
   const buildPayload = useCallback(() => {
     const payload: Record<string, unknown> = {
@@ -159,11 +184,12 @@ export default function NewsEditPage() {
     value: formState,
     delay: 800,
     enabled: editing && !loading,
-    save: async () => {
+    save: async (value) => {
       const payload = buildPayload();
       delete payload.status;
       delete payload.publishAt;
       await api.patch(`/api/news/${id}`, payload);
+      setSavedSnapshot(JSON.stringify(value));
     },
   });
 
@@ -256,6 +282,7 @@ export default function NewsEditPage() {
   }, []);
 
   const [saving, setSaving] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
 
   async function saveNews() {
     if (!title.trim()) {
@@ -270,11 +297,14 @@ export default function NewsEditPage() {
         ? await api.patch<News>(`/api/news/${id}`, payload)
         : await api.post<News>(`/api/news`, payload);
       if (!editing) {
+        notify("Meldung gespeichert");
         void nav(`/admin/news/${saved.id}`, { replace: true });
         return;
       }
       setSlugVal(saved.slug);
+      setSavedSnapshot(JSON.stringify({ ...formState, slugVal: saved.slug }));
       await autosave.flush();
+      notify("Meldung gespeichert");
     } catch (e) {
       if (e instanceof ApiError) setGlobalError(e.message);
       else setGlobalError("Speichern fehlgeschlagen.");
@@ -283,10 +313,18 @@ export default function NewsEditPage() {
     }
   }
 
+  function onBack() {
+    if (dirty) {
+      setLeaveOpen(true);
+      return;
+    }
+    void nav("/admin/news");
+  }
+
   if (loading) {
     return (
       <div
-        className="px-10 py-20 text-center"
+        className="px-4 py-20 text-center md:px-10"
         style={{ color: "var(--ink-3)" }}
       >
         Lade…
@@ -302,14 +340,17 @@ export default function NewsEditPage() {
 
   return (
     <div ref={editorRef} className="page-enter">
+      <h1 className="sr-only">
+        {editing ? "Meldung bearbeiten" : "Neue Meldung"}
+      </h1>
       <div
-        className="flex items-center gap-3 px-10 pt-7 text-[12.5px]"
+        className="flex flex-wrap items-center gap-3 px-4 pt-5 text-[12.5px] md:px-10 md:pt-7"
         style={{ color: "var(--ink-3)" }}
       >
         <button
           type="button"
-          onClick={() => nav("/admin/news")}
-          className="flex items-center gap-1.5 hover:text-[color:var(--ink)]"
+          onClick={onBack}
+          className="cs-focus flex items-center gap-1.5 rounded-sm hover:text-[color:var(--ink)]"
         >
           <Icons.Chevron size={12} stroke="currentColor" className="rotate-180" />
           Meldungen
@@ -318,8 +359,8 @@ export default function NewsEditPage() {
         <span style={{ color: "var(--ink)" }}>Block-Editor</span>
       </div>
 
-      <div className="px-10 pt-4 pb-14">
-        <div className="mb-6 flex items-center justify-between">
+      <div className="px-4 pt-4 pb-14 md:px-10">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span
               className="font-mono text-[11.5px]"
@@ -368,16 +409,17 @@ export default function NewsEditPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-12 lg:col-span-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-8">
             <Card padded={false}>
-              <div className="p-8 pb-6">
+              <div className="p-5 pb-5 md:p-8 md:pb-6">
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Titel…"
+                  aria-label="Titel"
                   required
-                  className="font-display w-full bg-transparent text-[38px] leading-[1.08] outline-none"
+                  className="font-display w-full bg-transparent text-[28px] leading-[1.1] outline-none md:text-[38px]"
                   style={{ letterSpacing: "-0.02em" }}
                   data-testid="editor-title"
                 />
@@ -385,12 +427,13 @@ export default function NewsEditPage() {
                   value={short}
                   onChange={(e) => setShort(e.target.value)}
                   placeholder="Teaser…"
+                  aria-label="Teaser"
                   className="mt-3 w-full bg-transparent text-[15px] outline-none"
                   style={{ color: "var(--ink-2)" }}
                   data-testid="editor-teaser"
                 />
               </div>
-              <div className="space-y-0 px-8 pb-8">
+              <div className="space-y-0 px-5 pb-6 md:px-8 md:pb-8">
                 {blocks.map((b) => (
                   <div key={b.__key}>
                     <BlockRow
@@ -426,7 +469,7 @@ export default function NewsEditPage() {
             </Card>
           </div>
 
-          <div className="col-span-12 space-y-5 lg:col-span-4">
+          <div className="space-y-5 lg:col-span-4">
             <Card padded={false}>
               <div
                 className="rule-b caps px-5 py-3 text-[10.5px]"
@@ -462,6 +505,16 @@ export default function NewsEditPage() {
           </div>
         </div>
       </div>
+      {leaveOpen && (
+        <ConfirmDialog
+          title="Ungespeicherte Änderungen"
+          description="Deine Änderungen an dieser Meldung wurden noch nicht gespeichert. Beim Verlassen gehen sie verloren."
+          confirmLabel="Verwerfen"
+          busyLabel="Verwerfen…"
+          onConfirm={() => nav("/admin/news")}
+          onClose={() => setLeaveOpen(false)}
+        />
+      )}
     </div>
   );
 }

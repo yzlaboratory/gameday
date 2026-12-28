@@ -19,7 +19,7 @@ const baseProps = {
 describe("KpiStrip", () => {
   it("renders all four cards in a 4-col grid", () => {
     const { container } = render(<KpiStrip {...baseProps} />);
-    const grid = container.querySelector(".grid.grid-cols-4");
+    const grid = container.querySelector("[data-testid=kpi-strip]");
     expect(grid).not.toBeNull();
     expect(grid!.childElementCount).toBe(4);
   });

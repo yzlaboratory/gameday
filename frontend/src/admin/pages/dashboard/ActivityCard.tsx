@@ -4,8 +4,8 @@ import type { ActivityItem, ActivityKind } from "./activity";
 import { relativeTime } from "./format";
 
 const KIND_DOT: Record<ActivityKind, string> = {
-  news: "var(--accent)",
-  sponsor: "var(--tertiary)",
+  news: "var(--primary)",
+  sponsor: "var(--accent)",
   vorstand: "var(--warn)",
 };
 

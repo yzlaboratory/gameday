@@ -230,7 +230,7 @@ describe("MediaLibraryPicker — unhappy + edge paths", () => {
       />,
     );
     await waitFor(() => screen.getByTestId("media-picker-cell-1"));
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent(screen.getByTestId("media-picker"), new Event("cancel", { cancelable: true }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

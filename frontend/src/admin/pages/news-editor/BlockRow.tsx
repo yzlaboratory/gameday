@@ -51,13 +51,15 @@ export default function BlockRow({
       ref={rowRef}
       className="group relative -mx-3 cursor-text rounded-md px-3 py-2"
       style={{
-        background: active ? "oklch(0.62 0.22 290 / 0.05)" : "transparent",
+        background: active
+          ? "color-mix(in oklab, var(--primary) 10%, transparent)"
+          : "transparent",
       }}
       data-testid="block-row"
       data-active={active ? "true" : "false"}
       data-kind={block.kind}
     >
-      <div className="absolute -left-[42px] top-2 flex flex-col gap-0.5 opacity-0 transition group-hover:opacity-100">
+      <div className="absolute -left-[46px] top-1 flex flex-col gap-1 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
         <button
           type="button"
           aria-label="Block nach oben verschieben"
@@ -65,7 +67,7 @@ export default function BlockRow({
             e.stopPropagation();
             onMove(-1);
           }}
-          className="flex h-6 w-6 items-center justify-center rounded-md"
+          className="cs-focus flex h-8 w-8 items-center justify-center rounded-md"
           style={{
             background: "var(--paper-3)",
             border: "1px solid var(--rule-2)",
@@ -81,7 +83,7 @@ export default function BlockRow({
             e.stopPropagation();
             onMove(1);
           }}
-          className="flex h-6 w-6 items-center justify-center rounded-md"
+          className="cs-focus flex h-8 w-8 items-center justify-center rounded-md"
           style={{
             background: "var(--paper-3)",
             border: "1px solid var(--rule-2)",
@@ -92,7 +94,7 @@ export default function BlockRow({
         </button>
       </div>
 
-      <div className="absolute -right-[36px] top-2 opacity-0 transition group-hover:opacity-100">
+      <div className="absolute -right-[46px] top-1 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
         <button
           type="button"
           aria-label="Block entfernen"
@@ -100,14 +102,14 @@ export default function BlockRow({
             e.stopPropagation();
             onRemove();
           }}
-          className="flex h-6 w-6 items-center justify-center rounded-md"
+          className="cs-focus flex h-8 w-8 items-center justify-center rounded-md"
           style={{
             background: "var(--paper-3)",
             border: "1px solid var(--rule-2)",
           }}
           data-testid="block-remove"
         >
-          <Icons.Trash size={11} stroke="var(--accent)" />
+          <Icons.Trash size={13} stroke="var(--accent)" />
         </button>
       </div>
 

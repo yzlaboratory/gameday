@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   DndContext,
   KeyboardSensor,
@@ -19,7 +20,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { api, ApiError } from "../api";
 import type { Media, Vorstand } from "../types";
 import MediaUploader from "../components/MediaUploader";
-import { Button, Card, PageHeader } from "../ui";
+import { Button, Card, Modal, PageHeader, useToast } from "../ui";
 import * as Icons from "../ui/Icons";
 
 function initials(name: string): string {
@@ -153,21 +154,43 @@ function AddCard({ onClick }: Readonly<{ onClick: () => void }>) {
 }
 
 export default function VorstandPage() {
+  const { notify } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [all, setAll] = useState<Vorstand[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [dialog, setDialog] = useState<
     null | { mode: "new" } | { mode: "edit"; member: Vorstand }
   >(null);
 
   async function load() {
     setLoading(true);
-    const data = await api.get<Vorstand[]>("/api/vorstand");
-    setAll(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const data = await api.get<Vorstand[]>("/api/vorstand");
+      setAll(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unbekannter Fehler");
+    } finally {
+      setLoading(false);
+    }
   }
   useEffect(() => {
     void load();
-  }, []);
+  }, [reloadKey]);
+
+  const editId = searchParams.get("edit");
+
+  useEffect(() => {
+    if (!editId || loading) return;
+    const member = all.find((m) => m.id === Number(editId));
+    if (!member) return;
+    setDialog({ mode: "edit", member });
+    const next = new URLSearchParams(searchParams);
+    next.delete("edit");
+    setSearchParams(next, { replace: true });
+  }, [editId, loading, all, searchParams, setSearchParams]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -187,7 +210,11 @@ export default function VorstandPage() {
       await api.post("/api/vorstand/reorder", {
         orderedIds: next.map((m) => m.id),
       });
-    } catch {
+    } catch (e) {
+      notify(
+        e instanceof Error ? e.message : "Reihenfolge konnte nicht gespeichert werden.",
+        "error",
+      );
       await load();
     }
   }
@@ -210,11 +237,32 @@ export default function VorstandPage() {
         }
       />
 
-      <div className="px-10 pb-10">
+      <div className="px-4 pb-10 md:px-10">
+        {error && (
+          <div
+            role="alert"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3 text-[13px]"
+            style={{
+              background: "oklch(0.5 0.18 25 / 0.12)",
+              color: "var(--accent)",
+              border: "1px solid oklch(0.5 0.18 25 / 0.4)",
+            }}
+          >
+            <span>Vorstand konnte nicht geladen werden: {error}</span>
+            <Button
+              kind="ghost"
+              size="sm"
+              onClick={() => setReloadKey((k) => k + 1)}
+            >
+              Erneut versuchen
+            </Button>
+          </div>
+        )}
         <Card padded={false}>
           <div className="p-5">
             {loading ? (
               <div
+                role="status"
                 className="py-12 text-center"
                 style={{ color: "var(--ink-3)" }}
               >
@@ -253,6 +301,7 @@ export default function VorstandPage() {
           onClose={() => setDialog(null)}
           onSaved={() => {
             setDialog(null);
+            notify("Mitglied gespeichert");
             void load();
           }}
         />
@@ -278,21 +327,11 @@ function VorstandDialog(
     initial?.portrait ?? null,
   );
   const [error, setError] = useState<string | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    function onClick(e: MouseEvent) {
-      if (e.target === dialog) onClose();
-    }
-    dialog.addEventListener("click", onClick);
-    return () => dialog.removeEventListener("click", onClick);
-  }, [onClose]);
-
+  const [saving, setSaving] = useState(false);
   async function onSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setSaving(true);
     const payload = {
       name,
       role,
@@ -308,40 +347,16 @@ function VorstandDialog(
     } catch (error_) {
       if (error_ instanceof ApiError) setError(error_.message);
       else setError("Speichern fehlgeschlagen.");
+      setSaving(false);
     }
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      open
-      aria-modal="true"
-      aria-labelledby="vorstand-dialog-title"
-      className="admin-shell fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{
-        background: "rgba(0,0,0,.7)",
-        backdropFilter: "blur(4px)",
-        border: "none",
-        margin: 0,
-        width: "auto",
-        height: "auto",
-        maxWidth: "none",
-        maxHeight: "none",
-        color: "inherit",
-        font: "inherit",
-      }}
+    <Modal
+      title={initial ? "Mitglied bearbeiten" : "Neues Mitglied"}
+      onClose={onClose}
     >
-      <form
-        onSubmit={onSubmit}
-        className="cs-card w-full max-w-lg p-6 max-h-[90vh] overflow-auto"
-      >
-        <h2
-          id="vorstand-dialog-title"
-          className="font-display text-[24px] mb-4"
-          style={{ letterSpacing: "-0.01em" }}
-        >
-          {initial ? "Mitglied bearbeiten" : "Neues Mitglied"}
-        </h2>
+      <form onSubmit={onSubmit}>
         <div className="space-y-3">
           <MediaUploader
             kind="vorstand"
@@ -437,11 +452,11 @@ function VorstandDialog(
           <Button kind="ghost" size="md" onClick={onClose}>
             Abbrechen
           </Button>
-          <Button kind="primary" size="md" type="submit">
-            Speichern
+          <Button kind="primary" size="md" type="submit" disabled={saving}>
+            {saving ? "Speichere…" : "Speichern"}
           </Button>
         </div>
       </form>
-    </dialog>
+    </Modal>
   );
 }

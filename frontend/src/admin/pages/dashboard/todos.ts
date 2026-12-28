@@ -9,7 +9,7 @@ export interface TodoItem {
   meta: string;
   action: string;
   href: string;
-  tone: "accent" | "warn" | "tertiary";
+  tone: "primary" | "accent" | "warn";
   rank: number;
 }
 
@@ -30,7 +30,7 @@ function draftTodo(n: News, nowMs: number): TodoItem | null {
     meta: `Entwurf seit ${Math.round(ageHours / 24)} T.`,
     action: "Prüfen & veröffentlichen",
     href: `/admin/news/${n.id}`,
-    tone: "accent",
+    tone: "primary",
     rank: -ageHours,
   };
 }
@@ -53,7 +53,7 @@ function sponsorTodo(s: Sponsor, nowMs: number): TodoItem | null {
     meta: sponsorExpiryMeta(daysLeft),
     action: "Verlängern oder archivieren",
     href: `/admin/sponsors/${s.id}`,
-    tone: "warn",
+    tone: "accent",
     rank: daysLeft,
   };
 }
@@ -66,8 +66,8 @@ function portraitTodo(v: Vorstand): TodoItem | null {
     label: `Portrait für ${v.name} fehlt`,
     meta: "Ein Platzhalter wird angezeigt",
     action: "Hochladen",
-    href: `/admin/vorstand`,
-    tone: "tertiary",
+    href: `/admin/vorstand?edit=${v.id}`,
+    tone: "warn",
     rank: 100 + v.displayOrder,
   };
 }

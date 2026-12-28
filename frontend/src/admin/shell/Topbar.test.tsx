@@ -63,6 +63,29 @@ describe("Topbar", () => {
     expect(link.getAttribute("rel")).toContain("noopener");
   });
 
+  it("renders a mobile menu trigger that toggles the navigation", () => {
+    const onToggleNav = vi.fn();
+    const { getByRole } = render(
+      <Wrapper>
+        <Topbar onToggleNav={onToggleNav} />
+      </Wrapper>,
+    );
+    const button = getByRole("button", { name: "Navigation öffnen" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(button);
+    expect(onToggleNav).toHaveBeenCalledTimes(1);
+  });
+
+  it("reflects open navigation state on the trigger", () => {
+    const { getByRole } = render(
+      <Wrapper>
+        <Topbar navOpen />
+      </Wrapper>,
+    );
+    const button = getByRole("button", { name: "Navigation schließen" });
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+  });
+
   it("derives initials from the admin email local-part", () => {
     const { container } = render(
       <Wrapper>

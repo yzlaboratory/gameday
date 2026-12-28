@@ -67,7 +67,7 @@ describe("ActivityCard — populated", () => {
     ];
     const { container } = renderCard(items);
     const dot = container.querySelector("[aria-hidden]") as HTMLElement;
-    expect(dot.getAttribute("style")).toContain("var(--accent)");
+    expect(dot.getAttribute("style")).toContain("var(--primary)");
   });
 });
 

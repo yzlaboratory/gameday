@@ -43,10 +43,12 @@ export default function DashboardPage() {
   const nav = useNavigate();
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [views, setViews] = useState<TabViewsKpi | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    setError(null);
     void (async () => {
       try {
         const [news, sponsors, vorstand] = await Promise.all([
@@ -64,7 +66,7 @@ export default function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -101,37 +103,40 @@ export default function DashboardPage() {
         eyebrow={formatLongDate(now)}
         title="Übersicht"
         right={
-          <>
-            <Button
-              kind="ghost"
-              leading={<Icons.External size={14} />}
-              onClick={() => window.open("/", "_blank", "noopener,noreferrer")}
-            >
-              Website ansehen
-            </Button>
-            <Button
-              kind="primary"
-              leading={<Icons.Plus size={14} />}
-              onClick={() => nav("/admin/news/new")}
-            >
-              Neue Meldung
-            </Button>
-          </>
+          <Button
+            kind="primary"
+            leading={<Icons.Plus size={14} />}
+            onClick={() => nav("/admin/news/new")}
+          >
+            Neue Meldung
+          </Button>
         }
       />
 
-      <div className="px-10 pb-14" data-testid="dashboard-body">
+      <div className="px-4 pb-14 md:px-10" data-testid="dashboard-body">
+        {!data && !error && (
+          <div role="status" className="sr-only">
+            Lade Übersicht…
+          </div>
+        )}
         {error && (
           <div
             role="alert"
-            className="mb-6 rounded-md px-4 py-3 text-[13px]"
+            className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3 text-[13px]"
             style={{
               background: "oklch(0.5 0.18 25 / 0.12)",
               color: "var(--accent)",
               border: "1px solid oklch(0.5 0.18 25 / 0.4)",
             }}
           >
-            Daten konnten nicht geladen werden: {error}
+            <span>Daten konnten nicht geladen werden: {error}</span>
+            <Button
+              kind="ghost"
+              size="sm"
+              onClick={() => setReloadKey((k) => k + 1)}
+            >
+              Erneut versuchen
+            </Button>
           </div>
         )}
 
@@ -142,12 +147,12 @@ export default function DashboardPage() {
           views={views}
         />
 
-        <div className="grid grid-cols-12 gap-6">
-          <div className="col-span-8 space-y-6">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <div className="min-w-0 space-y-6 xl:col-span-8">
             <TodoCard items={todos} />
             <RecentNewsCard news={data?.news ?? []} />
           </div>
-          <div className="col-span-4 space-y-6">
+          <div className="min-w-0 space-y-6 xl:col-span-4">
             <ActivityCard items={activity} now={now} />
           </div>
         </div>

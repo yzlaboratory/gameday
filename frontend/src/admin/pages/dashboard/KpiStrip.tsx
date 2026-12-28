@@ -12,7 +12,7 @@ import {
   vorstandSubline,
 } from "./kpi";
 
-type Tone = "primary" | "accent" | "warn" | "tertiary";
+type Tone = "primary" | "accent" | "warn" | "moss";
 
 interface KpiCardProps {
   label: string;
@@ -26,7 +26,7 @@ const TONE_VARS: Record<Tone, { color: string; glow: string }> = {
   primary: { color: "var(--primary)", glow: "oklch(0.55 0.17 262 / 0.25)" },
   accent: { color: "var(--accent)", glow: "oklch(0.72 0.19 25 / 0.22)" },
   warn: { color: "var(--warn)", glow: "oklch(0.78 0.16 85 / 0.18)" },
-  tertiary: { color: "var(--tertiary)", glow: "oklch(0.58 0.22 330 / 0.22)" },
+  moss: { color: "var(--moss)", glow: "oklch(0.68 0.18 250 / 0.2)" },
 };
 
 function KpiCard({ label, value, sub, tone, muted = false }: Readonly<KpiCardProps>) {
@@ -75,7 +75,7 @@ export interface KpiStripProps {
 
 export function KpiStrip({ news, sponsors, vorstand, views }: Readonly<KpiStripProps>) {
   return (
-    <div className="mb-8 grid grid-cols-4 gap-4">
+    <div data-testid="kpi-strip" className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <KpiCard
         label="Meldungen"
         value={news.published}
@@ -86,14 +86,14 @@ export function KpiStrip({ news, sponsors, vorstand, views }: Readonly<KpiStripP
         label="Seitenaufrufe / 7 T."
         value={views ? views.total : "—"}
         sub={views ? viewsSubline(views) : "Noch keine Daten"}
-        tone="accent"
+        tone="moss"
         muted={!views}
       />
       <KpiCard
         label="Aktive Sponsoren"
         value={sponsors.active}
         sub={sponsorSubline(sponsors)}
-        tone="tertiary"
+        tone="accent"
       />
       <KpiCard
         label="Vorstandsmitglieder"

@@ -88,6 +88,7 @@ export default function PublicPreviewPage() {
 
   const [activeKey, setActiveKey] = useState<string>("home");
   const [device, setDevice] = useState<Device>("desktop");
+  const [reloadKey, setReloadKey] = useState(0);
 
   const active = pages.find((p) => p.key === activeKey) ?? pages[0];
   const activePath = active.path;
@@ -114,7 +115,7 @@ export default function PublicPreviewPage() {
         }
       />
 
-      <div className="px-10 pb-14">
+      <div className="px-4 pb-14 md:px-10">
         <div
           className="rule-b mb-5 flex flex-wrap items-center gap-3 pb-4"
           role="toolbar"
@@ -230,23 +231,34 @@ export default function PublicPreviewPage() {
               {CLUB_DOMAIN}
               {displayPath === "/" ? "" : displayPath}
             </div>
+            <button
+              type="button"
+              onClick={() => setReloadKey((k) => k + 1)}
+              aria-label="Vorschau neu laden"
+              title="Vorschau neu laden"
+              className="cs-focus inline-flex h-8 w-8 items-center justify-center rounded-md text-[15px] leading-none"
+              style={{ color: "var(--ink-2)" }}
+              data-testid="preview-reload"
+            >
+              ↻
+            </button>
             {activePath && (
               <a
                 href={activePath}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="In neuem Tab öffnen"
-                className="cs-focus inline-flex h-6 w-6 items-center justify-center rounded-sm"
+                className="cs-focus inline-flex h-8 w-8 items-center justify-center rounded-md"
                 style={{ color: "var(--ink-3)" }}
               >
-                <Icons.External size={12} />
+                <Icons.External size={13} />
               </a>
             )}
           </div>
 
           {activePath ? (
             <iframe
-              key={activePath}
+              key={`${activePath}:${reloadKey}`}
               id="public-preview-frame"
               title={`Website-Vorschau: ${active.label}`}
               src={activePath}
@@ -280,8 +292,8 @@ export default function PublicPreviewPage() {
           className="mt-3 text-center text-[12px]"
           style={{ color: "var(--ink-3)" }}
         >
-          Die Vorschau lädt jede Seite neu — Änderungen erscheinen sofort nach
-          dem Speichern.
+          Die Vorschau bleibt auf der gewählten Seite. Mit ↻ lädst du sie neu,
+          damit frisch gespeicherte Änderungen erscheinen.
         </p>
       </div>
     </div>

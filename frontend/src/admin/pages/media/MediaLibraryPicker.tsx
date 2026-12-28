@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../../api";
 import type { Media, MediaKind } from "../../types";
-import { Button, Card } from "../../ui";
+import { Button, Card, Modal } from "../../ui";
 import * as Icons from "../../ui/Icons";
 import { KIND_LABEL, displayName, mimeLabel, thumbUrl } from "./helpers";
 
@@ -24,7 +24,6 @@ export function MediaLibraryPicker({
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Media | null>(current ?? null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -50,25 +49,6 @@ export function MediaLibraryPicker({
     };
   }, [open, kind, current]);
 
-  useEffect(() => {
-    if (!open) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!open || !dialog) return;
-    function onClick(e: MouseEvent) {
-      if (e.target === dialog) onClose();
-    }
-    dialog.addEventListener("click", onClick);
-    return () => dialog.removeEventListener("click", onClick);
-  }, [open, onClose]);
-
   const visible = useMemo(() => {
     if (!items) return [];
     const q = query.trim().toLowerCase();
@@ -87,51 +67,19 @@ export function MediaLibraryPicker({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      open
-      aria-modal="true"
-      aria-labelledby="media-picker-title"
-      data-testid="media-picker"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{
-        background: "rgba(8, 8, 11, 0.6)",
-        border: "none",
-        margin: 0,
-        width: "auto",
-        height: "auto",
-        maxWidth: "none",
-        maxHeight: "none",
-        color: "inherit",
-        font: "inherit",
-      }}
+    <Modal
+      title="Bestehendes Medium wählen"
+      onClose={onClose}
+      widthClass="max-w-[720px]"
+      testId="media-picker"
     >
-      <div
-        className="flex w-full max-w-[720px] flex-col rounded-xl"
-        style={{
-          background: "var(--paper-2)",
-          border: "1px solid var(--rule-2)",
-          boxShadow: "0 20px 60px rgba(0,0,0,.55)",
-          maxHeight: "85vh",
-        }}
-      >
-        <div className="flex items-center justify-between gap-4 p-6 pb-4">
-          <div>
-            <div
-              className="caps text-[10.5px]"
-              style={{ color: "var(--ink-3)" }}
-            >
-              Aus Mediathek · {KIND_LABEL[kind]}
-            </div>
-            <h2
-              id="media-picker-title"
-              className="font-display mt-1 text-[22px] leading-tight"
-            >
-              Bestehendes Medium wählen
-            </h2>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
+            Aus Mediathek · {KIND_LABEL[kind]}
           </div>
           <div
-            className="flex h-9 w-[240px] items-center gap-2 rounded-md px-3"
+            className="flex h-9 w-full items-center gap-2 rounded-md px-3 sm:w-[240px]"
             style={{
               background: "var(--paper-3)",
               border: "1px solid var(--rule)",
@@ -150,7 +98,7 @@ export function MediaLibraryPicker({
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto px-6 pb-4">
+        <div className="flex-1 overflow-auto">
           {items === null && !error && (
             <div
               className="py-16 text-center text-[13px]"
@@ -192,7 +140,7 @@ export function MediaLibraryPicker({
             </Card>
           )}
           {visible.length > 0 && (
-            <div className="grid grid-cols-4 gap-3" data-testid="media-picker-grid">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="media-picker-grid">
               {visible.map((m) => {
                 const active = selected?.id === m.id;
                 return (
@@ -262,10 +210,7 @@ export function MediaLibraryPicker({
           )}
         </div>
 
-        <div
-          className="flex items-center justify-end gap-2 rounded-b-xl p-4"
-          style={{ borderTop: "1px solid var(--rule)" }}
-        >
+        <div className="flex items-center justify-end gap-2 pt-2">
           <Button
             kind="ghost"
             size="md"
@@ -285,6 +230,6 @@ export function MediaLibraryPicker({
           </Button>
         </div>
       </div>
-    </dialog>
+    </Modal>
   );
 }

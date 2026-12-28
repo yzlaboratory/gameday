@@ -40,7 +40,7 @@ export default function ResetPage() {
 
   return (
     <main className="admin-shell flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={onSubmit} className="cs-card w-full max-w-sm p-8 relative">
+      <form onSubmit={onSubmit} className="cs-card w-full max-w-sm p-6 relative md:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <img
             src={logo}

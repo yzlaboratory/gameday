@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../../api";
 import type { Media } from "../../types";
-import { Button, Card } from "../../ui";
+import { Button, Card, useToast } from "../../ui";
 import * as Icons from "../../ui/Icons";
 import {
   KIND_LABEL,
@@ -52,6 +52,7 @@ function Row({
 }
 
 export function DetailPanel({ selected, onDeleted }: Readonly<Props>) {
+  const { notify } = useToast();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +92,7 @@ export function DetailPanel({ selected, onDeleted }: Readonly<Props>) {
           : url;
       await navigator.clipboard?.writeText(absolute);
       setCopied(true);
+      notify("Link kopiert");
       setTimeout(() => setCopied(false), 1500);
     } catch {
       setError("Kopieren nicht möglich.");
@@ -105,6 +107,7 @@ export function DetailPanel({ selected, onDeleted }: Readonly<Props>) {
     try {
       await api.delete(`/api/media/${selected.id}`);
       onDeleted(selected.id);
+      notify("Medium gelöscht");
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         const raw = e.data.references;
@@ -145,7 +148,7 @@ export function DetailPanel({ selected, onDeleted }: Readonly<Props>) {
       </div>
 
       <div
-        className="mb-3 font-mono text-[12px] break-all"
+        className="mb-3 font-mono text-[13px] break-all"
         data-testid="media-detail-name"
       >
         {displayName(selected)}

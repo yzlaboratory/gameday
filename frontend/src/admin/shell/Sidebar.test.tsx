@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { render, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Sidebar from "./Sidebar";
 
@@ -65,6 +65,25 @@ describe("Sidebar", () => {
     expect(sponsors.getAttribute("href")).toBe("/admin/sponsors");
     expect(admins.getAttribute("href")).toBe("/admin/admins");
     expect(publicPreview.getAttribute("href")).toBe("/admin/public");
+  });
+
+  it("opens the mobile drawer with a backdrop and close controls", () => {
+    const onClose = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/admin/news"]}>
+        <Sidebar open onClose={onClose} />
+      </MemoryRouter>,
+    );
+    const backdrop = document.querySelector(
+      'button[aria-label="Navigation schließen"].fixed',
+    ) as HTMLButtonElement;
+    expect(backdrop).not.toBeNull();
+    fireEvent.click(backdrop);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const closeButtons = document.querySelectorAll(
+      'button[aria-label="Navigation schließen"]',
+    );
+    expect(closeButtons.length).toBe(2);
   });
 
   it("marks Übersicht active only at /admin (strict, not prefix)", () => {

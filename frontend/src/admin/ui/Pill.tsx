@@ -17,8 +17,8 @@ interface ToneSpec {
 const TONES: Record<PillTone, ToneSpec> = {
   neutral: { bg: "var(--paper-3)", fg: "var(--ink-2)", dot: "var(--ink-3)" },
   primary: {
-    bg: "oklch(0.62 0.22 290 / 0.15)",
-    fg: "oklch(0.8 0.18 290)",
+    bg: "color-mix(in oklab, var(--primary) 22%, transparent)",
+    fg: "var(--primary-2)",
     dot: "var(--primary)",
   },
   accent: {

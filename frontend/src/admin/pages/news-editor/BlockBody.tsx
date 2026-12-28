@@ -18,6 +18,7 @@ function AutoGrow({
   style,
   minRows = 1,
   dataTestid,
+  label,
 }: Readonly<{
   value: string;
   onChange: (v: string) => void;
@@ -26,6 +27,7 @@ function AutoGrow({
   style?: React.CSSProperties;
   minRows?: number;
   dataTestid?: string;
+  label: string;
 }>) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -39,6 +41,7 @@ function AutoGrow({
       ref={ref}
       rows={minRows}
       value={value}
+      aria-label={label}
       onChange={(e) => onChange(e.target.value)}
       className={`w-full resize-none bg-transparent outline-none ${className ?? ""}`}
       placeholder={placeholder}
@@ -78,6 +81,7 @@ export default function BlockBody({
           className={`font-display leading-tight ${headingSizeClass(block.level)}`}
           style={{ letterSpacing: "-0.015em" }}
           dataTestid="block-heading"
+          label="Überschrift"
         />
       );
     case "lead":
@@ -90,6 +94,7 @@ export default function BlockBody({
           className="text-[17px] leading-[1.5]"
           style={{ color: "var(--ink-2)" }}
           dataTestid="block-lead"
+          label="Einleitung"
         />
       );
     case "paragraph":
@@ -101,6 +106,7 @@ export default function BlockBody({
           placeholder="Absatz…"
           className="text-[15px] leading-[1.65]"
           dataTestid="block-paragraph"
+          label="Absatz"
         />
       );
     case "quote":
@@ -116,9 +122,11 @@ export default function BlockBody({
             placeholder="Zitat…"
             className="font-display text-[22px] italic leading-[1.35]"
             dataTestid="block-quote-text"
+            label="Zitat"
           />
           <input
             value={block.attr}
+            aria-label="Attribution"
             onChange={(e) => onUpdate({ attr: e.target.value })}
             placeholder="Attribution (Name)…"
             className="mt-2 w-full bg-transparent font-mono text-[12px] outline-none"
@@ -133,13 +141,13 @@ export default function BlockBody({
         <div
           className="flex items-start gap-3 rounded-md p-4"
           style={{
-            background: "oklch(0.62 0.22 290 / 0.1)",
+            background: `color-mix(in oklab, ${toneVar} 10%, transparent)`,
             border: `1px solid ${toneVar}`,
           }}
         >
           <div
             className="w-1 shrink-0 self-stretch rounded-full"
-            style={{ background: toneVar, boxShadow: "0 0 8px var(--glow)" }}
+            style={{ background: toneVar }}
           />
           <AutoGrow
             value={block.text}
@@ -147,6 +155,7 @@ export default function BlockBody({
             placeholder="Hinweis…"
             className="flex-1 text-[13.5px] font-medium"
             dataTestid="block-callout"
+            label="Hinweis"
           />
         </div>
       );
@@ -196,6 +205,7 @@ export default function BlockBody({
           </div>
           <input
             value={block.caption}
+            aria-label="Bildunterschrift"
             onChange={(e) => onUpdate({ caption: e.target.value })}
             placeholder="Bildunterschrift…"
             className="mt-2 w-full bg-transparent text-[12.5px] italic outline-none"
@@ -204,6 +214,7 @@ export default function BlockBody({
           />
           <input
             value={block.credit}
+            aria-label="Bildnachweis"
             onChange={(e) => onUpdate({ credit: e.target.value })}
             placeholder="Bildnachweis…"
             className="mt-1 w-full bg-transparent font-mono text-[11px] outline-none"

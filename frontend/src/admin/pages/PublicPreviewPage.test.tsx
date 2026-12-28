@@ -106,6 +106,15 @@ describe("PublicPreviewPage", () => {
       expect(wrapper.style.width).toBe("390px");
     });
 
+    it("reloads the iframe when the reload button is clicked", async () => {
+      renderPage();
+      const first = await screen.findByTestId("preview-iframe");
+      fireEvent.click(screen.getByTestId("preview-reload"));
+      const second = screen.getByTestId("preview-iframe");
+      expect(second).not.toBe(first);
+      expect(second.getAttribute("src")).toBe("/");
+    });
+
     it("shows the URL bar with the active path appended to the club domain", async () => {
       renderPage();
       const bar = await screen.findByTestId("preview-url-bar");
