@@ -369,7 +369,7 @@ export default function TrainingPage() {
                           className="rounded-md border border-dashed px-3 py-3 text-[12px]"
                           style={{
                             borderColor: "var(--rule)",
-                            color: "var(--ink-4)",
+                            color: "var(--ink-3)",
                           }}
                         >
                           Keine Einträge.

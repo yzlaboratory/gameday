@@ -61,6 +61,28 @@ test.describe("Admin pages", () => {
     expect(tabs.status()).toBe(200);
   });
 
+  test("news list rows open the editor by click and keyboard", async ({
+    page,
+  }) => {
+    await page.goto("/admin/news");
+    const firstRow = page.getByRole("link", { name: /bearbeiten$/ }).first();
+    await expect(firstRow).toBeVisible();
+    await firstRow.click();
+    await expect(page).toHaveURL(/\/admin\/news\/\d+$/);
+
+    await page.goto("/admin/news");
+    const keyboardRow = page.getByRole("link", { name: /bearbeiten$/ }).first();
+    await keyboardRow.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/admin\/news\/\d+$/);
+
+    await page.goto("/admin/news");
+    const spaceRow = page.getByRole("link", { name: /bearbeiten$/ }).first();
+    await spaceRow.focus();
+    await page.keyboard.press("Space");
+    await expect(page).toHaveURL(/\/admin\/news\/\d+$/);
+  });
+
   test("media upload dialog uploads a new image", async ({ page }) => {
     await page.goto("/admin/media");
     const cells = page.locator("[data-testid^=media-cell-]");

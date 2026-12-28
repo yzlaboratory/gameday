@@ -120,6 +120,7 @@ function Grid({ items, selectedId, onSelect, onUpload }: Readonly<GridProps>) {
             type="button"
             onClick={() => onSelect(m)}
             data-testid={`media-cell-${m.id}`}
+            aria-label={`${displayName(m)} — ${m.kind ? KIND_LABEL[m.kind] : "Medium"}`}
             aria-pressed={active}
             className="group relative aspect-square overflow-hidden rounded-lg text-left transition"
             style={{

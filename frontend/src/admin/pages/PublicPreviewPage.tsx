@@ -226,7 +226,7 @@ export default function PublicPreviewPage() {
               }}
               data-testid="preview-url-bar"
             >
-              <span style={{ color: "var(--primary)" }}>https://</span>
+              <span style={{ color: "var(--primary-2)" }}>https://</span>
               {CLUB_DOMAIN}
               {displayPath === "/" ? "" : displayPath}
             </div>
@@ -277,8 +277,8 @@ export default function PublicPreviewPage() {
         </div>
 
         <p
-          className="mt-3 text-center text-[11.5px]"
-          style={{ color: "var(--ink-4)" }}
+          className="mt-3 text-center text-[12px]"
+          style={{ color: "var(--ink-3)" }}
         >
           Die Vorschau lädt jede Seite neu — Änderungen erscheinen sofort nach
           dem Speichern.

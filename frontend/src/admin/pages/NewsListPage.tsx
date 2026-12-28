@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import type { News, NewsStatus } from "../types";
 import { Button, Card, PageHeader, Pill } from "../ui";
@@ -242,9 +242,18 @@ export default function NewsListPage() {
           )}
           {!loading && visible.length > 0 && (
             visible.map((n) => (
-              <Link
+              <div
                 key={n.id}
-                to={`/admin/news/${n.id}`}
+                role="link"
+                tabIndex={0}
+                aria-label={`${n.title || "Meldung"} bearbeiten`}
+                onClick={() => nav(`/admin/news/${n.id}`)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    nav(`/admin/news/${n.id}`);
+                  }
+                }}
                 className="row-hover group grid cs-focus cursor-pointer"
                 style={{
                   gridTemplateColumns: ROW_COLS,
@@ -305,7 +314,7 @@ export default function NewsListPage() {
                         e.stopPropagation();
                         void hardDelete(n);
                       }}
-                      className="cs-focus opacity-0 group-hover:opacity-100 transition p-1 rounded"
+                      className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
                       style={{ color: "oklch(0.7 0.18 25)" }}
                     >
                       <Icons.Trash size={14} />
@@ -318,14 +327,14 @@ export default function NewsListPage() {
                         e.stopPropagation();
                         void softDelete(n);
                       }}
-                      className="cs-focus opacity-0 group-hover:opacity-100 transition p-1 rounded"
+                      className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
                       style={{ color: "var(--ink-3)" }}
                     >
                       <Icons.Trash size={14} />
                     </button>
                   )}
                 </div>
-              </Link>
+              </div>
             ))
           )}
         </Card>

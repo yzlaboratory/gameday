@@ -37,7 +37,7 @@ const STATUS_LABELS: Record<SponsorStatus, string> = {
   archived: "Archiviert",
 };
 
-const ROW_COLS = "52px 1fr 120px 120px 72px";
+const ROW_COLS = "52px 1fr 120px 120px 100px";
 
 const SEGMENT_COLORS = [
   "var(--primary)",
@@ -404,7 +404,7 @@ export default function SponsorListPage() {
                           e.stopPropagation();
                           void hardDelete(s);
                         }}
-                        className="cs-focus inline-flex h-8 w-8 items-center justify-center rounded-md"
+                        className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
                         style={{ color: "oklch(0.7 0.18 25)" }}
                       >
                         <Icons.Trash size={14} />
@@ -417,7 +417,7 @@ export default function SponsorListPage() {
                           e.stopPropagation();
                           void setStatus(s, "archived");
                         }}
-                        className="cs-focus inline-flex h-8 w-8 items-center justify-center rounded-md"
+                        className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
                         style={{ color: "var(--ink-3)" }}
                       >
                         <Icons.Trash size={14} />

@@ -23,7 +23,7 @@ interface KpiCardProps {
 }
 
 const TONE_VARS: Record<Tone, { color: string; glow: string }> = {
-  primary: { color: "var(--primary)", glow: "oklch(0.62 0.22 290 / 0.25)" },
+  primary: { color: "var(--primary)", glow: "oklch(0.55 0.17 262 / 0.25)" },
   accent: { color: "var(--accent)", glow: "oklch(0.72 0.19 25 / 0.22)" },
   warn: { color: "var(--warn)", glow: "oklch(0.78 0.16 85 / 0.18)" },
   tertiary: { color: "var(--tertiary)", glow: "oklch(0.58 0.22 330 / 0.22)" },

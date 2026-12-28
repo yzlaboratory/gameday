@@ -54,7 +54,7 @@ export function TodoCard({ items }: Readonly<TodoCardProps>) {
               </div>
               <span
                 className="flex shrink-0 items-center gap-1.5 text-[12.5px]"
-                style={{ color: "var(--primary)" }}
+                style={{ color: "var(--primary-2)" }}
               >
                 {t.action}
                 <Icons.Arrow size={12} />
