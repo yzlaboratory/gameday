@@ -35,7 +35,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="admin-shell flex min-h-screen items-center justify-center p-4">
+    <main className="admin-shell flex min-h-screen items-center justify-center p-4">
       <form
         onSubmit={onSubmit}
         className="cs-card w-full max-w-sm p-8 relative"
@@ -115,6 +115,6 @@ export default function LoginPage() {
           {submitting ? "Anmelden…" : "Anmelden"}
         </Button>
       </form>
-    </div>
+    </main>
   );
 }

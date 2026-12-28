@@ -34,12 +34,28 @@ test.describe("Homepage", () => {
     const news = page.locator(".news");
     await expect(socials.locator("h2")).toHaveText(/instagram/i);
     await expect(news.locator("h2")).toHaveText(/news/i);
-    await expect(news.locator(".newscardcontainer").first()).toBeVisible();
+    const cards = news.locator(".newscardcontainer");
+    await expect(cards.first()).toBeVisible();
+    await expect(cards).toHaveCount(6);
     const socialsBox = await socials.boundingBox();
     const newsBox = await news.boundingBox();
     expect(socialsBox).not.toBeNull();
     expect(newsBox).not.toBeNull();
     expect(newsBox!.y).toBeGreaterThanOrEqual(socialsBox!.y + socialsBox!.height);
+    const lastCard = await cards.nth(5).boundingBox();
+    const viewportCenter = (await page.evaluate(() => window.innerWidth)) / 2;
+    expect(lastCard).not.toBeNull();
+    expect(
+      Math.abs(lastCard!.x + lastCard!.width / 2 - viewportCenter),
+    ).toBeLessThan(2);
+  });
+
+  test("exposes a main landmark and keyboard skip link", async ({ page }) => {
+    await expect(page.locator("main#main-content")).toHaveCount(1);
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("link", { name: /zum inhalt springen/i }),
+    ).toBeFocused();
   });
 
   test("displays the Vorstand section", async ({ page }) => {
