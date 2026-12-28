@@ -5,6 +5,7 @@ import {
 } from "./instagram-token.ts";
 
 const INSTAGRAM_USER_ID = "17841429201354204";
+const GRAPH_API_BASE_URL = "https://graph.facebook.com/v22.0";
 const INSTAGRAM_FIELDS =
   "caption,comments_count,id,like_count,media_url,permalink,thumbnail_url,timestamp,username,media_type,media_product_type,children{media_url,media_type}";
 const ALLOWED_MEDIA_HOSTS = [
@@ -31,7 +32,7 @@ function isAuthError(response: InstagramListResponse): boolean {
 async function fetchMediaList(
   token: string,
 ): Promise<{ ok: boolean; body: InstagramListResponse }> {
-  const listUrl = `https://graph.instagram.com/v22.0/${INSTAGRAM_USER_ID}/media?access_token=${encodeURIComponent(token)}`;
+  const listUrl = `${GRAPH_API_BASE_URL}/${INSTAGRAM_USER_ID}/media?access_token=${encodeURIComponent(token)}`;
   const listRes = await fetch(listUrl);
   let body: InstagramListResponse = {};
   try {
@@ -154,7 +155,7 @@ export function createInstagramFeedLoader(
 
       const details = await Promise.all(
         listData.data.map(async (item) => {
-          const detailUrl = `https://graph.instagram.com/v22.0/${item.id}?fields=${INSTAGRAM_FIELDS}&access_token=${encodeURIComponent(token)}`;
+          const detailUrl = `${GRAPH_API_BASE_URL}/${item.id}?fields=${INSTAGRAM_FIELDS}&access_token=${encodeURIComponent(token)}`;
           const detailRes = await fetch(detailUrl);
           return detailRes.json();
         }),

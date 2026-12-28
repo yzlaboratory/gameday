@@ -47,11 +47,11 @@ npm run verify:fast    # Faster gate: typecheck + coverage diff
 - `backend/` — typed Express server (`server.ts`, `server/`), SQLite migrations, auth, media pipeline, FuPa and Instagram proxies, and backend unit tests (`tests/unit/`); compiled to `dist-server/` for production.
 - `scripts/` — E2E wrapper, coverage tooling, local demo seed and legacy backfill scripts, plus their tests (`scripts/tests/`).
 - `docs/adr/` — Architecture decision records.
-- `infrastructure/` — Terraform for the EC2 host, backups, and Instagram token refresh Lambda; see `infrastructure/RUNBOOK.md`.
+- `infrastructure/` — Terraform for the EC2 host, backups, and the Instagram token secret; see `infrastructure/RUNBOOK.md`.
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck and tests must pass, then GitHub Actions deploys to the EC2 instance via SSM (`/opt/gameday`, `docker compose up -d --build`). The Docker build compiles the SPA and server; production runs `node dist-server/server.js` in Docker Compose behind Traefik with Let's Encrypt. In production the app reads the rotating Instagram token from AWS Secrets Manager (`IG_TOKEN_SECRET_ID`, default `svthalexweiler/ig-access-token`), refreshed weekly by the Lambda; `.env` is a local-dev fallback excluded from Docker builds, and deploy injects no token.
+Pushing to `main` runs `.github/workflows/deploy.yml`: typecheck and tests must pass, then GitHub Actions deploys to the EC2 instance via SSM (`/opt/gameday`, `docker compose up -d --build`). The Docker build compiles the SPA and server; production runs `node dist-server/server.js` in Docker Compose behind Traefik with Let's Encrypt. In production the app reads the Instagram system user token from AWS Secrets Manager (`IG_TOKEN_SECRET_ID`, default `svthalexweiler/ig-access-token`); `.env` is a local-dev fallback excluded from Docker builds, and deploy injects no token.
 
 The separate `Coverage` workflow runs the full `npm run verify` on pushes and pull requests, publishes coverage summaries as artifacts, and runs a SonarQube Cloud scan on pushes and same-repository pull requests. The merged coverage report is written to `coverage/report/lcov.info` and imported via `sonar-project.properties`.
 

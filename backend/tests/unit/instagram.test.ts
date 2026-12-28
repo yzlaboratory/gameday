@@ -77,6 +77,17 @@ describe("GET /api/instagram", () => {
       `/api/instagram/media?url=${encodeURIComponent(childUrl)}`,
     );
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+      `https://graph.facebook.com/v22.0/17841429201354204/media?access_token=test-token`,
+    );
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain(
+      "https://graph.facebook.com/v22.0/1?fields=",
+    );
+    expect(
+      fetchMock.mock.calls.some((call) =>
+        String(call[0]).includes("graph.instagram.com"),
+      ),
+    ).toBe(false);
   });
 
   it("invalidates the token and retries once after an auth error", async () => {

@@ -21,16 +21,10 @@ variable "github_repo_id" {
 }
 
 variable "ig_access_token" {
-  description = "Bootstrap Instagram Graph API long-lived access token (rotated by the refresh Lambda)"
+  description = "Bootstrap Instagram Graph API system user access token stored in Secrets Manager"
   type        = string
   sensitive   = true
   default     = "placeholder"
-}
-
-variable "alert_email" {
-  description = "Optional email address subscribed to the ops alerts SNS topic (e.g. token refresh failures)"
-  type        = string
-  default     = ""
 }
 
 variable "app_ami_id" {

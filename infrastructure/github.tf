@@ -3,7 +3,7 @@
 #
 # Deploy flow under ADR 0008 is `aws ssm send-command` against the app EC2
 # instance — no S3 sync, no CloudFront invalidation. The role only needs the
-# SSM verbs plus a read on the token refresh Lambda for optional CI updates.
+# SSM verbs to trigger and observe deploys.
 # -----------------------------------------------------------------------------
 
 resource "aws_iam_openid_connect_provider" "github" {
@@ -59,13 +59,6 @@ resource "aws_iam_role_policy" "github_deploy" {
         Effect   = "Allow"
         Action   = "ec2:DescribeInstances"
         Resource = "*"
-      },
-      {
-        Effect = "Allow"
-        Action = [
-          "lambda:UpdateFunctionCode",
-        ]
-        Resource = aws_lambda_function.refresh.arn
       }
     ]
   })

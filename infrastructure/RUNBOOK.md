@@ -129,21 +129,24 @@ sudo -u ec2-user git clone git@github.com:yzlaboratory/gameday.git /opt/gameday
 
 ### 2.4 Runtime environment
 
-Production reads the rotating Instagram token from Secrets Manager: `docker-compose.yml` sets `IG_TOKEN_SECRET_ID` to `svthalexweiler/ig-access-token` by default, and the app's EC2 instance role has `secretsmanager:GetSecretValue` on that secret. The deploy workflow injects no token and no env file is baked into the image. `.env` is for local runs (`npm run serve`) only, where `IG_ACCESS_TOKEN` is the fallback, and is excluded from Docker builds by `.dockerignore`.
+Production reads the Instagram system user token from Secrets Manager: `docker-compose.yml` sets `IG_TOKEN_SECRET_ID` to `svthalexweiler/ig-access-token` by default, and the app's EC2 instance role has `secretsmanager:GetSecretValue` on that secret. The deploy workflow injects no token and no env file is baked into the image. `.env` is for local runs (`npm run serve`) only, where `IG_ACCESS_TOKEN` is the fallback, and is excluded from Docker builds by `.dockerignore`.
 
 If upgrading a host that still has `/opt/gameday/.runtime.env` or an old GitHub `IG_ACCESS_TOKEN` secret, remove them after confirming the app reads the secret above.
 
-### 2.4.1 Instagram token bootstrap and rotation
+### 2.4.1 Instagram system user token
 
-Generate a fresh long-lived token in the Meta App Dashboard (or via Business Login, valid ~60 days) and store it in Secrets Manager. The raw token is accepted; the refresh Lambda converts it to `{ "access_token": ..., "expires_at": ... }` on its next run:
+The app reads the club feed from `https://graph.facebook.com/v22.0` with a Meta Business system user token (no scheduled expiry) generated in Business Settings for the `gameday` system user and the Gameday Meta app. The token carries `instagram_basic`, `pages_read_engagement`, `ads_read`, `pages_show_list`, and `business_management`, and is assigned only to the club's Facebook Page and Instagram account. There is no refresh Lambda: the old `graph.instagram.com/refresh_access_token` flow only refreshed Instagram Login tokens and cannot refresh a system user token.
+
+Replace or bootstrap the token in Secrets Manager with:
 
 ```bash
 aws secretsmanager put-secret-value \
+  --region eu-central-1 \
   --secret-id svthalexweiler/ig-access-token \
-  --secret-string '{"access_token":"<fresh-long-lived-token>"}'
+  --secret-string '{"access_token":"<system-user-token>"}'
 ```
 
-The weekly EventBridge schedule refreshes the token and writes the new value back. The app caches the secret for 5 minutes and re-reads it immediately after an auth error, so a rotation is picked up without redeploying. If the Lambda fails, the `svthalexweiler-token-refresh-errors` CloudWatch alarm publishes to the `svthalexweiler-ops-alerts` SNS topic; set `alert_email` in Terraform and apply to subscribe an inbox. If the token has already expired or been invalidated, refresh returns error 190 and cannot recover it — put a fresh token into Secrets Manager manually.
+The app caches the secret for 5 minutes and re-reads it immediately after an auth error, so replacing the secret is picked up without redeploying. To generate a new token, open Meta Business Settings → Users → System users → `gameday` → Generate new token, pick the Gameday app, choose expiration Never, select the permissions above, and copy the value into Secrets Manager. If the token is revoked or invalidated, `/api/instagram` returns `[]` and the frontend shows its fallback link; generate a fresh token and replace the secret. A 60-day expiring token also works but must be replaced manually before it expires. Terraform manages only the secret; the retired refresh Lambda, scheduler, and alarm are no longer part of the stack.
 
 ### 2.5 Verify Traefik bind-mount targets
 
