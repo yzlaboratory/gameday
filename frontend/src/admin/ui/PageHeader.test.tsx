@@ -47,7 +47,7 @@ describe("PageHeader", () => {
     expect(getByTestId("em").textContent).toBe("Italics");
   });
 
-  it("applies the font-display class for the Newsreader wordmark", () => {
+  it("applies the font-display class for the heading", () => {
     const { getByRole } = render(<PageHeader title="x" />);
     expect(getByRole("heading", { level: 1 }).className).toContain("font-display");
   });

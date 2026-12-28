@@ -88,7 +88,7 @@ export default function BlockBody({
           minRows={2}
           placeholder="Einleitungstext…"
           className="text-[17px] leading-[1.5]"
-          style={{ color: "var(--ink-2)", fontFamily: "Newsreader, serif" }}
+          style={{ color: "var(--ink-2)" }}
           dataTestid="block-lead"
         />
       );
@@ -100,7 +100,6 @@ export default function BlockBody({
           minRows={2}
           placeholder="Absatz…"
           className="text-[15px] leading-[1.65]"
-          style={{ fontFamily: "Newsreader, serif" }}
           dataTestid="block-paragraph"
         />
       );

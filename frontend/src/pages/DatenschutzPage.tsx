@@ -217,7 +217,7 @@ const DATENSCHUTZ_HTML = `
 
         <h2 class="font-display">9. Schriftarten und TLS-Verschl&uuml;sselung</h2>
         <p>
-          Die verwendeten Schriftarten (Geist, Geist Mono und Newsreader)
+          Die verwendeten Schriftarten (Geist und Geist Mono)
           werden lokal auf unserem Server gespeichert und ausgeliefert. Eine
           Verbindung zu Google oder anderen Dritten findet dabei nicht statt.
         </p>

@@ -24,17 +24,25 @@
 
   --primary: oklch(0.55 0.17 262);
   --primary-2: oklch(0.76 0.12 255);
+  --primary-hover: oklch(0.49 0.17 262);
   --accent: oklch(0.72 0.19 25);
   --accent-2: oklch(0.78 0.19 25);
   --warn: oklch(0.78 0.16 85);
   --tertiary: oklch(0.58 0.22 330);
   --moss: oklch(0.68 0.18 250);
-  --glow: oklch(0.55 0.17 262 / 0.35);
+  --glow: oklch(0.55 0.17 262 / 0.3);
 
   background: var(--paper);
   color: var(--ink);
   font-family:
-    "Geist", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    "Geist",
+    "Geist Fallback",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
   font-feature-settings:
     "ss01",
@@ -44,54 +52,41 @@
 }
 
 .admin-shell .font-display {
-  font-family: "Newsreader", Georgia, serif;
-  font-feature-settings:
-    "liga",
-    "dlig";
-  letter-spacing: -0.01em;
+  font-family:
+    "Geist",
+    "Geist Fallback",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 .admin-shell .font-mono {
-  font-family: "Geist Mono", ui-monospace, monospace;
+  font-family: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
 }
 .admin-shell .font-ui {
   font-family:
     "Geist", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
-/* Ambient dark-UI glow behind content. Pointer-events none so nothing intercepts clicks. */
-.admin-shell::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.7;
-  z-index: 0;
-  background-image:
-    radial-gradient(
-      ellipse 800px 500px at 15% 0%,
-      oklch(0.45 0.2 290 / 0.18),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 900px 600px at 100% 100%,
-      oklch(0.5 0.18 25 / 0.1),
-      transparent 60%
-    );
+.admin-shell .section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
-/* Subtle noise grain for tactile depth. */
-.admin-shell::after {
+.admin-shell .section-eyebrow::before {
   content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.025;
-  z-index: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='1'/></svg>");
-  mix-blend-mode: overlay;
-}
-.admin-shell > * {
-  position: relative;
-  z-index: 1;
+  width: 22px;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 2px;
 }
 
 .admin-shell ::-webkit-scrollbar {
@@ -132,19 +127,13 @@
   border-left: 1px solid var(--rule);
 }
 
-/* Buttons. Primary gets the glow; ghost leans on borders. */
+/* Buttons. Primary mirrors the public-site button; ghost leans on borders. */
 .admin-shell .btn-primary {
   background: var(--primary);
   color: #fff;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.15) inset,
-    0 8px 24px -10px var(--glow);
 }
 .admin-shell .btn-primary:hover {
-  background: var(--primary-2);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.2) inset,
-    0 10px 30px -8px var(--glow);
+  background: var(--primary-hover);
 }
 .admin-shell .btn-primary:disabled {
   opacity: 0.5;
@@ -217,15 +206,17 @@
   box-shadow: 0 0 0 3px var(--glow);
 }
 
-/* Sidebar nav items. Active state uses a left rail + soft gradient. */
+/* Sidebar nav items mirror the public navigation pills. */
 .admin-shell .nav-item {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 40px;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--ink-2);
-  font-size: 13.5px;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
   position: relative;
   text-decoration: none;
@@ -239,24 +230,9 @@
   color: var(--ink);
 }
 .admin-shell .nav-item.active {
-  background: linear-gradient(
-    180deg,
-    oklch(0.62 0.22 290 / 0.15),
-    oklch(0.62 0.22 290 / 0.05)
-  );
+  background: var(--paper-3);
   color: var(--ink);
-  box-shadow: 0 0 0 1px var(--rule-2) inset;
-}
-.admin-shell .nav-item.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 2px;
-  background: var(--primary);
-  border-radius: 2px;
-  box-shadow: 0 0 12px var(--glow);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
 }
 .admin-shell .nav-item.active .nav-icon {
   color: var(--primary-2);
@@ -283,7 +259,7 @@
 .admin-shell .cs-card {
   background: var(--paper-2);
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 /* Row hover for dense tables. */

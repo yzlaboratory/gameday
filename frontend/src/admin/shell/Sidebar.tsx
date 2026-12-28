@@ -106,14 +106,14 @@ export default function Sidebar() {
           />
           <div className="min-w-0 flex-1 leading-tight">
             <div
-              className="font-display truncate text-[17px]"
-              style={{ letterSpacing: "-0.02em", color: "var(--ink)" }}
+              className="truncate text-[12px] font-semibold tracking-[0.04em]"
+              style={{ color: "var(--ink)" }}
               title={CLUB_NAME}
             >
               {CLUB_SHORT}
             </div>
             <div
-              className="truncate text-[11px]"
+              className="truncate text-[11px] tracking-[0.18em]"
               style={{ color: "var(--ink-3)" }}
             >
               {CLUB_DOMAIN}

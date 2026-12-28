@@ -18,19 +18,13 @@ export function PageHeader({
   return (
     <div className={`px-10 pt-10 pb-6 ${className}`.trim()}>
       {eyebrow && (
-        <div
-          className="caps text-[10.5px] mb-3"
-          style={{ color: "var(--accent)" }}
-        >
+        <div className="section-eyebrow caps mb-3 text-[12px] md:text-[13px]">
           {eyebrow}
         </div>
       )}
       <div className="flex items-start justify-between gap-8">
         <div className="min-w-0 flex-1 max-w-[640px]">
-          <h1
-            className="font-display text-[44px] leading-[1.05]"
-            style={{ letterSpacing: "-0.015em" }}
-          >
+          <h1 className="font-display text-[30px] leading-[1.1] md:text-[36px]">
             {title}
           </h1>
           {subtitle && (

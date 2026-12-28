@@ -6,7 +6,6 @@ import { Button } from "../ui";
 import logo from "../../assets/logo.svg";
 import { CLUB_NAME } from "../shell/club";
 import "../../styles/admin.css";
-import "../../styles/admin-fonts.css";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -45,7 +44,6 @@ export default function LoginPage() {
             src={logo}
             alt=""
             className="mb-4 w-16 h-16 rounded-lg"
-            style={{ boxShadow: "0 0 24px var(--glow)" }}
           />
           <div
             className="caps text-[10.5px]"
