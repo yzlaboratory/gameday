@@ -29,7 +29,7 @@ test.describe("Datenschutzerklaerung Page", () => {
       page.getByText("Sportverein Alemannia Thalexweiler e.V.").first(),
     ).toBeVisible();
     await expect(
-      page.getByText(/Amazon Web Services EMEA SARL/).first(),
+      page.getByText(/Hetzner Online GmbH/).first(),
     ).toBeAttached();
     await expect(
       page.getByText(/Unabh&auml;ngiges Datenschutzzentrum Saarland|Unabhängiges Datenschutzzentrum Saarland/).first(),
