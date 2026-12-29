@@ -163,7 +163,7 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 
 - `vitest.config.ts` defines two projects: `node` (`backend/tests`, `frontend/tests`, `scripts/tests`) and `browser` (React component tests colocated in `frontend/src`, real Chromium).
 - `npm run verify` runs typecheck (including server and tests), Vitest with coverage, Playwright e2e (rebuilding `dist` with sourcemaps and running the server through `tsx`), merges browser + node + server coverage with `scripts/merge-coverage.mjs`, and gates per-file coverage via `scripts/verify-coverage.mjs --tier=full`.
-- Coverage baselines are cached in `.git/last-good-coverage*.json` (local) and uploaded as GitHub artifacts by `.github/workflows/coverage.yml` (CI).
+- Per-file coverage baselines are cached in `.git/last-good-coverage*.json` (local) and enforced by the pre-push hook via `verify:fast`; CI's `Coverage` workflow runs `npm run verify` (coverage collection, artifacts) and relies on the SonarQube quality gate for new-code coverage.
 
 ### Deployment
 
