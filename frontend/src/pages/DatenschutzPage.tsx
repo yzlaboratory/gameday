@@ -54,12 +54,10 @@ const DATENSCHUTZ_HTML = `
 
         <h2 class="font-display">3. Hosting und Server-Logfiles</h2>
         <p>
-          Die Website wird bei der Amazon Web Services EMEA SARL, 38 Avenue
-          John F. Kennedy, L-1855 Luxemburg, betrieben. Die eingesetzte
-          Infrastruktur (EC2, EBS und S3) befindet sich in der AWS-Region
-          eu-central-1 (Frankfurt am Main). Mit Amazon Web Services besteht
-          ein Vertrag &uuml;ber Auftragsverarbeitung gem&auml;&szlig; Art. 28
-          DSGVO.
+          Die Website wird bei der Hetzner Online GmbH, Industriestr. 25, 91710
+          Gunzenhausen, Deutschland, auf einem Server am Standort N&uuml;rnberg
+          betrieben. Mit der Hetzner Online GmbH besteht ein Vertrag &uuml;ber
+          Auftragsverarbeitung gem&auml;&szlig; Art. 28 DSGVO.
         </p>
         <p>
           Beim Aufruf unserer Website werden durch den Webserver und die
@@ -233,11 +231,10 @@ const DATENSCHUTZ_HTML = `
           Soweit in dieser Erkl&auml;rung keine speziellere Frist genannt ist,
           speichern wir personenbezogene Daten nur so lange, wie es f&uuml;r den
           jeweiligen Zweck erforderlich ist oder gesetzliche Aufbewahrungspflichten
-          bestehen. Von der Website und der Datenbank werden w&ouml;chentliche
-          Sicherungskopien in einem verschl&uuml;sselten S3-Bucket in der
-          EU-Region erstellt und bis zu 84 Tage aufbewahrt; zus&auml;tzlich
-          werden t&auml;glich EBS-Snapshots mit einer Aufbewahrung von bis zu
-          7 Tagen angelegt. Gel&ouml;schte Daten k&ouml;nnen daher bis zum Ablauf
+          bestehen. Von der Website und der Datenbank werden regelm&auml;&szlig;ig
+          verschl&uuml;sselte Sicherungskopien in einem Cloudflare-R2-Bucket
+          (Cloudflare Germany GmbH) in der EU-Region erstellt und bis zu sechs
+          Monate aufbewahrt. Gel&ouml;schte Daten k&ouml;nnen daher bis zum Ablauf
           dieser Sicherungsfristen in Backups verbleiben.
         </p>
 

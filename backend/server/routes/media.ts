@@ -2,10 +2,11 @@ import express, { type Router } from "express";
 import multer from "multer";
 import sharp from "sharp";
 import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
 import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
-import { mediaRoot } from "../db.ts";
+import {
+  deleteMediaObjectDir,
+  writeMediaObject,
+} from "../media-store.ts";
 import { sanitizeSvg } from "../sanitize.ts";
 import type { Db, MediaRow } from "../types.ts";
 
@@ -59,10 +60,6 @@ function variantsFor(kind: MediaKind): VariantSpec[] {
   if (kind === "news") return NEWS_VARIANTS;
   if (kind === "sponsor") return SPONSOR_VARIANTS;
   return VORSTAND_VARIANTS;
-}
-
-async function ensureDir(dir: string): Promise<void> {
-  await fs.promises.mkdir(dir, { recursive: true });
 }
 
 function rowToMedia(row: MediaRow) {
@@ -168,44 +165,54 @@ export default function mediaRoutes(db: Db): Router {
       }
 
       const uuid = crypto.randomUUID();
-      const dir = path.join(mediaRoot(), KIND_DIRS[kind], uuid);
-      await ensureDir(dir);
+      const dirKey = `${KIND_DIRS[kind]}/${uuid}`;
 
       const variantsJson: Record<string, string> = {};
       let originalPath: string;
 
       if (file.mimetype === "image/svg+xml") {
         const sanitized = sanitizeSvg(file.buffer.toString("utf8"));
-        originalPath = path.join(dir, "original.svg");
-        await fs.promises.writeFile(originalPath, sanitized);
-        variantsJson.svg = `/media/${KIND_DIRS[kind]}/${uuid}/original.svg`;
+        const key = `${dirKey}/original.svg`;
+        originalPath = await writeMediaObject(
+          key,
+          Buffer.from(sanitized),
+          "image/svg+xml",
+        );
+        variantsJson.svg = `/media/${key}`;
       } else {
         const ext = "webp";
-        originalPath = path.join(dir, `original.${ext}`);
         const img = sharp(file.buffer, { failOn: "error" });
         const meta = await img.metadata();
         const makeVariant = async (variant: VariantSpec) => {
-          const outPath = path.join(dir, `${variant.key}.webp`);
-          await sharp(file.buffer)
+          const key = `${dirKey}/${variant.key}.webp`;
+          const output = await sharp(file.buffer)
             .resize({ width: variant.width, withoutEnlargement: true })
             .webp({ quality: 82 })
-            .toFile(outPath);
-          variantsJson[variant.key] =
-            `/media/${KIND_DIRS[kind]}/${uuid}/${variant.key}.webp`;
+            .toBuffer();
+          await writeMediaObject(key, output, "image/webp");
+          variantsJson[variant.key] = `/media/${key}`;
         };
         await Promise.all(variantsFor(kind).map(makeVariant));
         if (kind === "news") {
-          const fallback = path.join(dir, "fallback.jpg");
-          await sharp(file.buffer)
+          const fallbackKey = `${dirKey}/fallback.jpg`;
+          const fallback = await sharp(file.buffer)
             .resize({
               width: Math.min(meta.width || 1600, 1600),
               withoutEnlargement: true,
             })
             .jpeg({ quality: 82 })
-            .toFile(fallback);
-          variantsJson.fallbackJpg = `/media/news/${uuid}/fallback.jpg`;
+            .toBuffer();
+          await writeMediaObject(fallbackKey, fallback, "image/jpeg");
+          variantsJson.fallbackJpg = `/media/${fallbackKey}`;
         }
-        await sharp(file.buffer).webp({ quality: 90 }).toFile(originalPath);
+        const original = await sharp(file.buffer)
+          .webp({ quality: 90 })
+          .toBuffer();
+        originalPath = await writeMediaObject(
+          `${dirKey}/original.${ext}`,
+          original,
+          "image/webp",
+        );
       }
 
       const now = new Date().toISOString();
@@ -268,9 +275,8 @@ export default function mediaRoutes(db: Db): Router {
     }
 
     db.prepare("DELETE FROM media WHERE id = ?").run(id);
-    const dir = path.dirname(row.original_path || "");
     try {
-      await fs.promises.rm(dir, { recursive: true, force: true });
+      await deleteMediaObjectDir(row.original_path || "");
     } catch (err) {
       console.error("media file cleanup failed:", err);
     }

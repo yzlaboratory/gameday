@@ -22,6 +22,7 @@ import {
   type SitemapRow,
 } from "./server/site-meta.ts";
 import { openDb, dbPath, mediaRoot } from "./server/db.ts";
+import { readMediaObject, usingR2 } from "./server/media-store.ts";
 import { sweepExpiredSessions } from "./server/auth.ts";
 import { helmetMiddleware, sessionMiddleware } from "./server/middleware.ts";
 import analyticsRoutes from "./server/routes/analytics.ts";
@@ -57,6 +58,35 @@ app.use(express.json({ limit: "512kb" }));
 app.use(cookieParser());
 app.use(sessionMiddleware(db));
 
+app.use("/media", async (req, res, next) => {
+  if (!usingR2()) {
+    next();
+    return;
+  }
+  let key: string;
+  try {
+    key = decodeURIComponent(req.path).replace(/^\/+/, "");
+  } catch {
+    res.status(404).end();
+    return;
+  }
+  if (!key || key.includes("..")) {
+    res.status(404).end();
+    return;
+  }
+  try {
+    const object = await readMediaObject(key);
+    if (!object) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader("Content-Type", object.contentType);
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.end(object.body);
+  } catch (error) {
+    next(error);
+  }
+});
 app.use(
   "/media",
   express.static(mediaRoot(), {
