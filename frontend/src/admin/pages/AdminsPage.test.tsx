@@ -49,7 +49,7 @@ describe("AdminsPage", () => {
     fireEvent.click(screen.getByTestId("admins-copy-reset"));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(writeText.mock.calls[0][0]).toContain("/admin/reset?token=tok-123");
-    expect(screen.getByText("Kopiert")).toBeInTheDocument();
+    expect(await screen.findByText("Kopiert")).toBeInTheDocument();
   });
 
   it("reports clipboard failures without crashing", async () => {
