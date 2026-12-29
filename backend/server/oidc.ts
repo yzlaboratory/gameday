@@ -109,6 +109,33 @@ export async function authorizationUrl(): Promise<string | null> {
   return `${meta.authorization_endpoint}?${params.toString()}`;
 }
 
+export async function endSessionUrl(): Promise<string | null> {
+  const config = oidcConfig();
+  if (!config) return null;
+  try {
+    const meta = await discovery(config);
+    if (!meta.end_session_endpoint) return null;
+    const endSession = new URL(meta.end_session_endpoint);
+    if (
+      endSession.protocol !== "https:" ||
+      endSession.origin !== new URL(config.issuer).origin
+    ) {
+      return null;
+    }
+    const origin = new URL(config.redirectUri).origin;
+    const postLogoutPath =
+      process.env.YZ_AUTH_POST_LOGOUT_PATH?.trim() || "/admin/login";
+    endSession.searchParams.set("client_id", config.clientId);
+    endSession.searchParams.set(
+      "post_logout_redirect_uri",
+      `${origin}${postLogoutPath}`,
+    );
+    return endSession.toString();
+  } catch {
+    return null;
+  }
+}
+
 export interface OidcIdentity {
   email: string;
   subject: string;

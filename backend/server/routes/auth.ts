@@ -15,6 +15,7 @@ import {
 import {
   authorizationUrl,
   completeLogin,
+  endSessionUrl,
   oidcConfigured,
   oidcSignupUrl,
 } from "../oidc.ts";
@@ -188,12 +189,18 @@ export default function authRoutes(db: Db): Router {
     });
   });
 
-  router.post("/logout", requireAuth, requireCsrf, (req, res) => {
-    destroySession(db, req.session!.id);
-    res.clearCookie(SESSION_COOKIE, cookieOptions(0));
-    res.clearCookie(CSRF_COOKIE, csrfCookieOptions(0));
-    res.json({ ok: true });
-  });
+  router.post(
+    "/logout",
+    requireAuth,
+    requireCsrf,
+    async (req, res) => {
+      destroySession(db, req.session!.id);
+      res.clearCookie(SESSION_COOKIE, cookieOptions(0));
+      res.clearCookie(CSRF_COOKIE, csrfCookieOptions(0));
+      const redirectUrl = await endSessionUrl();
+      res.json({ ok: true, redirectUrl });
+    },
+  );
 
   router.get("/me", (req, res) => {
     if (!req.session || !req.admin) {
