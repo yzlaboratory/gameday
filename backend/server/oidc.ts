@@ -11,6 +11,7 @@ interface OidcConfig {
 interface Discovery {
   authorization_endpoint: string;
   token_endpoint: string;
+  userinfo_endpoint: string;
   jwks_uri: string;
   issuer: string;
   end_session_endpoint?: string;
@@ -152,7 +153,10 @@ export async function completeLogin(
     }),
   });
   if (!response.ok) return null;
-  const tokens = (await response.json()) as { id_token?: string };
+  const tokens = (await response.json()) as {
+    id_token?: string;
+    access_token?: string;
+  };
   if (!tokens.id_token) return null;
   const jwks = createRemoteJWKSet(new URL(meta.jwks_uri));
   const { payload } = await jwtVerify(tokens.id_token, jwks, {
@@ -160,9 +164,34 @@ export async function completeLogin(
     audience: config.clientId,
   });
   if (payload.nonce !== entry.nonce) return null;
-  if (payload.email_verified !== true) return null;
-  if (typeof payload.email !== "string" || typeof payload.sub !== "string") {
+  if (typeof payload.sub !== "string") return null;
+
+  if (typeof payload.email === "string") {
+    if (payload.email_verified !== true) return null;
+    return { email: payload.email.toLowerCase(), subject: payload.sub };
+  }
+
+  if (!tokens.access_token) return null;
+  const userInfoUrl = new URL(meta.userinfo_endpoint);
+  if (
+    userInfoUrl.protocol !== "https:" ||
+    userInfoUrl.origin !== issuerUrl.origin
+  ) {
     return null;
   }
-  return { email: payload.email.toLowerCase(), subject: payload.sub };
+  const infoResponse = await fetch(userInfoUrl, {
+    headers: {
+      authorization: `Bearer ${tokens.access_token}`,
+      accept: "application/json",
+    },
+  });
+  if (!infoResponse.ok) return null;
+  const info = (await infoResponse.json()) as {
+    sub?: string;
+    email?: unknown;
+    email_verified?: unknown;
+  };
+  if (info.sub !== payload.sub || info.email_verified !== true) return null;
+  if (typeof info.email !== "string") return null;
+  return { email: info.email.toLowerCase(), subject: payload.sub };
 }

@@ -40,6 +40,7 @@ function discoveryResponse() {
       issuer: ISSUER,
       authorization_endpoint: `${ISSUER}/auth`,
       token_endpoint: `${ISSUER}/token`,
+      userinfo_endpoint: `${ISSUER}/me`,
       jwks_uri: `${ISSUER}/jwks`,
     }),
     { status: 200, headers: { "content-type": "application/json" } },
@@ -78,8 +79,6 @@ describe("oidc authorization + callback", () => {
         const nonce = body.get("code_verifier");
         expect(nonce).toBeTruthy();
         const token = await new SignJWT({
-          email: "Admin@Example.org",
-          email_verified: true,
           nonce: (globalThis as { __lastNonce?: string }).__lastNonce,
         })
           .setProtectedHeader({ alg: "RS256", kid: "test-key" })
@@ -88,9 +87,23 @@ describe("oidc authorization + callback", () => {
           .setAudience(CLIENT_ID)
           .setExpirationTime("5m")
           .sign(privateKey);
-        return new Response(JSON.stringify({ id_token: token }), {
-          status: 200,
+        return new Response(
+          JSON.stringify({ id_token: token, access_token: "access-token" }),
+          { status: 200 },
+        );
+      }
+      if (url.endsWith("/me")) {
+        expect(init?.headers).toMatchObject({
+          authorization: "Bearer access-token",
         });
+        return new Response(
+          JSON.stringify({
+            sub: "subject-1",
+            email: "Admin@Example.org",
+            email_verified: true,
+          }),
+          { status: 200 },
+        );
       }
       throw new Error(`unexpected fetch ${url}`);
     });
