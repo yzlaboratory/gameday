@@ -157,7 +157,7 @@ export default function authRoutes(db: Db): Router {
     "/logout",
     requireAuth,
     requireCsrf,
-    async (req, res) => {
+    (req, res) => {
       destroySession(db, req.session!.id);
       res.clearCookie(SESSION_COOKIE, cookieOptions(0));
       res.clearCookie(CSRF_COOKIE, csrfCookieOptions(0));

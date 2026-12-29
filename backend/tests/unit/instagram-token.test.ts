@@ -18,20 +18,20 @@ describe("parseInstagramToken", () => {
 });
 
 describe("getInstagramToken", () => {
-  it("uses IG_ACCESS_TOKEN when configured", async () => {
-    await expect(
+  it("uses IG_ACCESS_TOKEN when configured", () => {
+    expect(
       getInstagramToken({ env: { IG_ACCESS_TOKEN: "env-token" } }),
-    ).resolves.toBe("env-token");
-    await expect(
+    ).toBe("env-token");
+    expect(
       getInstagramToken({ env: { IG_ACCESS_TOKEN: "placeholder" } }),
-    ).resolves.toBeNull();
-    await expect(getInstagramToken({ env: {} })).resolves.toBeNull();
+    ).toBeNull();
+    expect(getInstagramToken({ env: {} })).toBeNull();
   });
 
-  it("keeps serving the token after cache invalidation", async () => {
+  it("keeps serving the token after cache invalidation", () => {
     const options = { env: { IG_ACCESS_TOKEN: "env-token" } };
-    await expect(getInstagramToken(options)).resolves.toBe("env-token");
+    expect(getInstagramToken(options)).toBe("env-token");
     invalidateInstagramTokenCache();
-    await expect(getInstagramToken(options)).resolves.toBe("env-token");
+    expect(getInstagramToken(options)).toBe("env-token");
   });
 });

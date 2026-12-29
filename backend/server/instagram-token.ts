@@ -24,8 +24,8 @@ export function invalidateInstagramTokenCache(): void {
   return undefined;
 }
 
-export async function getInstagramToken(
+export function getInstagramToken(
   options: InstagramTokenOptions = {},
-): Promise<string | null> {
+): string | null {
   return envToken(options.env ?? process.env);
 }

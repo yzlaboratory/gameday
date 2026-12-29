@@ -21,7 +21,7 @@ interface InstagramListResponse {
 }
 
 interface InstagramRouteOptions {
-  getToken?: () => Promise<string | null>;
+  getToken?: () => string | null | Promise<string | null>;
   invalidateToken?: () => void;
 }
 
