@@ -229,7 +229,7 @@ export default function MediaListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [view, setView] = useState<"grid" | "list">("grid");
+  const [view, setView] = useState<"grid" | "list">("list");
   const [kind, setKind] = useState<KindFilter>("all");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Media | null>(null);
@@ -286,8 +286,7 @@ export default function MediaListPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Inhalte · Mediathek"
-        title="Bilder & Logos."
+        title="Mediathek"
         subtitle="Zentrale Ablage für alle Medien. Einmal hochladen, in News, Sponsoren und Vorstand wiederverwenden."
         right={
           <Button
@@ -349,7 +348,7 @@ export default function MediaListPage() {
               border: "1px solid var(--rule)",
             }}
           >
-            {(["grid", "list"] as const).map((k) => (
+            {(["list", "grid"] as const).map((k) => (
               <button
                 key={k}
                 type="button"

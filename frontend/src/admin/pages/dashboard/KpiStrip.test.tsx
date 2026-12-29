@@ -4,7 +4,7 @@ import { KpiStrip } from "./KpiStrip";
 
 const baseProps = {
   news: { published: 12, drafts: 2, scheduled: 1, withdrawn: 0 },
-  sponsors: { active: 8, paused: 1, archived: 3 },
+  sponsors: { active: 8, archived: 3 },
   vorstand: { active: 7, withoutPortrait: 1 },
   views: {
     start: 40,
@@ -26,7 +26,7 @@ describe("KpiStrip", () => {
 
   it.each([
     ["Meldungen", "12", "+1 geplant · 2 Entwürfe"],
-    ["Aktive Sponsoren", "8", "1 pausiert · 3 archiviert"],
+    ["Aktive Sponsoren", "8", "3 archiviert"],
     ["Vorstandsmitglieder", "7", "1 ohne Portrait"],
   ])("shows the %s count and composed subline", (label, value, sub) => {
     const { getByText } = render(<KpiStrip {...baseProps} />);
@@ -62,7 +62,7 @@ describe("KpiStrip", () => {
     const { getAllByText, getByText } = render(
       <KpiStrip
         news={{ published: 0, drafts: 0, scheduled: 0, withdrawn: 0 }}
-        sponsors={{ active: 0, paused: 0, archived: 0 }}
+        sponsors={{ active: 0, archived: 0 }}
         vorstand={{ active: 0, withoutPortrait: 0 }}
       />,
     );

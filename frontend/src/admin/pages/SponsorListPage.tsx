@@ -16,7 +16,6 @@ interface FilterSpec {
 const FILTERS: FilterSpec[] = [
   { key: "all", label: "Alle", query: "", status: null },
   { key: "active", label: "Aktiv", query: "?status=active", status: "active" },
-  { key: "paused", label: "Pausiert", query: "?status=paused", status: "paused" },
   {
     key: "archived",
     label: "Archiviert",
@@ -27,24 +26,15 @@ const FILTERS: FilterSpec[] = [
 
 const STATUS_TONES: Record<SponsorStatus, PillTone> = {
   active: "primary",
-  paused: "warn",
   archived: "mute",
 };
 
 const STATUS_LABELS: Record<SponsorStatus, string> = {
   active: "Aktiv",
-  paused: "Pausiert",
   archived: "Archiviert",
 };
 
-const ROW_COLS = "52px 1fr 120px 120px 100px";
-
-const SEGMENT_COLORS = [
-  "var(--primary)",
-  "var(--accent)",
-  "var(--warn)",
-  "var(--moss)",
-];
+const ROW_COLS = "52px 1fr 120px 120px 190px";
 
 function WeightBar({ sponsors }: Readonly<{ sponsors: Sponsor[] }>) {
   const active = sponsors.filter((s) => s.status === "active");
@@ -63,36 +53,64 @@ function WeightBar({ sponsors }: Readonly<{ sponsors: Sponsor[] }>) {
       </div>
     );
   }
+  const colors = [
+    "oklch(0.55 0.17 262)",
+    "oklch(0.63 0.16 252)",
+    "oklch(0.71 0.13 245)",
+    "oklch(0.47 0.15 268)",
+    "oklch(0.59 0.14 238)",
+  ];
   return (
-    <div
-      className="h-10 rounded-md overflow-hidden flex items-stretch"
-      style={{ border: "1px solid var(--rule)" }}
-      role="img"
-      aria-label="Gewichtete Verteilung der aktiven Sponsoren"
-    >
-      {active.map((s, i) => {
-        const pct = (s.weight / total) * 100;
-        const color = SEGMENT_COLORS[i % SEGMENT_COLORS.length];
-        return (
-          <div
-            key={s.id}
-            title={`${s.name} — Gewicht ${s.weight}`}
-            style={{
-              width: `${pct}%`,
-              background: `color-mix(in oklab, ${color} 70%, var(--paper-3))`,
-              borderRight: "1px solid var(--paper-2)",
-              color: "#fff",
-            }}
-            className="flex items-center px-2 overflow-hidden"
-          >
-            {pct > 6 && (
-              <span className="text-[11px] font-medium truncate">
+    <div>
+      <div
+        className="h-10 rounded-md overflow-hidden flex items-stretch"
+        style={{ border: "1px solid var(--rule)" }}
+        role="img"
+        aria-label="Gewichtete Verteilung der aktiven Sponsoren"
+      >
+        {active.map((s, i) => {
+          const pct = (s.weight / total) * 100;
+          return (
+            <div
+              key={s.id}
+              title={`${s.name} — Gewicht ${s.weight}`}
+              style={{
+                width: `${pct}%`,
+                background: colors[i % colors.length],
+                borderRight: "1px solid var(--paper-2)",
+                color: "#fff",
+              }}
+              className="flex min-w-0 items-center overflow-hidden px-1.5"
+            >
+              <span className="truncate text-[11px] font-medium">
                 {s.name}
               </span>
-            )}
-          </div>
-        );
-      })}
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px]">
+        {active.map((s, i) => {
+          const pct = (s.weight / total) * 100;
+          return (
+            <span
+              key={s.id}
+              className="inline-flex items-center gap-1.5"
+              style={{ color: "var(--ink-2)" }}
+            >
+              <span
+                aria-hidden
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ background: colors[i % colors.length] }}
+              />
+              <span>{s.name}</span>
+              <span className="font-mono" style={{ color: "var(--ink-3)" }}>
+                {Math.round(pct)}%
+              </span>
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -131,7 +149,6 @@ export default function SponsorListPage() {
       setCounts({
         all: all.length,
         active: all.filter((s) => s.status === "active").length,
-        paused: all.filter((s) => s.status === "paused").length,
         archived: all.filter((s) => s.status === "archived").length,
       });
     } catch {
@@ -155,8 +172,7 @@ export default function SponsorListPage() {
       await api.patch(`/api/sponsors/${s.id}`, { status });
       await load(filter);
       await loadAll();
-      if (status === "paused") notify("Sponsor pausiert");
-      else if (status === "active") notify("Sponsor aktiviert");
+      if (status === "active") notify("Sponsor aktiviert");
       else notify("Sponsor archiviert");
     } catch (e) {
       notify(
@@ -197,9 +213,7 @@ export default function SponsorListPage() {
 
   return (
     <div>
-      <PageHeader
-        eyebrow="Partner"
-        title="Sponsoren"
+      <PageHeader title="Sponsoren"
         subtitle="Partner, Gewichtung und Zeitraum der Einblendung."
         right={
           <Button
@@ -258,7 +272,7 @@ export default function SponsorListPage() {
 
         <Card padded={false} className="overflow-hidden">
           <div className="overflow-x-auto">
-            <div className="min-w-[720px]">
+            <div className="min-w-[760px]">
           <div
             className="flex items-center gap-2 p-3 rule-b flex-wrap"
             style={{ minHeight: 56 }}
@@ -415,54 +429,7 @@ export default function SponsorListPage() {
                     </Pill>
                   </div>
                   <div className="px-4 py-3 flex items-center justify-end gap-1">
-                    {s.status === "active" && (
-                      <button
-                        type="button"
-                        aria-label="Pausieren"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void setStatus(s, "paused");
-                        }}
-                        className="cs-focus inline-flex h-8 items-center rounded-md px-2.5 text-[12px]"
-                        style={{
-                          color: "var(--ink-2)",
-                          background: "var(--paper-3)",
-                        }}
-                      >
-                        Pause
-                      </button>
-                    )}
-                    {s.status === "paused" && (
-                      <button
-                        type="button"
-                        aria-label="Aktivieren"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          void setStatus(s, "active");
-                        }}
-                        className="cs-focus inline-flex h-8 items-center rounded-md px-2.5 text-[12px]"
-                        style={{
-                          color: "var(--ink-2)",
-                          background: "var(--paper-3)",
-                        }}
-                      >
-                        Aktiv
-                      </button>
-                    )}
-                    {s.status === "archived" ? (
-                      <button
-                        type="button"
-                        aria-label="Endgültig löschen"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setPendingDelete(s);
-                        }}
-                        className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
-                        style={{ color: "oklch(0.7 0.18 25)" }}
-                      >
-                        <Icons.Trash size={14} />
-                      </button>
-                    ) : (
+                    {s.status === "active" ? (
                       <button
                         type="button"
                         aria-label="Archivieren"
@@ -470,11 +437,44 @@ export default function SponsorListPage() {
                           e.stopPropagation();
                           void setStatus(s, "archived");
                         }}
-                        className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
-                        style={{ color: "var(--ink-3)" }}
+                        className="cs-focus inline-flex h-8 items-center rounded-md px-2.5 text-[12px]"
+                        style={{
+                          color: "var(--ink-2)",
+                          background: "var(--paper-3)",
+                        }}
                       >
-                        <Icons.Trash size={14} />
+                        Archivieren
                       </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          aria-label="Reaktivieren"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void setStatus(s, "active");
+                          }}
+                          className="cs-focus inline-flex h-8 items-center rounded-md px-2.5 text-[12px]"
+                          style={{
+                            color: "var(--ink-2)",
+                            background: "var(--paper-3)",
+                          }}
+                        >
+                          Reaktivieren
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Endgültig löschen"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPendingDelete(s);
+                          }}
+                          className="cs-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                          style={{ color: "oklch(0.7 0.18 25)" }}
+                        >
+                          <Icons.Trash size={14} />
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
@@ -491,7 +491,6 @@ export default function SponsorListPage() {
           description={`„${pendingDelete.name}“ wird dauerhaft gelöscht.`}
           confirmLabel="Löschen"
           busy={deleting}
-          requireText={pendingDelete.name}
           onConfirm={confirmDelete}
           onClose={() => setPendingDelete(null)}
         />

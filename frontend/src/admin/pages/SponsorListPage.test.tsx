@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import SponsorListPage from "./SponsorListPage";
 import { api } from "../api";
@@ -66,31 +66,44 @@ describe("SponsorListPage", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("pauses an active sponsor through the API", async () => {
+  it("archives an active sponsor through the API", async () => {
     const patch = vi.spyOn(api, "patch").mockResolvedValue(undefined as never);
     renderPage();
-    await waitFor(() => screen.getByRole("button", { name: "Pausieren" }));
-    fireEvent.click(screen.getByRole("button", { name: "Pausieren" }));
+    await waitFor(() => screen.getByRole("button", { name: "Archivieren" }));
+    fireEvent.click(screen.getByRole("button", { name: "Archivieren" }));
     await waitFor(() =>
-      expect(patch).toHaveBeenCalledWith("/api/sponsors/1", { status: "paused" }),
+      expect(patch).toHaveBeenCalledWith("/api/sponsors/1", {
+        status: "archived",
+      }),
     );
   });
 
-  it("requires typing the sponsor name before hard delete", async () => {
+  it("reactivates an archived sponsor through the API", async () => {
+    const patch = vi.spyOn(api, "patch").mockResolvedValue(undefined as never);
+    renderPage();
+    await waitFor(() => screen.getByRole("button", { name: "Reaktivieren" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reaktivieren" }));
+    await waitFor(() =>
+      expect(patch).toHaveBeenCalledWith("/api/sponsors/2", { status: "active" }),
+    );
+  });
+
+  it("does not offer a paused filter or pause action", async () => {
+    renderPage();
+    await waitFor(() => screen.getByRole("link", { name: "Allianz bearbeiten" }));
+    expect(screen.queryByRole("button", { name: /Pausiert/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pausieren" })).toBeNull();
+  });
+
+  it("deletes an archived sponsor after centered confirmation", async () => {
     const del = vi.spyOn(api, "delete").mockResolvedValue(undefined as never);
     renderPage();
     await waitFor(() =>
       screen.getByRole("button", { name: "Endgültig löschen" }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Endgültig löschen" }));
-    expect(screen.getByText("Sponsor löschen")).toBeInTheDocument();
-    const confirm = screen.getByRole("button", { name: "Löschen" }) as HTMLButtonElement;
-    expect(confirm.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText("Bestätigungstext"), {
-      target: { value: "Alt GmbH" },
-    });
-    expect(confirm.disabled).toBe(false);
-    fireEvent.click(confirm);
+    const dialog = screen.getByText("Sponsor löschen").closest("dialog") as HTMLElement;
+    fireEvent.click(within(dialog).getByRole("button", { name: "Löschen" }));
     await waitFor(() =>
       expect(del).toHaveBeenCalledWith("/api/sponsors/2"),
     );

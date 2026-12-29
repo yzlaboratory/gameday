@@ -97,7 +97,7 @@ beforeEach(() => {
           activeUntil: "2026-04-30T00:00:00Z",
           name: "Expiring",
         }),
-        s({ id: 3, status: "paused" }),
+        s({ id: 3, status: "archived" }),
         s({ id: 4, status: "archived" }),
       ] as unknown as object;
     }
@@ -172,30 +172,19 @@ describe("DashboardPage", () => {
     expect(values).toEqual(["2", "100", "2", "3"]);
   });
 
-  it("shows the recent-news section heading and at least one row", async () => {
-    const { getByText, container } = renderPage();
-    await waitFor(() => {
-      expect(getByText("Zuletzt geändert")).toBeTruthy();
-      expect(container.textContent).toContain("Live a");
-    });
-  });
-
-  it("shows the to-do section with derived items", async () => {
-    const { getByText, getAllByText } = renderPage();
-    await waitFor(() => {
-      expect(getByText("4 Dinge warten auf dich")).toBeTruthy();
-      expect(getAllByText("Stale draft").length).toBeGreaterThanOrEqual(1);
-      expect(getByText("Expiring")).toBeTruthy();
-      expect(getByText(/Portrait für Ohne Foto fehlt/)).toBeTruthy();
-    });
-  });
-
-  it("renders the activity feed with merged items", async () => {
-    const { getByText, container } = renderPage();
+  it("renders a single merged activity feed without the old todo card", async () => {
+    const { getByText, queryByText, container } = renderPage();
     await waitFor(() => {
       expect(getByText("Aktivität")).toBeTruthy();
       expect(container.textContent).toContain("Live a");
     });
+    expect(queryByText("Zuletzt geändert")).toBeNull();
+    expect(queryByText("Offene Aufgaben")).toBeNull();
+  });
+
+  it("does not render the dashboard quick-create button", () => {
+    const { queryByRole } = renderPage();
+    expect(queryByRole("button", { name: "Neue Meldung" })).toBeNull();
   });
 
   it("keeps the dashboard usable when only the analytics endpoint fails", async () => {

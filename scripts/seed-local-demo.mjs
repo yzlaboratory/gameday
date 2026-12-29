@@ -35,7 +35,7 @@ function copyImage(srcRel, kind, ext) {
   const src = path.join(REPO, srcRel);
   if (!fs.existsSync(src)) throw new Error(`missing asset: ${src}`);
   const uuid = randomUUID();
-  const dir = path.join(MEDIA_ROOT, kind, uuid);
+  const dir = path.join(MEDIA_ROOT, mediaDirSegment(kind), uuid);
   fs.mkdirSync(dir, { recursive: true });
   const filename = `original.${ext}`;
   fs.copyFileSync(src, path.join(dir, filename));

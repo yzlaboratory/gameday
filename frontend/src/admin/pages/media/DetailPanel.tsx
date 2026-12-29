@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../../api";
 import type { Media } from "../../types";
-import { Button, Card, useToast } from "../../ui";
+import { Button, Card, ConfirmDialog, useToast } from "../../ui";
 import * as Icons from "../../ui/Icons";
 import {
   KIND_LABEL,
@@ -108,6 +108,7 @@ export function DetailPanel({ selected, onDeleted }: Readonly<Props>) {
       await api.delete(`/api/media/${selected.id}`);
       onDeleted(selected.id);
       notify("Medium gelöscht");
+      setConfirming(false);
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         const raw = e.data.references;
@@ -176,15 +177,15 @@ export function DetailPanel({ selected, onDeleted }: Readonly<Props>) {
         <div
           className="mt-4 rounded-md p-3 text-[12px]"
           style={{
-            background: "oklch(0.78 0.16 85 / 0.08)",
-            border: "1px solid oklch(0.78 0.16 85 / 0.4)",
+            background: "color-mix(in oklab, var(--primary) 10%, transparent)",
+            border: "1px solid color-mix(in oklab, var(--primary) 40%, transparent)",
             color: "var(--ink-2)",
           }}
           data-testid="media-detail-refs"
         >
           <div
             className="caps mb-1 text-[10px]"
-            style={{ color: "var(--warn)" }}
+            style={{ color: "var(--primary-2)" }}
           >
             Noch in Verwendung
           </div>
@@ -222,40 +223,27 @@ export function DetailPanel({ selected, onDeleted }: Readonly<Props>) {
         >
           {copied ? "Kopiert" : "Link kopieren"}
         </Button>
-        {!confirming ? (
-          <Button
-            kind="ghost"
-            size="sm"
-            onClick={() => setConfirming(true)}
-            leading={<Icons.Trash size={12} />}
-            data-testid="media-detail-delete"
-            className="ml-auto"
-          >
-            Löschen
-          </Button>
-        ) : (
-          <div className="ml-auto flex gap-2">
-            <Button
-              kind="ghost"
-              size="sm"
-              onClick={() => setConfirming(false)}
-              disabled={busy}
-              data-testid="media-detail-delete-cancel"
-            >
-              Abbrechen
-            </Button>
-            <Button
-              kind="primary"
-              size="sm"
-              onClick={onConfirmDelete}
-              disabled={busy}
-              data-testid="media-detail-delete-confirm"
-            >
-              {busy ? "Lösche…" : "Ja, löschen"}
-            </Button>
-          </div>
-        )}
+        <Button
+          kind="ghost"
+          size="sm"
+          onClick={() => setConfirming(true)}
+          leading={<Icons.Trash size={12} />}
+          data-testid="media-detail-delete"
+          className="ml-auto"
+        >
+          Löschen
+        </Button>
       </div>
+      {confirming && (
+        <ConfirmDialog
+          title="Medium löschen"
+          description={`„${displayName(selected)}“ wird dauerhaft gelöscht.`}
+          confirmLabel="Löschen"
+          busy={busy}
+          onConfirm={onConfirmDelete}
+          onClose={() => setConfirming(false)}
+        />
+      )}
     </Card>
   );
 }

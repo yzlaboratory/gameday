@@ -97,12 +97,12 @@ function SortableCard(
           <Icons.Drag size={14} />
         </button>
       </div>
-      <div className="p-4 flex flex-col gap-2 flex-1">
+      <div className="p-3 flex flex-col gap-1.5 flex-1">
         <div className="caps text-[11px]" style={{ color: "var(--ink-3)" }}>
           {member.role}
         </div>
         <div
-          className="font-display text-[18px] leading-tight"
+          className="font-display text-[16px] leading-tight"
           style={{ color: "var(--ink)", textWrap: "balance" }}
         >
           {member.name}
@@ -120,7 +120,7 @@ function SortableCard(
         >
           {member.phone || "Keine Telefonnummer"}
         </div>
-        <div className="mt-2 flex">
+        <div className="mt-1.5 flex">
           <Button kind="ghost" size="sm" onClick={onEdit}>
             Bearbeiten
           </Button>
@@ -221,9 +221,7 @@ export default function VorstandPage() {
 
   return (
     <div>
-      <PageHeader
-        eyebrow="Organisation"
-        title="Vorstand"
+      <PageHeader title="Vorstand"
         subtitle="Positionen, Reihenfolge und Kontaktdaten des Vereinsvorstands."
         right={
           <Button
@@ -278,7 +276,7 @@ export default function VorstandPage() {
                   items={all.map((m) => m.id)}
                   strategy={rectSortingStrategy}
                 >
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
                     {all.map((m) => (
                       <SortableCard
                         key={m.id}
@@ -322,7 +320,6 @@ function VorstandDialog(
   const [role, setRole] = useState(initial?.role ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
   const [phone, setPhone] = useState(initial?.phone ?? "");
-  const [notes, setNotes] = useState(initial?.notes ?? "");
   const [portrait, setPortrait] = useState<Media | null>(
     initial?.portrait ?? null,
   );
@@ -338,7 +335,6 @@ function VorstandDialog(
       email: email || null,
       phone: phone || null,
       portraitMediaId: portrait?.id ?? null,
-      notes: notes || null,
     };
     try {
       if (initial) await api.patch(`/api/vorstand/${initial.id}`, payload);
@@ -417,20 +413,6 @@ function VorstandDialog(
             <input
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="cs-input"
-            />
-          </label>
-          <label className="block">
-            <span
-              className="mb-1 block text-[11px] caps"
-              style={{ color: "var(--ink-3)" }}
-            >
-              Interne Notizen
-            </span>
-            <textarea
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
               className="cs-input"
             />
           </label>

@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import type { News, Sponsor, Vorstand } from "../types";
 import { Button, PageHeader } from "../ui";
-import * as Icons from "../ui/Icons";
 import { ActivityCard } from "./dashboard/ActivityCard";
 import { mergeActivity } from "./dashboard/activity";
-import { formatLongDate } from "./dashboard/format";
 import { KpiStrip } from "./dashboard/KpiStrip";
 import {
   newsKpi,
@@ -17,9 +14,6 @@ import {
   type TabViewsKpi,
   type VorstandKpi,
 } from "./dashboard/kpi";
-import { RecentNewsCard } from "./dashboard/RecentNewsCard";
-import { TodoCard } from "./dashboard/TodoCard";
-import { deriveTodos } from "./dashboard/todos";
 
 interface DashboardData {
   news: News[];
@@ -35,12 +29,11 @@ interface DerivedKpis {
 
 const ZERO_KPIS: DerivedKpis = {
   news: { published: 0, drafts: 0, scheduled: 0, withdrawn: 0 },
-  sponsors: { active: 0, paused: 0, archived: 0 },
+  sponsors: { active: 0, archived: 0 },
   vorstand: { active: 0, withoutPortrait: 0 },
 };
 
 export default function DashboardPage() {
-  const nav = useNavigate();
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -90,28 +83,13 @@ export default function DashboardPage() {
         vorstand: vorstandKpi(data.vorstand),
       }
     : ZERO_KPIS;
-  const todos = data
-    ? deriveTodos(data.news, data.sponsors, data.vorstand, now)
-    : [];
   const activity = data
     ? mergeActivity(data.news, data.sponsors, data.vorstand, 10)
     : [];
 
   return (
     <div>
-      <PageHeader
-        eyebrow={formatLongDate(now)}
-        title="Übersicht"
-        right={
-          <Button
-            kind="primary"
-            leading={<Icons.Plus size={14} />}
-            onClick={() => nav("/admin/news/new")}
-          >
-            Neue Meldung
-          </Button>
-        }
-      />
+      <PageHeader title="Übersicht" />
 
       <div className="px-4 pb-14 md:px-10" data-testid="dashboard-body">
         {!data && !error && (
@@ -140,21 +118,14 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <KpiStrip
-          news={kpis.news}
-          sponsors={kpis.sponsors}
-          vorstand={kpis.vorstand}
-          views={views}
-        />
-
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-          <div className="min-w-0 space-y-6 xl:col-span-8">
-            <TodoCard items={todos} />
-            <RecentNewsCard news={data?.news ?? []} />
-          </div>
-          <div className="min-w-0 space-y-6 xl:col-span-4">
-            <ActivityCard items={activity} now={now} />
-          </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
+          <KpiStrip
+            news={kpis.news}
+            sponsors={kpis.sponsors}
+            vorstand={kpis.vorstand}
+            views={views}
+          />
+          <ActivityCard items={activity} now={now} />
         </div>
       </div>
     </div>

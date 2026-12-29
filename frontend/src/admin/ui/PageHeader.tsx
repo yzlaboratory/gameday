@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { formatLongDate } from "../format-date";
 
 export interface PageHeaderProps {
   eyebrow?: ReactNode;
@@ -15,11 +16,12 @@ export function PageHeader({
   right,
   className = "",
 }: Readonly<PageHeaderProps>) {
+  const shownEyebrow = eyebrow === undefined ? formatLongDate(new Date()) : eyebrow;
   return (
     <div className={`px-4 pt-6 pb-5 md:px-10 md:pt-10 md:pb-6 ${className}`.trim()}>
-      {eyebrow && (
+      {shownEyebrow && (
         <div className="section-eyebrow caps mb-3 text-[12px] md:text-[13px]">
-          {eyebrow}
+          {shownEyebrow}
         </div>
       )}
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-8">

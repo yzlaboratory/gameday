@@ -27,7 +27,7 @@ Vite proxies `/api` and `/media` to `http://localhost:4322`.
 npm run dev            # Vite dev server
 npm run build          # Production build: SPA → dist/, server → dist-server/
 npm run build:server   # Compile typed server to dist-server/
-npm run dev:api        # Run the TypeScript API server (backend/server.ts) with tsx
+npm run dev:api        # Run the TypeScript API server (backend/server.ts) via tsx, loading .env if present
 npm run preview        # Preview the production build
 npm run serve          # Run backend/server.ts with .env via tsx
 npm run seed:demo      # Seed a local demo SQLite DB + media

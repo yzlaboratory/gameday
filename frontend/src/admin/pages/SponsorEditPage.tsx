@@ -1,43 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "../api";
-import type { CardPalette, Media, Sponsor, SponsorStatus } from "../types";
+import type { Media, Sponsor, SponsorStatus } from "../types";
 import MediaUploader from "../components/MediaUploader";
 import { Button, Card, PageHeader, useToast } from "../ui";
 
 const STATUS_LABEL: Record<SponsorStatus, string> = {
   active: "Aktiv",
-  paused: "Pausiert",
   archived: "Archiviert",
 };
-
-const PALETTES: Array<{
-  key: CardPalette;
-  label: string;
-  previewClass: string;
-}> = [
-  {
-    key: "transparent",
-    label: "Transparent",
-    previewClass: "bg-transparent border-dashed",
-  },
-  { key: "purple", label: "Clubviolett", previewClass: "" },
-  { key: "warm-neutral", label: "Warm", previewClass: "bg-amber-100" },
-  { key: "cool-neutral", label: "Kühl", previewClass: "bg-slate-200" },
-];
-
-function paletteBg(p: CardPalette) {
-  switch (p) {
-    case "purple":
-      return { background: "var(--primary)" };
-    case "warm-neutral":
-      return { background: "#fef3c7" };
-    case "cool-neutral":
-      return { background: "#e2e8f0" };
-    default:
-      return { background: "transparent" };
-  }
-}
 
 export default function SponsorEditPage() {
   const nav = useNavigate();
@@ -52,13 +23,10 @@ export default function SponsorEditPage() {
   const [tagline, setTagline] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [logo, setLogo] = useState<Media | null>(null);
-  const [logoHasOwnBackground, setLogoHasOwnBackground] = useState(false);
-  const [cardPalette, setCardPalette] = useState<CardPalette>("transparent");
   const [weight, setWeight] = useState(50);
   const [status, setStatus] = useState<SponsorStatus>("active");
   const [activeFrom, setActiveFrom] = useState("");
   const [activeUntil, setActiveUntil] = useState("");
-  const [notes, setNotes] = useState("");
 
   useEffect(() => {
     if (!editing) return;
@@ -77,13 +45,10 @@ export default function SponsorEditPage() {
         setTagline(s.tagline ?? "");
         setLinkUrl(s.linkUrl);
         setLogo(s.logo);
-        setLogoHasOwnBackground(s.logoHasOwnBackground);
-        setCardPalette(s.cardPalette);
         setWeight(s.weight);
         setStatus(s.status);
         setActiveFrom(s.activeFrom?.slice(0, 16) ?? "");
         setActiveUntil(s.activeUntil?.slice(0, 16) ?? "");
-        setNotes(s.notes ?? "");
         setLoading(false);
       })
       .catch((e) => {
@@ -109,13 +74,13 @@ export default function SponsorEditPage() {
       tagline: tagline || null,
       linkUrl,
       logoMediaId: logo.id,
-      logoHasOwnBackground,
-      cardPalette,
       weight,
       status,
       activeFrom: activeFrom ? new Date(activeFrom).toISOString() : null,
       activeUntil: activeUntil ? new Date(activeUntil).toISOString() : null,
-      notes: notes || null,
+      ...(editing
+        ? {}
+        : { logoHasOwnBackground: false, cardPalette: "transparent" }),
     };
     try {
       if (editing) await api.patch(`/api/sponsors/${id}`, payload);
@@ -143,13 +108,11 @@ export default function SponsorEditPage() {
 
   const logoSrc =
     logo?.variants["400w"] || logo?.variants["200w"] || logo?.variants.svg;
-  const bgStyle = paletteBg(cardPalette);
 
   return (
     <div>
       <PageHeader
-        eyebrow={editing ? "Bearbeiten" : "Neu"}
-        title={editing ? name || "Sponsor bearbeiten" : "Neuer Sponsor"}
+        title={editing ? "Sponsor bearbeiten" : "Neuer Sponsor"}
         subtitle="Name, Logo, Gewichtung und Zeitraum der Einblendung."
         right={
           <Button kind="ghost" size="md" onClick={() => nav("/admin/sponsors")}>
@@ -226,46 +189,6 @@ export default function SponsorEditPage() {
             </Card>
 
             <Card>
-              <div
-                className="caps text-[10.5px] mb-2"
-                style={{ color: "var(--ink-3)" }}
-              >
-                Kartenhintergrund
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {PALETTES.map((p) => (
-                  <button
-                    key={p.key}
-                    type="button"
-                    onClick={() => setCardPalette(p.key)}
-                    aria-pressed={cardPalette === p.key}
-                    className={`cs-focus min-h-11 rounded-md p-3 text-[12px] transition ${p.previewClass}`}
-                    style={{
-                      border: `2px solid ${cardPalette === p.key ? "var(--primary)" : "var(--rule-2)"}`,
-                      color: ["warm-neutral", "cool-neutral"].includes(p.key)
-                        ? "#111"
-                        : "var(--ink)",
-                      background:
-                        p.key === "purple"
-                          ? "color-mix(in oklab, var(--primary) 70%, transparent)"
-                          : undefined,
-                    }}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-              <label className="mt-3 flex min-h-9 cursor-pointer items-center gap-2 text-[13px]">
-                <input
-                  type="checkbox"
-                  checked={logoHasOwnBackground}
-                  onChange={(e) => setLogoHasOwnBackground(e.target.checked)}
-                />
-                <span>Logo hat einen eigenen Hintergrund</span>
-              </label>
-            </Card>
-
-            <Card>
               <label className="block mb-3">
                 <span
                   className="mb-1 block text-[11px] caps"
@@ -321,22 +244,6 @@ export default function SponsorEditPage() {
               </div>
             </Card>
 
-            <Card>
-              <label className="block">
-                <span
-                  className="mb-1 block text-[11px] caps"
-                  style={{ color: "var(--ink-3)" }}
-                >
-                  Interne Notizen
-                </span>
-                <textarea
-                  rows={3}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="cs-input"
-                />
-              </label>
-            </Card>
           </div>
 
           <aside aria-label="Vorschau und Status" className="space-y-4">
@@ -351,43 +258,67 @@ export default function SponsorEditPage() {
                 className="mb-2 text-[11px] caps"
                 style={{ color: "var(--ink-4)" }}
               >
-                News-Karussell
+                Startseite · Partner & Förderer
               </div>
               <div
-                className="mb-4 flex h-24 items-center justify-center rounded-md"
-                style={bgStyle}
+                className="mb-4 overflow-hidden rounded-md"
+                style={{ border: "1px solid var(--rule)" }}
               >
-                {logoSrc && (
-                  <img src={logoSrc} alt="" className="max-h-16 object-contain" />
-                )}
+                <div
+                  className="flex aspect-[3/2] items-center justify-center overflow-hidden"
+                  style={{ background: "#f2f1ee" }}
+                >
+                  {logoSrc && (
+                    <img
+                      src={logoSrc}
+                      alt=""
+                      className="h-full w-full object-contain p-3"
+                    />
+                  )}
+                </div>
+                <div className="p-3">
+                  <div
+                    className="font-display truncate text-[14px] leading-tight"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    {name || "Sponsorname"}
+                  </div>
+                  <div
+                    className="mt-1 line-clamp-2 min-h-[2.2em] text-[12px] leading-snug"
+                    style={{ color: "var(--ink-3)" }}
+                  >
+                    {tagline || "Untertitel"}
+                  </div>
+                </div>
               </div>
               <div
                 className="mb-2 text-[11px] caps"
                 style={{ color: "var(--ink-4)" }}
               >
-                Social-Karussell
+                Footer · Partner & Förderer
               </div>
               <div
-                className="mb-4 flex h-24 items-center justify-center rounded-md grayscale"
-                style={bgStyle}
+                className="grid grid-cols-3 gap-2 rounded-md p-2"
+                style={{
+                  background: "var(--paper)",
+                  border: "1px solid var(--rule)",
+                }}
               >
-                {logoSrc && (
-                  <img src={logoSrc} alt="" className="max-h-16 object-contain" />
-                )}
-              </div>
-              <div
-                className="mb-2 text-[11px] caps"
-                style={{ color: "var(--ink-4)" }}
-              >
-                Footer-Kachel
-              </div>
-              <div
-                className="flex h-20 items-center justify-center rounded-md"
-                style={bgStyle}
-              >
-                {logoSrc && (
-                  <img src={logoSrc} alt="" className="max-h-12 object-contain" />
-                )}
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="flex aspect-[3/2] items-center justify-center overflow-hidden rounded-md"
+                    style={{ background: "#f2f1ee" }}
+                  >
+                    {logoSrc && (
+                      <img
+                        src={logoSrc}
+                        alt=""
+                        className={`h-full w-full object-contain p-1.5 ${i === 1 ? "" : "opacity-60"}`}
+                      />
+                    )}
+                  </div>
+                ))}
               </div>
             </Card>
             <Card>
@@ -401,7 +332,7 @@ export default function SponsorEditPage() {
                 >
                   Status
                 </legend>
-                {(["active", "paused", "archived"] as const).map((s) => (
+                {(["active", "archived"] as const).map((s) => (
                   <label
                     key={s}
                     className="mb-1 flex min-h-8 cursor-pointer items-center gap-2 py-1 text-[13px]"

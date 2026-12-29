@@ -10,7 +10,7 @@ export const CARD_PALETTES = [
   "warm-neutral",
   "cool-neutral",
 ] as const;
-const STATUSES = ["active", "paused", "archived"];
+const STATUSES = ["active", "archived"] as const;
 
 function toPublic(row: SponsorRow, media: PublicMedia | null) {
   return {
@@ -90,7 +90,7 @@ export default function sponsorRoutes(db: Db): Router {
     const status =
       typeof req.query.status === "string" ? req.query.status : null;
     const rows = (
-      status && STATUSES.includes(status)
+      status && STATUSES.includes(status as (typeof STATUSES)[number])
         ? db
             .prepare(
               "SELECT * FROM sponsors WHERE status = ? ORDER BY display_order, id",

@@ -57,8 +57,18 @@ export function ToastProvider({
       {children}
       {createPortal(
         <div
-          className="admin-shell pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4"
+          className="admin-shell fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4"
           aria-live="polite"
+          style={{
+            position: "fixed",
+            left: 0,
+            right: 0,
+            bottom: "1rem",
+            zIndex: 60,
+            minHeight: 0,
+            background: "transparent",
+            pointerEvents: "none",
+          }}
         >
           {items.map((t) => (
             <div

@@ -52,6 +52,10 @@ test.describe("Admin pages", () => {
     await expect(aside.getByText("Mitglieder")).toHaveCount(0);
     await expect(aside.getByText("Einstellungen")).toHaveCount(0);
     await expect(aside.getByText("bald")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Neue Meldung" })).toHaveCount(0);
+    await expect(page.getByText("Offene Aufgaben")).toHaveCount(0);
+    await expect(page.getByText("Zuletzt geändert")).toHaveCount(0);
+    await expect(page.getByText("Aktivität")).toBeVisible();
 
     const view = await page.request.post("/api/analytics/view", {
       data: { path: "/" },
@@ -88,6 +92,10 @@ test.describe("Admin pages", () => {
 
   test("media upload dialog uploads a new image", async ({ page }) => {
     await page.goto("/admin/media");
+    await expect(
+      page.locator("[data-testid^=media-row-]").first(),
+    ).toBeVisible();
+    await page.locator("[data-testid=view-toggle-grid]").click();
     const cells = page.locator("[data-testid^=media-cell-]");
     await expect(cells.first()).toBeVisible();
     const before = await cells.count();
@@ -104,6 +112,15 @@ test.describe("Admin pages", () => {
     await page.locator("[data-testid=upload-submit]").click();
     await expect(dialog).toHaveCount(0);
     await expect(cells).toHaveCount(before + 1);
+
+    await page.locator("[data-testid=media-detail-delete]").click();
+    const deleteDialog = page.locator("dialog");
+    await expect(
+      deleteDialog.getByRole("heading", { name: "Medium löschen" }),
+    ).toBeVisible();
+    await deleteDialog.getByRole("button", { name: "Löschen" }).click();
+    await expect(deleteDialog).toHaveCount(0);
+    await expect(cells).toHaveCount(before);
   });
 
   test("sponsor row opens the edit page and saves changes", async ({ page }) => {
@@ -111,6 +128,9 @@ test.describe("Admin pages", () => {
     await page.getByRole("link", { name: "Allianz bearbeiten" }).click();
     await expect(page).toHaveURL(/\/admin\/sponsors\/\d+$/);
     await expect(page.getByLabel("Name")).toHaveValue("Allianz");
+    await expect(page.getByText("Startseite · Partner & Förderer")).toBeVisible();
+    await expect(page.getByText("Footer · Partner & Förderer")).toBeVisible();
+    await expect(page.getByText("Social-Karussell")).toHaveCount(0);
 
     await page.getByLabel("Name").fill("Allianz E2E");
     await page.getByRole("button", { name: "Speichern" }).click();
@@ -124,14 +144,40 @@ test.describe("Admin pages", () => {
     await page.getByRole("button", { name: "Speichern" }).click();
   });
 
-  test("sponsor status actions pause and reactivate without leaving the list", async ({
+  test("sponsor status actions archive and reactivate without leaving the list", async ({
     page,
   }) => {
     await page.goto("/admin/sponsors");
-    await page.getByRole("button", { name: "Pausieren" }).first().click();
-    await expect(page.getByText("Pausiert").first()).toBeVisible();
-    await page.getByRole("button", { name: "Aktivieren" }).first().click();
-    await expect(page.getByText("Aktiv").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pausieren" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Pausiert" })).toHaveCount(0);
+    await expect(page.getByText("Falk", { exact: true }).first()).toBeVisible();
+    const search = page.getByLabel("Sponsoren durchsuchen");
+    await search.fill("Allianz");
+    await expect(
+      page.getByRole("link", { name: "Allianz bearbeiten" }).first(),
+    ).toBeVisible();
+    await search.fill("");
+    const row = page.getByRole("link", { name: "Allianz bearbeiten" }).first();
+    await row.getByRole("button", { name: "Archivieren" }).click();
+    await expect(
+      page.getByTestId("toast").filter({ hasText: "Sponsor archiviert" }),
+    ).toBeVisible();
+    const archivedRow = page
+      .getByRole("link", { name: "Allianz bearbeiten" })
+      .first();
+    await expect(
+      archivedRow.getByRole("button", { name: "Reaktivieren" }),
+    ).toBeVisible();
+    await archivedRow.getByRole("button", { name: "Reaktivieren" }).click();
+    await expect(
+      page.getByTestId("toast").filter({ hasText: "Sponsor aktiviert" }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("link", { name: "Allianz bearbeiten" })
+        .first()
+        .getByRole("button", { name: "Archivieren" }),
+    ).toBeVisible();
   });
 
   test("archiving and deleting a sponsor requires typed confirmation", async ({
@@ -143,18 +189,19 @@ test.describe("Admin pages", () => {
       .first();
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Archivieren" }).click();
-    await expect(page.getByTestId("toast").filter({ hasText: "Sponsor archiviert" })).toBeVisible();
+    await expect(
+      page.getByTestId("toast").filter({ hasText: "Sponsor archiviert" }),
+    ).toBeVisible();
     const archivedRow = page
       .getByRole("link", { name: "Allianz bearbeiten" })
       .first();
+    await expect(
+      archivedRow.getByRole("button", { name: "Reaktivieren" }),
+    ).toBeVisible();
     await archivedRow.getByRole("button", { name: "Endgültig löschen" }).click();
     const dialog = page.locator("dialog");
     await expect(dialog.getByRole("heading", { name: "Sponsor löschen" })).toBeVisible();
-    const confirm = dialog.getByRole("button", { name: "Löschen" });
-    await expect(confirm).toBeDisabled();
-    await dialog.getByLabel("Bestätigungstext").fill("Allianz");
-    await expect(confirm).toBeEnabled();
-    await confirm.click();
+    await dialog.getByRole("button", { name: "Löschen" }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Allianz bearbeiten" })).toHaveCount(0);
   });
@@ -163,6 +210,11 @@ test.describe("Admin pages", () => {
     page,
   }) => {
     await page.goto("/admin/training");
+    await expect(
+      await page
+        .getByLabel("Saisonbanner-Text")
+        .evaluate((el) => getComputedStyle(el).resize),
+    ).toBe("none");
     await expect(page.getByRole("button", { name: /Verborgen/ })).toHaveCount(0);
     await expect(page.getByText("Verbergen")).toHaveCount(0);
     await expect(page.getByText("Keine Einträge.")).toHaveCount(0);
@@ -179,6 +231,8 @@ test.describe("Admin pages", () => {
     await dialog.getByLabel("Gruppe").fill("E2E Training");
     await dialog.getByLabel("Trainer*in").fill("E2E Trainer");
     await dialog.getByLabel("Telefon").fill("0151 0000000");
+    await dialog.getByText("Freitag", { exact: true }).click();
+    await expect(dialog.getByRole("radio", { name: "Freitag" })).toBeChecked();
     await dialog.getByRole("button", { name: "Speichern" }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByText("E2E Training")).toBeVisible();
@@ -193,7 +247,6 @@ test.describe("Admin pages", () => {
     await expect(
       confirmDialog.getByRole("heading", { name: "Trainingseintrag löschen" }),
     ).toBeVisible();
-    await confirmDialog.getByLabel("Bestätigungstext").fill("E2E Training");
     await confirmDialog.getByRole("button", { name: "Löschen" }).click();
     await expect(confirmDialog).toHaveCount(0);
     await expect(page.getByText("E2E Training")).toHaveCount(0);
@@ -245,6 +298,13 @@ test.describe("Admin pages", () => {
     expect(box!.height).toBeLessThanOrEqual(900);
     await dialog.getByRole("button", { name: "Speichern" }).click();
     await expect(page.locator("dialog")).toHaveCount(0);
+    const toast = page
+      .getByTestId("toast")
+      .filter({ hasText: "Mitglied gespeichert" });
+    await expect(toast).toBeVisible();
+    const toastBox = await toast.boundingBox();
+    expect(toastBox).not.toBeNull();
+    expect(toastBox!.y + toastBox!.height).toBeLessThanOrEqual(900);
 
     await page.getByRole("button", { name: "Neues Mitglied" }).click();
     await dialog.getByLabel("Name").fill("E2E Person");

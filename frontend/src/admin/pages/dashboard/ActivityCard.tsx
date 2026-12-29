@@ -1,13 +1,7 @@
 import { Link } from "react-router-dom";
 import { Card } from "../../ui";
-import type { ActivityItem, ActivityKind } from "./activity";
+import type { ActivityItem } from "./activity";
 import { relativeTime } from "./format";
-
-const KIND_DOT: Record<ActivityKind, string> = {
-  news: "var(--primary)",
-  sponsor: "var(--accent)",
-  vorstand: "var(--warn)",
-};
 
 export interface ActivityCardProps {
   items: ActivityItem[];
@@ -18,9 +12,7 @@ export function ActivityCard({ items, now }: Readonly<ActivityCardProps>) {
   return (
     <Card padded={false}>
       <div className="rule-b px-5 py-4">
-        <div className="caps text-[10.5px]" style={{ color: "var(--ink-3)" }}>
-          Aktivität
-        </div>
+        <div className="font-display text-[20px]">Aktivität</div>
       </div>
 
       {items.length === 0 ? (
@@ -45,7 +37,7 @@ export function ActivityCard({ items, now }: Readonly<ActivityCardProps>) {
               <div
                 className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
                 aria-hidden
-                style={{ background: KIND_DOT[a.kind] }}
+                style={{ background: "var(--primary)" }}
               />
               <div className="min-w-0 flex-1 text-[12px] leading-snug">
                 <span className="font-medium" style={{ color: "var(--ink)" }}>

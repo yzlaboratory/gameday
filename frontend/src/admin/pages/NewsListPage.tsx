@@ -55,9 +55,7 @@ export default function NewsListPage() {
 
   return (
     <div>
-      <PageHeader
-        eyebrow="Redaktion"
-        title="News"
+      <PageHeader title="News"
         subtitle="Veröffentlichte Meldungen."
         right={
           <Button

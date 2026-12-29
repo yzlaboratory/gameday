@@ -50,7 +50,7 @@ export interface News {
   updatedAt: string;
 }
 
-export type SponsorStatus = "active" | "paused" | "archived";
+export type SponsorStatus = "active" | "archived";
 export type CardPalette =
   | "transparent"
   | "purple"

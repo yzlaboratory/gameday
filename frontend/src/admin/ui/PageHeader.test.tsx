@@ -13,9 +13,12 @@ describe("PageHeader", () => {
     expect(getByText("Entwürfe")).toBeInTheDocument();
   });
 
-  it("omits the eyebrow when not provided", () => {
+  it("renders the default long date as eyebrow when none is provided", () => {
     const { container } = render(<PageHeader title="t" />);
-    expect(container.querySelector(".caps")).toBeNull();
+    const eyebrow = container.querySelector(".section-eyebrow");
+    expect(eyebrow?.textContent).toMatch(
+      /^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag), \d+\. [A-Za-zäöü]+$/,
+    );
   });
 
   it("renders a subtitle when provided", () => {

@@ -80,7 +80,6 @@ export default function AdminsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Konto"
         title="Administratoren"
         subtitle="Wer darf Inhalte bearbeiten, und wer benötigt ein Passwort-Reset."
       />
@@ -172,7 +171,7 @@ export default function AdminsPage() {
                   {r.email}
                 </span>
                 {r.must_change_password ? (
-                  <Pill tone="warn">Passwort-Reset fällig</Pill>
+                  <Pill tone="primary">Passwort-Reset fällig</Pill>
                 ) : null}
               </div>
               <div

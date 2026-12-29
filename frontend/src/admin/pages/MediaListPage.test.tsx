@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import MediaListPage from "./MediaListPage";
 import { api, ApiError } from "../api";
@@ -59,73 +59,74 @@ afterEach(() => {
 });
 
 describe("MediaListPage — happy path", () => {
-  it("shows a loading state, then renders every media cell in grid view by default", async () => {
+  it("shows a loading state, then renders every media row in list view by default", async () => {
     renderPage();
     expect(screen.getByTestId("media-loading")).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByTestId("media-cell-1")).toBeInTheDocument();
+      expect(screen.getByTestId("media-row-1")).toBeInTheDocument();
     });
-    expect(screen.getByTestId("media-cell-2")).toBeInTheDocument();
-    expect(screen.getByTestId("media-cell-3")).toBeInTheDocument();
-    expect(screen.getByTestId("media-grid")).toBeInTheDocument();
+    expect(screen.getByTestId("media-row-2")).toBeInTheDocument();
+    expect(screen.getByTestId("media-row-3")).toBeInTheDocument();
+    expect(screen.queryByTestId("media-grid")).toBeNull();
   });
 
   it("shows kind-breakdown KPIs", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
     const values = screen.getAllByText(/^\d+$/).map((el) => el.textContent);
     expect(values).toEqual(["3", "1", "1", "1"]);
   });
 
-  it("switches to list view and back", async () => {
+  it("switches to grid view and back to list", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
+
+    fireEvent.click(screen.getByTestId("view-toggle-grid"));
+    expect(screen.getByTestId("media-grid")).toBeInTheDocument();
+    expect(screen.getByTestId("media-cell-1")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("view-toggle-list"));
     expect(screen.queryByTestId("media-grid")).toBeNull();
     expect(screen.getByTestId("media-row-1")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId("view-toggle-grid"));
-    expect(screen.getByTestId("media-grid")).toBeInTheDocument();
   });
 
   it("filters by kind pill", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
 
     fireEvent.click(screen.getByTestId("kind-sponsor"));
-    expect(screen.queryByTestId("media-cell-1")).toBeNull();
-    expect(screen.getByTestId("media-cell-2")).toBeInTheDocument();
-    expect(screen.queryByTestId("media-cell-3")).toBeNull();
+    expect(screen.queryByTestId("media-row-1")).toBeNull();
+    expect(screen.getByTestId("media-row-2")).toBeInTheDocument();
+    expect(screen.queryByTestId("media-row-3")).toBeNull();
   });
 
   it("searches by filename", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
 
     fireEvent.change(screen.getByTestId("media-search"), {
       target: { value: "marta" },
     });
-    expect(screen.queryByTestId("media-cell-1")).toBeNull();
-    expect(screen.queryByTestId("media-cell-2")).toBeNull();
-    expect(screen.getByTestId("media-cell-3")).toBeInTheDocument();
+    expect(screen.queryByTestId("media-row-1")).toBeNull();
+    expect(screen.queryByTestId("media-row-2")).toBeNull();
+    expect(screen.getByTestId("media-row-3")).toBeInTheDocument();
   });
 
   it("searches by mime label so 'svg' locates the sponsor logo", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
 
     fireEvent.change(screen.getByTestId("media-search"), {
       target: { value: "SVG" },
     });
-    expect(screen.getByTestId("media-cell-2")).toBeInTheDocument();
-    expect(screen.queryByTestId("media-cell-1")).toBeNull();
+    expect(screen.getByTestId("media-row-2")).toBeInTheDocument();
+    expect(screen.queryByTestId("media-row-1")).toBeNull();
   });
 
   it("shows a 'no matches' message when the filter hides everything", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
 
     fireEvent.change(screen.getByTestId("media-search"), {
       target: { value: "absolutely-nothing-matches" },
@@ -137,11 +138,11 @@ describe("MediaListPage — happy path", () => {
 describe("MediaListPage — selection and detail panel", () => {
   it("starts with the 'keine Auswahl' placeholder and reveals the detail card on click", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
 
     expect(screen.getByTestId("media-detail-empty")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId("media-cell-1"));
+    fireEvent.click(screen.getByTestId("media-row-1"));
     expect(screen.queryByTestId("media-detail-empty")).toBeNull();
     expect(screen.getByTestId("media-detail-name")).toHaveTextContent(
       "training-camp.webp",
@@ -150,10 +151,10 @@ describe("MediaListPage — selection and detail panel", () => {
 
   it("swaps the preview when a different cell is clicked", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
 
-    fireEvent.click(screen.getByTestId("media-cell-1"));
-    fireEvent.click(screen.getByTestId("media-cell-2"));
+    fireEvent.click(screen.getByTestId("media-row-1"));
+    fireEvent.click(screen.getByTestId("media-row-2"));
     expect(screen.getByTestId("media-detail-name")).toHaveTextContent(
       "acme-logo.svg",
     );
@@ -161,19 +162,19 @@ describe("MediaListPage — selection and detail panel", () => {
 
   it("clears the selection when a kind filter hides the selected row", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
-    fireEvent.click(screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
+    fireEvent.click(screen.getByTestId("media-row-1"));
     expect(screen.getByTestId("media-detail")).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("kind-sponsor"));
-    expect(screen.queryByTestId("media-cell-1")).toBeNull();
+    expect(screen.queryByTestId("media-row-1")).toBeNull();
     expect(screen.getByTestId("media-detail-empty")).toBeInTheDocument();
   });
 
   it("keeps the selection if the selected row is still visible after filtering", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-2"));
-    fireEvent.click(screen.getByTestId("media-cell-2"));
+    await waitFor(() => screen.getByTestId("media-row-2"));
+    fireEvent.click(screen.getByTestId("media-row-2"));
 
     fireEvent.click(screen.getByTestId("kind-sponsor"));
     expect(screen.getByTestId("media-detail-name")).toHaveTextContent(
@@ -189,18 +190,16 @@ describe("MediaListPage — delete", () => {
       .mockResolvedValue(undefined as unknown as never);
 
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
-    fireEvent.click(screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
+    fireEvent.click(screen.getByTestId("media-row-1"));
 
     fireEvent.click(screen.getByTestId("media-detail-delete"));
-    expect(
-      screen.getByTestId("media-detail-delete-confirm"),
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId("media-detail-delete-confirm"));
+    const dialog = screen.getByText("Medium löschen").closest("dialog") as HTMLElement;
+    expect(dialog).not.toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Löschen" }));
     await waitFor(() => expect(spy).toHaveBeenCalledWith("/api/media/1"));
     await waitFor(() => {
-      expect(screen.queryByTestId("media-cell-1")).toBeNull();
+      expect(screen.queryByTestId("media-row-1")).toBeNull();
     });
     expect(screen.getByTestId("media-detail-empty")).toBeInTheDocument();
   });
@@ -215,24 +214,28 @@ describe("MediaListPage — delete", () => {
     );
 
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
-    fireEvent.click(screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
+    fireEvent.click(screen.getByTestId("media-row-1"));
     fireEvent.click(screen.getByTestId("media-detail-delete"));
-    fireEvent.click(screen.getByTestId("media-detail-delete-confirm"));
+    const dialog = screen.getByText("Medium löschen").closest("dialog") as HTMLElement;
+    fireEvent.click(within(dialog).getByRole("button", { name: "Löschen" }));
 
     const refs = await screen.findByTestId("media-detail-refs");
     expect(refs).toHaveTextContent("Jugendturnier");
-    expect(screen.getByTestId("media-cell-1")).toBeInTheDocument();
+    expect(screen.getByTestId("media-row-1")).toBeInTheDocument();
   });
 
   it("cancels the delete confirmation without calling the API", async () => {
     const spy = vi.spyOn(api, "delete");
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
-    fireEvent.click(screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
+    fireEvent.click(screen.getByTestId("media-row-1"));
     fireEvent.click(screen.getByTestId("media-detail-delete"));
-    fireEvent.click(screen.getByTestId("media-detail-delete-cancel"));
-    expect(screen.queryByTestId("media-detail-delete-confirm")).toBeNull();
+    const dialog = screen.getByText("Medium löschen").closest("dialog") as HTMLElement;
+    fireEvent.click(within(dialog).getByRole("button", { name: "Abbrechen" }));
+    await waitFor(() =>
+      expect(screen.queryByText("Medium löschen")).toBeNull(),
+    );
     expect(spy).not.toHaveBeenCalled();
   });
 });
@@ -240,13 +243,14 @@ describe("MediaListPage — delete", () => {
 describe("MediaListPage — upload", () => {
   it("opens the upload dialog from the toolbar button and from the grid tile", async () => {
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
 
     fireEvent.click(screen.getByTestId("media-upload-open"));
     expect(screen.getByTestId("media-upload-dialog")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("upload-cancel"));
     expect(screen.queryByTestId("media-upload-dialog")).toBeNull();
 
+    fireEvent.click(screen.getByTestId("view-toggle-grid"));
     fireEvent.click(screen.getByTestId("media-upload-tile"));
     expect(screen.getByTestId("media-upload-dialog")).toBeInTheDocument();
   });
@@ -266,7 +270,7 @@ describe("MediaListPage — upload", () => {
       .mockResolvedValue(newMedia as unknown as never);
 
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
 
     fireEvent.click(screen.getByTestId("media-upload-open"));
     const file = new File(["content"], "fresh.webp", { type: "image/webp" });
@@ -281,7 +285,7 @@ describe("MediaListPage — upload", () => {
     expect((form as FormData).get("kind")).toBe("news");
     expect((form as FormData).get("file")).toBeInstanceOf(File);
 
-    await waitFor(() => screen.getByTestId("media-cell-99"));
+    await waitFor(() => screen.getByTestId("media-row-99"));
     expect(screen.queryByTestId("media-upload-dialog")).toBeNull();
     expect(screen.getByTestId("media-detail-name")).toHaveTextContent(
       "fresh.webp",
@@ -303,7 +307,7 @@ describe("MediaListPage — upload", () => {
       .mockResolvedValue(newMedia as unknown as never);
 
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
 
     fireEvent.click(screen.getByTestId("media-upload-open"));
     fireEvent.click(screen.getByTestId("upload-kind-sponsor"));
@@ -327,7 +331,7 @@ describe("MediaListPage — upload", () => {
     );
 
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
     fireEvent.click(screen.getByTestId("media-upload-open"));
     fireEvent.change(screen.getByTestId("upload-file"), {
       target: {
@@ -343,7 +347,7 @@ describe("MediaListPage — upload", () => {
   it("blocks submission when no file is chosen", async () => {
     const spy = vi.spyOn(api, "upload");
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
     fireEvent.click(screen.getByTestId("media-upload-open"));
     const submit = screen.getByTestId("upload-submit") as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
@@ -360,8 +364,8 @@ describe("MediaListPage — copy link", () => {
     });
 
     renderPage();
-    await waitFor(() => screen.getByTestId("media-cell-1"));
-    fireEvent.click(screen.getByTestId("media-cell-1"));
+    await waitFor(() => screen.getByTestId("media-row-1"));
+    fireEvent.click(screen.getByTestId("media-row-1"));
     fireEvent.click(screen.getByTestId("media-detail-copy"));
 
     await waitFor(() =>
@@ -390,7 +394,7 @@ describe("MediaListPage — unhappy paths", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/Boom/);
     fireEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }));
-    await waitFor(() => expect(screen.getByTestId("media-cell-1")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId("media-row-1")).toBeInTheDocument());
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

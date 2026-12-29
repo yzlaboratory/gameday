@@ -92,14 +92,14 @@ describe("newsKpi", () => {
 });
 
 describe("sponsorKpi", () => {
-  it("counts active / paused / archived", () => {
+  it("counts active / archived", () => {
     expect(
-      sponsorKpi([s("active"), s("active"), s("paused"), s("archived")]),
-    ).toEqual({ active: 2, paused: 1, archived: 1 });
+      sponsorKpi([s("active"), s("active"), s("archived")]),
+    ).toEqual({ active: 2, archived: 1 });
   });
 
   it("handles empty input", () => {
-    expect(sponsorKpi([])).toEqual({ active: 0, paused: 0, archived: 0 });
+    expect(sponsorKpi([])).toEqual({ active: 0, archived: 0 });
   });
 });
 
@@ -144,10 +144,8 @@ describe("subline formatters", () => {
     ).toBe("Alles veröffentlicht");
   });
 
-  it("sponsorSubline: shows paused + archived counts", () => {
-    expect(sponsorSubline({ active: 3, paused: 1, archived: 2 })).toBe(
-      "1 pausiert · 2 archiviert",
-    );
+  it("sponsorSubline: shows archived count", () => {
+    expect(sponsorSubline({ active: 3, archived: 2 })).toBe("2 archiviert");
   });
 
   it("vorstandSubline: 'vollständig' when all have portrait", () => {

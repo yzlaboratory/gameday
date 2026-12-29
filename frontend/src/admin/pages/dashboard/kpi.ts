@@ -9,7 +9,6 @@ export interface NewsKpi {
 
 export interface SponsorKpi {
   active: number;
-  paused: number;
   archived: number;
 }
 
@@ -39,10 +38,9 @@ export function newsKpi(news: News[]): NewsKpi {
 }
 
 export function sponsorKpi(sponsors: Sponsor[]): SponsorKpi {
-  const k: SponsorKpi = { active: 0, paused: 0, archived: 0 };
+  const k: SponsorKpi = { active: 0, archived: 0 };
   for (const s of sponsors) {
     if (s.status === "active") k.active++;
-    else if (s.status === "paused") k.paused++;
     else if (s.status === "archived") k.archived++;
   }
   return k;
@@ -67,9 +65,7 @@ export function newsSubline(k: NewsKpi): string {
 }
 
 export function sponsorSubline(k: SponsorKpi): string {
-  const bits: string[] = [];
-  bits.push(`${k.paused} pausiert`, `${k.archived} archiviert`);
-  return bits.join(" · ");
+  return `${k.archived} archiviert`;
 }
 
 export function vorstandSubline(k: VorstandKpi): string {

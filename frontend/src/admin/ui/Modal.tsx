@@ -52,7 +52,7 @@ export function Modal({
       data-testid={testId}
       aria-modal="true"
       aria-labelledby={titleId}
-      className="admin-shell fixed inset-0 z-50 m-0 flex h-auto max-h-none w-auto max-w-none items-center justify-center overflow-y-auto border-0 bg-black/70 p-4 backdrop-blur-sm"
+      className="admin-shell fixed inset-0 z-50 m-0 flex h-auto max-h-none w-auto max-w-none items-center justify-center overflow-y-auto border-0 p-4"
       style={{
         color: "var(--ink)",
         font: "inherit",

@@ -17,7 +17,7 @@
     "prepare": "husky || true",
     "typecheck": "tsc --noEmit",
     "build:server": "tsc -p tsconfig.server.json && node scripts/copy-server-assets.mjs",
-    "dev:api": "tsx backend/server.ts",
+    "dev:api": "node --env-file-if-exists=.env --import tsx backend/server.ts",
     "seed:demo": "tsx scripts/seed-local-demo.mjs",
     "backfill": "tsx scripts/backfill.mjs"
   },
@@ -69,6 +69,7 @@
     "@vitest/browser": "^4.1.5",
     "@vitest/browser-playwright": "^4.1.5",
     "@yzlaboratory/shh": "^0.1.7",
+    "agentation": "^3.1.2",
     "husky": "^9.1.7",
     "monocart-coverage-reports": "^2.12.11",
     "monocart-reporter": "^2.10.1",

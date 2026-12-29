@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "../api";
 import type {
   TrainingBanner,
@@ -36,7 +36,7 @@ const VISIBILITIES: TrainingVisibility[] = [
 
 const VISIBILITY_TONES: Record<TrainingVisibility, PillTone> = {
   "offen für Gäste": "primary",
-  "Anmeldung erforderlich": "warn",
+  "Anmeldung erforderlich": "neutral",
   "nur Mitglieder": "mute",
 };
 
@@ -101,10 +101,18 @@ function BannerEditor(
   const [message, setMessage] = useState(banner.message ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     setMessage(banner.message ?? "");
   }, [banner.message]);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [message]);
 
   const dirty = (banner.message ?? "") !== message;
 
@@ -141,12 +149,13 @@ function BannerEditor(
           </div>
         </div>
         {banner.message ? (
-          <Pill tone="warn">sichtbar</Pill>
+          <Pill tone="primary">sichtbar</Pill>
         ) : (
           <Pill tone="mute">aus</Pill>
         )}
       </div>
       <textarea
+        ref={textareaRef}
         value={message}
         aria-label="Saisonbanner-Text"
         onChange={(e) => setMessage(e.target.value)}
@@ -259,9 +268,7 @@ export default function TrainingPage() {
 
   return (
     <div>
-      <PageHeader
-        eyebrow="Trainingsplan"
-        title="Training"
+      <PageHeader title="Training"
         subtitle="Wöchentliche Trainingszeiten, Trainerinnen und Trainer, sowie der Saisonbanner für die öffentliche Seite."
         right={
           <Button
@@ -371,7 +378,6 @@ export default function TrainingPage() {
           title="Trainingseintrag löschen"
           description={`„${pendingDelete.group}“ wird dauerhaft gelöscht.`}
           confirmLabel="Löschen"
-          requireText={pendingDelete.group}
           onConfirm={confirmDelete}
           onClose={() => setPendingDelete(null)}
         />
@@ -451,26 +457,53 @@ function SlotDialog(
               className="cs-input"
             />
           </label>
-          <label className="block">
-            <span
-              className="caps mb-1 block text-[11px]"
+          <fieldset
+            className="rounded-md p-3"
+            style={{ border: "1px solid var(--rule-2)" }}
+          >
+            <legend
+              className="caps px-2 text-[10.5px]"
               style={{ color: "var(--ink-3)" }}
             >
               Wochentag
-            </span>
-            <select
-              value={day}
-              onChange={(e) => setDay(e.target.value as TrainingDay)}
-              className="cs-input"
-              style={{ width: "auto", minWidth: 180 }}
-            >
-              {DAYS_IN_ORDER.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </label>
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {DAYS_IN_ORDER.map((d) => {
+                const active = day === d;
+                return (
+                  <label
+                    key={d}
+                    className="cs-focus inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-[12.5px]"
+                    style={{
+                      border: `1px solid ${active ? "var(--primary)" : "var(--rule-2)"}`,
+                      background: active
+                        ? "color-mix(in oklab, var(--primary) 18%, transparent)"
+                        : "transparent",
+                      color: active ? "var(--ink)" : "var(--ink-2)",
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="day"
+                      value={d}
+                      checked={active}
+                      onChange={() => setDay(d)}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden
+                      className="inline-block h-2.5 w-2.5 rounded-full"
+                      style={{
+                        background: active ? "var(--primary)" : "transparent",
+                        border: active ? "none" : "1px solid var(--ink-3)",
+                      }}
+                    />
+                    {d}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span

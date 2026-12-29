@@ -112,7 +112,7 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 
 #### Key directories
 
-- `frontend/src/main.tsx` — React entry point; wraps `<App />` in `<BrowserRouter>`.
+- `frontend/src/main.tsx` — React entry point; wraps `<App />` in `<BrowserRouter>` and mounts the dev-only Agentation toolbar.
 - `frontend/src/App.tsx` — Route table. Public: `/`, `/news`, `/news/:path`, `/training`, `/spiele`, `/Impressum`, `/Datenschutzerklaerung` under `<Layout>`. Admin: `/admin/login`, `/admin/reset`, then lazy-loaded protected routes under `RequireAuth` + `AdminLayout`.
 - `frontend/src/components/` — Public React components (`.tsx`). `Layout.tsx` renders `<Header />` + `<Outlet />`; each page renders its own `<Footer />`. `Skeleton.tsx` is the plain-div loading placeholder used on public sections.
 - `frontend/src/pages/` — Public route components: `HomePage`, `NewsPage`, `NewsDetailPage`, `SchedulePage`, `TrainingPage`, `ImpressumPage`, `DatenschutzPage`.
@@ -150,6 +150,14 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 - Tailwind CSS v4 via `@tailwindcss/vite`. No component library (MUI/Emotion were removed); use the local primitives in `frontend/src/admin/ui/` and plain elements on the public site.
 - Public site uses the CSS variables and `.cs-*` classes in `frontend/src/styles/public.css`; admin uses `frontend/src/styles/admin.css`.
 - Fonts are self-hosted (`frontend/src/assets/fonts`, `frontend/src/styles/fonts.css`); icons are inline SVG components in `frontend/src/components/icons.tsx`.
+
+### Local visual feedback (Agentation)
+
+- **Agentation** is installed as a dev dependency and mounted in `frontend/src/main.tsx` behind `import.meta.env.DEV`, with `endpoint="http://localhost:4747"` and `appName="gameday"`. It is strictly a local development tool: production builds tree-shake it out and it must never be shipped to the public site.
+- Use it against the local stack: start the API (`PORT=4322 DB_PATH=… MEDIA_ROOT=… npm run dev:api`, which loads `.env` when present, or `npm run serve`) and Vite (`npm run dev`), open `http://localhost:4321` (or `/admin`), and click the bottom-right Agentation icon to annotate elements. Annotations include CSS selectors, React component names, computed styles, and source paths. Use local demo content (`npm run seed:demo` with the same `DB_PATH`/`MEDIA_ROOT`) and never point the dev stack at production content.
+- **MCP integration:** the local server runs via `npx -y agentation-mcp server` (HTTP + stdio on port `4747`, storage in `~/.agentation/store.db`). It is registered globally in `~/.config/opencode/opencode.jsonc` under `mcp.servers.agentation` for OpenCode; `npx -y agentation-mcp doctor` checks Node and server health, and the toolbar shows **MCP Connected** when the browser endpoint is reachable.
+- Agents can read and answer annotations with the `agentation_*` MCP tools (`agentation_get_all_pending`, `agentation_list_sessions`, `agentation_get_session`, `agentation_acknowledge`, `agentation_reply`, `agentation_resolve`, `agentation_dismiss`, `agentation_watch_annotations`). Verify a setup end-to-end by adding a note in the browser, calling `agentation_get_all_pending`, then dismissing or resolving the test note.
+- Desktop browser only (not mobile-optimized); free for internal use under PolyForm Shield. If MCP is not configured, the toolbar still works in manual copy/paste mode.
 
 ### Testing and coverage
 

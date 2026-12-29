@@ -97,7 +97,6 @@ export default function PublicPreviewPage() {
   return (
     <div className="page-enter">
       <PageHeader
-        eyebrow="Vorschau · Öffentliche Website"
         title="Website-Vorschau"
         subtitle="Die öffentliche Website mit den aktuell veröffentlichten Inhalten."
         right={

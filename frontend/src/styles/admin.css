@@ -222,6 +222,9 @@
   background: var(--paper-2);
   color: var(--ink);
 }
+.admin-shell textarea {
+  resize: none;
+}
 .admin-shell input[type="date"]::-webkit-calendar-picker-indicator,
 .admin-shell input[type="time"]::-webkit-calendar-picker-indicator,
 .admin-shell input[type="datetime-local"]::-webkit-calendar-picker-indicator {
