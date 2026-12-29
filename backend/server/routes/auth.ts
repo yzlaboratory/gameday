@@ -1,14 +1,23 @@
+import crypto from "node:crypto";
 import express, { type Router } from "express";
 import { z } from "zod";
 import {
   attemptLogin,
   consumePasswordResetToken,
   createPasswordResetToken,
+  createSession,
   destroySession,
   hashPassword,
+  lookupAdmin,
   markResetUsed,
   validatePassword,
 } from "../auth.ts";
+import {
+  authorizationUrl,
+  completeLogin,
+  oidcConfigured,
+  oidcSignupUrl,
+} from "../oidc.ts";
 import {
   CSRF_COOKIE,
   SESSION_COOKIE,
@@ -31,7 +40,78 @@ export default function authRoutes(db: Db): Router {
     password: z.string().min(1),
   });
 
+  function startSession(
+    res: express.Response,
+    admin: { id: number; email: string },
+  ) {
+    const session = createSession(db, admin.id);
+    res.cookie(SESSION_COOKIE, session.id, cookieOptions(ABS_MS));
+    res.cookie(CSRF_COOKIE, session.csrf, csrfCookieOptions(ABS_MS));
+    return session;
+  }
+
+  router.get("/config", (_req, res) => {
+    res.json({ oidc: oidcConfigured(), signupUrl: oidcSignupUrl() });
+  });
+
+  router.get("/login", async (_req, res) => {
+    if (!oidcConfigured()) {
+      errorEnvelope(res, 404, "not_found", "OIDC ist nicht konfiguriert.");
+      return;
+    }
+    try {
+      const url = await authorizationUrl();
+      if (!url) {
+        errorEnvelope(res, 503, "unavailable", "Anmeldung nicht verfügbar.");
+        return;
+      }
+      res.redirect(url);
+    } catch (error) {
+      console.error("OIDC authorization start failed:", error);
+      errorEnvelope(res, 502, "upstream_error", "Anmeldung nicht verfügbar.");
+    }
+  });
+
+  router.get("/callback", async (req, res) => {
+    if (!oidcConfigured()) {
+      res.status(404).end();
+      return;
+    }
+    const code = typeof req.query.code === "string" ? req.query.code : "";
+    const state = typeof req.query.state === "string" ? req.query.state : "";
+    if (!code || !state) {
+      res.redirect("/admin/login?error=oidc");
+      return;
+    }
+    try {
+      const identity = await completeLogin(code, state);
+      if (!identity) {
+        res.redirect("/admin/login?error=oidc");
+        return;
+      }
+      const admin = lookupAdmin(db, identity.email);
+      if (!admin) {
+        res.redirect("/admin/login?error=not_authorized");
+        return;
+      }
+      startSession(res, admin);
+      res.redirect("/admin/news");
+    } catch (error) {
+      console.error("OIDC callback failed:", error);
+      res.redirect("/admin/login?error=oidc");
+    }
+  });
+
   router.post("/login", loginRateLimiter, async (req, res) => {
+    if (oidcConfigured()) {
+      errorEnvelope(
+        res,
+        400,
+        "oidc_required",
+        "Anmeldung erfolgt über yz-auth.",
+      );
+      return;
+    }
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
       errorEnvelope(res, 400, "bad_request", "Ungültige Anmeldedaten.");
@@ -151,7 +231,7 @@ export default function authRoutes(db: Db): Router {
 
   const createAdminSchema = z.object({
     email: z.email(),
-    password: z.string().min(12),
+    password: z.string().min(12).optional(),
     mustChangePassword: z.boolean().optional().default(false),
   });
   router.post("/admins", requireAuth, requireCsrf, async (req, res) => {
@@ -160,10 +240,17 @@ export default function authRoutes(db: Db): Router {
       errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.");
       return;
     }
-    const policy = validatePassword(parsed.data.password);
-    if (policy) {
-      errorEnvelope(res, 422, "password_policy", policy);
-      return;
+    const oidc = oidcConfigured();
+    if (!oidc) {
+      if (!parsed.data.password) {
+        errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.");
+        return;
+      }
+      const policy = validatePassword(parsed.data.password);
+      if (policy) {
+        errorEnvelope(res, 422, "password_policy", policy);
+        return;
+      }
     }
     const exists = db
       .prepare("SELECT 1 FROM admins WHERE email = ?")
@@ -172,7 +259,9 @@ export default function authRoutes(db: Db): Router {
       errorEnvelope(res, 409, "already_exists", "E-Mail bereits vergeben.");
       return;
     }
-    const hash = await hashPassword(parsed.data.password);
+    const hash = await hashPassword(
+      oidc ? crypto.randomBytes(32).toString("hex") : parsed.data.password!,
+    );
     const now = new Date().toISOString();
     const info = db
       .prepare(
@@ -182,7 +271,7 @@ export default function authRoutes(db: Db): Router {
       .run(
         parsed.data.email.toLowerCase(),
         hash,
-        parsed.data.mustChangePassword ? 1 : 0,
+        oidc ? 0 : parsed.data.mustChangePassword ? 1 : 0,
         now,
         now,
       );

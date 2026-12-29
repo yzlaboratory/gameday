@@ -19,6 +19,10 @@ export default function AdminsPage() {
   const [error, setError] = useState<string | null>(null);
   const [resetLink, setResetLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [config, setConfig] = useState<{
+    oidc: boolean;
+    signupUrl: string | null;
+  }>({ oidc: false, signupUrl: null });
 
   async function load() {
     setLoading(true);
@@ -33,17 +37,22 @@ export default function AdminsPage() {
   }
   useEffect(() => {
     void load();
+    api
+      .get<{ oidc: boolean; signupUrl: string | null }>("/api/auth/config")
+      .then(setConfig)
+      .catch(() => {});
   }, []);
 
   async function createAdmin(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     try {
-      await api.post("/api/auth/admins", {
-        email,
-        password,
-        mustChangePassword: true,
-      });
+      await api.post(
+        "/api/auth/admins",
+        config.oidc
+          ? { email }
+          : { email, password, mustChangePassword: true },
+      );
       setEmail("");
       setPassword("");
       notify("Administrator angelegt");
@@ -180,15 +189,17 @@ export default function AdminsPage() {
                 {r.created_at.slice(0, 10)}
               </div>
               <div className="px-5 py-3 flex justify-end">
-                <Button
-                  kind="ghost"
-                  size="sm"
-                  className="whitespace-nowrap"
-                  leading={<Icons.Link size={12} />}
-                  onClick={() => issueReset(r)}
-                >
-                  Reset-Link ausstellen
-                </Button>
+                {!config.oidc && (
+                  <Button
+                    kind="ghost"
+                    size="sm"
+                    className="whitespace-nowrap"
+                    leading={<Icons.Link size={12} />}
+                    onClick={() => issueReset(r)}
+                  >
+                    Reset-Link ausstellen
+                  </Button>
+                )}
               </div>
             </div>
           ))}
@@ -231,22 +242,43 @@ export default function AdminsPage() {
                 className="cs-input"
               />
             </label>
-            <label className="block">
-              <span
-                className="mb-1 block text-[11px] caps"
-                style={{ color: "var(--ink-3)" }}
+            {!config.oidc && (
+              <label className="block">
+                <span
+                  className="mb-1 block text-[11px] caps"
+                  style={{ color: "var(--ink-3)" }}
+                >
+                  Startpasswort (min. 12 Zeichen)
+                </span>
+                <input
+                  required
+                  type="password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="cs-input font-mono"
+                />
+              </label>
+            )}
+            {config.oidc && config.signupUrl && (
+              <p
+                className="text-[12px]"
+                style={{ color: "var(--ink-2)" }}
               >
-                Startpasswort (min. 12 Zeichen)
-              </span>
-              <input
-                required
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="cs-input font-mono"
-              />
-            </label>
+                Die freigegebene Person legt ihr Passwort unter{" "}
+                <a
+                  href={config.signupUrl}
+                  className="underline"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {config.signupUrl}
+                </a>{" "}
+                mit derselben E-Mail-Adresse fest und aktiviert damit ihr
+                Konto. Nur freigegebene E-Mail-Adressen erhalten Zugang zum
+                Admin-Bereich.
+              </p>
+            )}
             <div>
               <Button kind="primary" size="md" type="submit">
                 Administrator anlegen
