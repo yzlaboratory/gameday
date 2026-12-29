@@ -203,10 +203,69 @@
 .admin-shell .cs-input::placeholder {
   color: var(--ink-4);
 }
-.admin-shell .cs-input:focus {
+.admin-shell .cs-input:focus,
+.admin-shell .cs-input:focus-within {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--glow);
+}
+.admin-shell .rac-group {
+  padding: 6px 8px;
+}
+.admin-shell .rac-date-input {
+  font-variant-numeric: tabular-nums;
+}
+.admin-shell .rac-segment {
+  padding: 1px 2px;
+  border-radius: 4px;
+  outline: none;
+}
+.admin-shell .rac-segment[data-placeholder] {
+  color: var(--ink-4);
+}
+.admin-shell .rac-segment[data-focused],
+.admin-shell .rac-segment[data-focus-visible] {
+  background: var(--primary);
+  color: #fff;
+}
+.admin-shell.rac-popover {
+  min-height: 0;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--ink);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+}
+.admin-shell .rac-cell {
+  width: 32px;
+  height: 32px;
+  text-align: center;
+  font-size: 12.5px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink);
+  outline: none;
+}
+.admin-shell .rac-cell[data-selected] {
+  background: var(--primary);
+  color: #fff;
+}
+.admin-shell .rac-cell[data-hovered] {
+  background: var(--paper-3);
+}
+.admin-shell .rac-cell[data-selected][data-hovered] {
+  background: var(--primary-hover);
+}
+.admin-shell .rac-cell[data-focus-visible] {
+  box-shadow: 0 0 0 2px var(--primary-2);
+}
+.admin-shell .rac-cell[data-outside-month] {
+  color: var(--ink-4);
+}
+.admin-shell .rac-cell[data-disabled] {
+  opacity: 0.35;
+  cursor: default;
 }
 .admin-shell select.cs-input {
   appearance: none;

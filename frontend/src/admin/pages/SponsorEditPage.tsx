@@ -4,6 +4,7 @@ import { api, ApiError } from "../api";
 import type { Media, Sponsor, SponsorStatus } from "../types";
 import MediaUploader from "../components/MediaUploader";
 import { Button, Card, PageHeader, useToast } from "../ui";
+import { DateFieldInput } from "../ui/DateControls";
 
 const STATUS_LABEL: Record<SponsorStatus, string> = {
   active: "Aktiv",
@@ -47,8 +48,8 @@ export default function SponsorEditPage() {
         setLogo(s.logo);
         setWeight(s.weight);
         setStatus(s.status);
-        setActiveFrom(s.activeFrom?.slice(0, 16) ?? "");
-        setActiveUntil(s.activeUntil?.slice(0, 16) ?? "");
+        setActiveFrom(s.activeFrom?.slice(0, 10) ?? "");
+        setActiveUntil(s.activeUntil?.slice(0, 10) ?? "");
         setLoading(false);
       })
       .catch((e) => {
@@ -76,8 +77,12 @@ export default function SponsorEditPage() {
       logoMediaId: logo.id,
       weight,
       status,
-      activeFrom: activeFrom ? new Date(activeFrom).toISOString() : null,
-      activeUntil: activeUntil ? new Date(activeUntil).toISOString() : null,
+      activeFrom: activeFrom
+        ? new Date(`${activeFrom}T00:00:00`).toISOString()
+        : null,
+      activeUntil: activeUntil
+        ? new Date(`${activeUntil}T23:59:59.999`).toISOString()
+        : null,
       ...(editing
         ? {}
         : { logoHasOwnBackground: false, cardPalette: "transparent" }),
@@ -212,41 +217,73 @@ export default function SponsorEditPage() {
                   = Headliner-Platzierung.
                 </p>
               </label>
-              <div className="grid grid-cols-2 gap-4">
-                <label className="block">
-                  <span
-                    className="mb-1 block text-[11px] caps"
-                    style={{ color: "var(--ink-3)" }}
-                  >
-                    Aktiv ab (optional)
-                  </span>
-                  <input
-                    type="datetime-local"
-                    value={activeFrom}
-                    onChange={(e) => setActiveFrom(e.target.value)}
-                    className="cs-input"
-                  />
-                </label>
-                <label className="block">
-                  <span
-                    className="mb-1 block text-[11px] caps"
-                    style={{ color: "var(--ink-3)" }}
-                  >
-                    Aktiv bis (optional)
-                  </span>
-                  <input
-                    type="datetime-local"
-                    value={activeUntil}
-                    onChange={(e) => setActiveUntil(e.target.value)}
-                    className="cs-input"
-                  />
-                </label>
+              <div className="flex flex-wrap gap-4">
+                <DateFieldInput
+                  label="Aktiv ab (optional)"
+                  value={activeFrom}
+                  onChange={setActiveFrom}
+                  className="w-[240px]"
+                />
+                <DateFieldInput
+                  label="Aktiv bis (optional)"
+                  value={activeUntil}
+                  onChange={setActiveUntil}
+                  className="w-[240px]"
+                />
               </div>
             </Card>
-
+            <Card>
+              <fieldset
+                className="rounded-md p-3"
+                style={{ border: "1px solid var(--rule-2)" }}
+              >
+                <legend
+                  className="px-2 text-[10.5px] caps"
+                  style={{ color: "var(--ink-3)" }}
+                >
+                  Status
+                </legend>
+                {(["active", "archived"] as const).map((s) => (
+                  <label
+                    key={s}
+                    className="mb-1 flex min-h-8 cursor-pointer items-center gap-2 py-1 text-[13px]"
+                  >
+                    <input
+                      type="radio"
+                      name="status"
+                      checked={status === s}
+                      onChange={() => setStatus(s)}
+                    />
+                    {STATUS_LABEL[s]}
+                  </label>
+                ))}
+              </fieldset>
+            </Card>
+            {error && (
+              <div
+                role="alert"
+                className="rounded-md px-3 py-2 text-[12px]"
+                style={{
+                  border: "1px solid oklch(0.5 0.15 25 / 0.5)",
+                  background: "oklch(0.25 0.15 25 / 0.25)",
+                  color: "oklch(0.85 0.12 25)",
+                }}
+              >
+                {error}
+              </div>
+            )}
+            <Button
+              type="submit"
+              kind="primary"
+              size="lg"
+              className="justify-center"
+              disabled={saving}
+            >
+              {saving ? "Speichere…" : "Speichern"}
+            </Button>
           </div>
 
-          <aside aria-label="Vorschau und Status" className="space-y-4">
+          <aside aria-label="Vorschau" className="space-y-4">
             <Card>
               <div
                 className="caps text-[10.5px] mb-3"
@@ -321,55 +358,6 @@ export default function SponsorEditPage() {
                 ))}
               </div>
             </Card>
-            <Card>
-              <fieldset
-                className="rounded-md p-3"
-                style={{ border: "1px solid var(--rule-2)" }}
-              >
-                <legend
-                  className="px-2 text-[10.5px] caps"
-                  style={{ color: "var(--ink-3)" }}
-                >
-                  Status
-                </legend>
-                {(["active", "archived"] as const).map((s) => (
-                  <label
-                    key={s}
-                    className="mb-1 flex min-h-8 cursor-pointer items-center gap-2 py-1 text-[13px]"
-                  >
-                    <input
-                      type="radio"
-                      name="status"
-                      checked={status === s}
-                      onChange={() => setStatus(s)}
-                    />
-                    {STATUS_LABEL[s]}
-                  </label>
-                ))}
-              </fieldset>
-            </Card>
-            {error && (
-              <div
-                role="alert"
-                className="rounded-md px-3 py-2 text-[12px]"
-                style={{
-                  border: "1px solid oklch(0.5 0.15 25 / 0.5)",
-                  background: "oklch(0.25 0.15 25 / 0.25)",
-                  color: "oklch(0.85 0.12 25)",
-                }}
-              >
-                {error}
-              </div>
-            )}
-            <Button
-              type="submit"
-              kind="primary"
-              size="lg"
-              className="w-full justify-center"
-              disabled={saving}
-            >
-              {saving ? "Speichere…" : "Speichern"}
-            </Button>
           </aside>
         </form>
       </div>

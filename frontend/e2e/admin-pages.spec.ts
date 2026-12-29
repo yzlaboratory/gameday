@@ -131,6 +131,12 @@ test.describe("Admin pages", () => {
     await expect(page.getByText("Startseite · Partner & Förderer")).toBeVisible();
     await expect(page.getByText("Footer · Partner & Förderer")).toBeVisible();
     await expect(page.getByText("Social-Karussell")).toHaveCount(0);
+    await page.locator(".rac-group").first().locator("button").click();
+    await page.locator(".rac-cell").filter({ hasText: /^15$/ }).first().click();
+    await page.getByRole("button", { name: "Leeren" }).first().click();
+    await expect(
+      page.locator(".rac-group").first().locator(".rac-segment[data-placeholder]").first(),
+    ).toBeVisible();
 
     await page.getByLabel("Name").fill("Allianz E2E");
     await page.getByRole("button", { name: "Speichern" }).click();

@@ -17,6 +17,7 @@ import {
 } from "../ui";
 import type { PillTone } from "../ui/Pill";
 import * as Icons from "../ui/Icons";
+import { TimeFieldInput } from "../ui/DateControls";
 
 const DAYS_IN_ORDER: TrainingDay[] = [
   "Montag",
@@ -505,36 +506,12 @@ function SlotDialog(
             </div>
           </fieldset>
           <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span
-                className="caps mb-1 block text-[11px]"
-                style={{ color: "var(--ink-3)" }}
-              >
-                Beginn
-              </span>
-              <input
-                required
-                type="time"
-                value={timeFrom}
-                onChange={(e) => setTimeFrom(e.target.value)}
-                className="cs-input"
-              />
-            </label>
-            <label className="block">
-              <span
-                className="caps mb-1 block text-[11px]"
-                style={{ color: "var(--ink-3)" }}
-              >
-                Ende
-              </span>
-              <input
-                required
-                type="time"
-                value={timeTo}
-                onChange={(e) => setTimeTo(e.target.value)}
-                className="cs-input"
-              />
-            </label>
+            <TimeFieldInput
+              label="Beginn"
+              value={timeFrom}
+              onChange={setTimeFrom}
+            />
+            <TimeFieldInput label="Ende" value={timeTo} onChange={setTimeTo} />
           </div>
           <label className="block">
             <span
