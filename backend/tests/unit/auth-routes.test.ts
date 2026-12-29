@@ -251,4 +251,47 @@ describe("auth routes", () => {
         .must_change_password,
     ).toBe(1);
   });
+
+  it("switches to OIDC mode when configured", async () => {
+    process.env.YZ_AUTH_ISSUER = "https://auth.example.test/t/gameday";
+    process.env.YZ_AUTH_CLIENT_ID = "client-id";
+    process.env.YZ_AUTH_CLIENT_SECRET = "client-secret";
+    process.env.YZ_AUTH_REDIRECT_URI =
+      "https://svthalexweiler.de/api/auth/callback";
+    try {
+      const config = await request(srv).get("/api/auth/config");
+      expect(config.status).toBe(200);
+      expect(config.body).toEqual({
+        oidc: true,
+        signupUrl: "https://auth.example.test/t/gameday/signup",
+      });
+
+      const login = await request(srv)
+        .post("/api/auth/login")
+        .send({ email: "admin@example.org", password: "irrelevant" });
+      expect(login.status).toBe(400);
+      expect(login.body.code).toBe("oidc_required");
+
+      const callback = await request(srv).get("/api/auth/callback");
+      expect(callback.status).toBe(302);
+      expect(callback.headers.location).toBe("/admin/login?error=oidc");
+
+      const freshAuth = authFor(db, adminId);
+      const created = await request(srv)
+        .post("/api/auth/admins")
+        .set("Cookie", freshAuth.cookie)
+        .set("x-csrf-token", freshAuth.csrf)
+        .send({ email: "oidc@example.org" });
+      expect(created.status).toBe(201);
+      const row = db
+        .prepare("SELECT must_change_password FROM admins WHERE email = ?")
+        .get("oidc@example.org");
+      expect(row.must_change_password).toBe(0);
+    } finally {
+      delete process.env.YZ_AUTH_ISSUER;
+      delete process.env.YZ_AUTH_CLIENT_ID;
+      delete process.env.YZ_AUTH_CLIENT_SECRET;
+      delete process.env.YZ_AUTH_REDIRECT_URI;
+    }
+  });
 });
