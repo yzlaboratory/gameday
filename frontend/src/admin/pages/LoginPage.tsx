@@ -102,7 +102,16 @@ export default function LoginPage() {
               size="lg"
               className="w-full justify-center"
               onClick={() => {
-                window.location.href = "/api/auth/login";
+                setSubmitting(true);
+                api
+                  .get<{ url: string }>("/api/auth/login")
+                  .then((res) => {
+                    window.location.href = res.url;
+                  })
+                  .catch(() => {
+                    setSubmitting(false);
+                    setError("Anmeldung über yz-auth nicht verfügbar.");
+                  });
               }}
             >
               Mit yz-auth anmelden

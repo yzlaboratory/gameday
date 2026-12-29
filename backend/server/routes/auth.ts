@@ -71,8 +71,7 @@ export default function authRoutes(db: Db): Router {
         errorEnvelope(res, 502, "upstream_error", "Anmeldung nicht verfügbar.");
         return;
       }
-      res.writeHead(302, { Location: target.toString() });
-      res.end();
+      res.json({ url: target.toString() });
     } catch (error) {
       console.error("OIDC authorization start failed:", error);
       errorEnvelope(res, 502, "upstream_error", "Anmeldung nicht verfügbar.");
