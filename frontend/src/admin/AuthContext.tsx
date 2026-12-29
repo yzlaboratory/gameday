@@ -69,17 +69,12 @@ export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   }
 
   async function logout() {
-    let redirectUrl: string | null = null;
     try {
-      const res = await api.post<{ redirectUrl?: string | null }>(
-        "/api/auth/logout",
-      );
-      redirectUrl = res?.redirectUrl ?? null;
+      await api.post("/api/auth/logout");
     } finally {
       setCsrfToken(null);
       setAdmin(null);
     }
-    if (redirectUrl) window.location.assign(redirectUrl);
   }
 
   const value = useMemo(() => ({ admin, loading, login, logout, refresh }), [admin, loading]);

@@ -252,32 +252,31 @@ describe("auth routes", () => {
     ).toBe(1);
   });
 
-  it("switches to OIDC mode when configured", async () => {
+  it("authenticates via the yz-auth api when configured", async () => {
     process.env.YZ_AUTH_ISSUER = "https://auth.example.test/t/gameday";
-    process.env.YZ_AUTH_CLIENT_ID = "client-id";
-    process.env.YZ_AUTH_CLIENT_SECRET = "client-secret";
-    process.env.YZ_AUTH_REDIRECT_URI =
-      "https://svthalexweiler.de/api/auth/callback";
     process.env.YZ_AUTH_INTERNAL_TOKEN = "internal-token";
-    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 201 }));
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/authenticate")) {
+        return new Response("{}", { status: 200 });
+      }
+      if (url.endsWith("/accounts")) {
+        return new Response("{}", { status: 201 });
+      }
+      return new Response("{}", { status: 500 });
+    });
     vi.stubGlobal("fetch", fetchMock);
     try {
       const config = await request(srv).get("/api/auth/config");
       expect(config.status).toBe(200);
-      expect(config.body).toEqual({
-        oidc: true,
-        signupUrl: "https://auth.example.test/t/gameday/signup",
-      });
+      expect(config.body).toEqual({ oidc: true });
 
       const login = await request(srv)
         .post("/api/auth/login")
-        .send({ email: "admin@example.org", password: "irrelevant" });
-      expect(login.status).toBe(400);
-      expect(login.body.code).toBe("oidc_required");
-
-      const callback = await request(srv).get("/api/auth/callback");
-      expect(callback.status).toBe(302);
-      expect(callback.headers.location).toBe("/admin/login?error=oidc");
+        .send({ email: "new-admin@example.org", password: "secret-password" });
+      expect(login.status).toBe(200);
+      expect(login.body.admin.email).toBe("new-admin@example.org");
+      expect(login.headers["set-cookie"]).toBeTruthy();
 
       const freshAuth = authFor(db, adminId);
       const created = await request(srv)
@@ -286,10 +285,6 @@ describe("auth routes", () => {
         .set("x-csrf-token", freshAuth.csrf)
         .send({ email: "oidc@example.org" });
       expect(created.status).toBe(201);
-      const row = db
-        .prepare("SELECT must_change_password FROM admins WHERE email = ?")
-        .get("oidc@example.org");
-      expect(row.must_change_password).toBe(0);
       expect(fetchMock).toHaveBeenCalledWith(
         "https://auth.example.test/internal/t/gameday/accounts",
         expect.objectContaining({ method: "POST" }),
@@ -297,9 +292,6 @@ describe("auth routes", () => {
     } finally {
       vi.unstubAllGlobals();
       delete process.env.YZ_AUTH_ISSUER;
-      delete process.env.YZ_AUTH_CLIENT_ID;
-      delete process.env.YZ_AUTH_CLIENT_SECRET;
-      delete process.env.YZ_AUTH_REDIRECT_URI;
       delete process.env.YZ_AUTH_INTERNAL_TOKEN;
     }
   });

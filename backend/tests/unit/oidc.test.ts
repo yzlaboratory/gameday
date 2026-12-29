@@ -1,182 +1,82 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import {
-  authorizationUrl,
-  completeLogin,
-  endSessionUrl,
+  authenticateWithYzAuth,
+  inviteYzAuthAccount,
   oidcConfigured,
-  oidcSignupUrl,
-  resetOidcCache,
 } from "../../server/oidc.ts";
 
 const ISSUER = "https://auth.example.test/t/gameday";
-const CLIENT_ID = "client-id";
-const CLIENT_SECRET = "client-secret";
-const REDIRECT_URI = "https://svthalexweiler.de/api/auth/callback";
-
-const env = {
-  YZ_AUTH_ISSUER: ISSUER,
-  YZ_AUTH_CLIENT_ID: CLIENT_ID,
-  YZ_AUTH_CLIENT_SECRET: CLIENT_SECRET,
-  YZ_AUTH_REDIRECT_URI: REDIRECT_URI,
-};
+const TOKEN = "internal-token";
 
 let originalEnv: NodeJS.ProcessEnv;
 
 beforeEach(() => {
   originalEnv = { ...process.env };
-  Object.assign(process.env, env);
-  resetOidcCache();
+  process.env.YZ_AUTH_ISSUER = ISSUER;
+  process.env.YZ_AUTH_INTERNAL_TOKEN = TOKEN;
 });
 
 afterEach(() => {
   process.env = originalEnv;
-  resetOidcCache();
   vi.unstubAllGlobals();
 });
 
-function discoveryResponse() {
-  return new Response(
-    JSON.stringify({
-      issuer: ISSUER,
-      authorization_endpoint: `${ISSUER}/auth`,
-      token_endpoint: `${ISSUER}/token`,
-      userinfo_endpoint: `${ISSUER}/me`,
-      end_session_endpoint: `${ISSUER}/session/end`,
-      jwks_uri: `${ISSUER}/jwks`,
-    }),
-    { status: 200, headers: { "content-type": "application/json" } },
-  );
-}
-
-describe("oidc configuration", () => {
-  it("reports configured state and signup url", () => {
+describe("yz-auth api configuration", () => {
+  it("is configured when issuer and token are present", () => {
     expect(oidcConfigured()).toBe(true);
-    expect(oidcSignupUrl()).toBe(`${ISSUER}/signup`);
   });
 
-  it("is disabled when any setting is missing", async () => {
-    delete process.env.YZ_AUTH_CLIENT_SECRET;
+  it("is disabled when settings are missing or invalid", async () => {
+    delete process.env.YZ_AUTH_INTERNAL_TOKEN;
     expect(oidcConfigured()).toBe(false);
-    expect(oidcSignupUrl()).toBeNull();
-    await expect(authorizationUrl()).resolves.toBeNull();
-    await expect(completeLogin("code", "state")).resolves.toBeNull();
-    await expect(endSessionUrl()).resolves.toBeNull();
-  });
+    await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("error");
+    await expect(inviteYzAuthAccount("a@b.test")).resolves.toBe(false);
 
-  it("builds an RP-initiated logout url", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => discoveryResponse()),
-    );
-    const url = new URL((await endSessionUrl())!);
-    expect(url.origin).toBe("https://auth.example.test");
-    expect(url.pathname).toBe("/t/gameday/session/end");
-    expect(url.searchParams.get("client_id")).toBe(CLIENT_ID);
-    expect(url.searchParams.get("post_logout_redirect_uri")).toBe(
-      "https://svthalexweiler.de/admin/login",
-    );
+    process.env.YZ_AUTH_INTERNAL_TOKEN = TOKEN;
+    process.env.YZ_AUTH_ISSUER = "not a url";
+    expect(oidcConfigured()).toBe(false);
   });
 });
 
-describe("oidc authorization + callback", () => {
-  it("builds an authorization URL and completes login", async () => {
-    const { publicKey, privateKey } = await generateKeyPair("RS256");
-    const jwk = { ...(await exportJWK(publicKey)), kid: "test-key" };
-    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input);
-      if (url.endsWith("/.well-known/openid-configuration")) {
-        return discoveryResponse();
-      }
-      if (url.endsWith("/jwks")) {
-        return new Response(JSON.stringify({ keys: [jwk] }), { status: 200 });
-      }
-      if (url.endsWith("/token")) {
-        const body = init?.body as URLSearchParams;
-        const nonce = body.get("code_verifier");
-        expect(nonce).toBeTruthy();
-        const token = await new SignJWT({
-          nonce: (globalThis as { __lastNonce?: string }).__lastNonce,
-        })
-          .setProtectedHeader({ alg: "RS256", kid: "test-key" })
-          .setSubject("subject-1")
-          .setIssuer(ISSUER)
-          .setAudience(CLIENT_ID)
-          .setExpirationTime("5m")
-          .sign(privateKey);
-        return new Response(
-          JSON.stringify({ id_token: token, access_token: "access-token" }),
-          { status: 200 },
-        );
-      }
-      if (url.endsWith("/me")) {
-        expect(init?.headers).toMatchObject({
-          authorization: "Bearer access-token",
-        });
-        return new Response(
-          JSON.stringify({
-            sub: "subject-1",
-            email: "Admin@Example.org",
-            email_verified: true,
-          }),
-          { status: 200 },
-        );
-      }
-      throw new Error(`unexpected fetch ${url}`);
-    });
+describe("authenticateWithYzAuth", () => {
+  it("maps responses to login results", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 401 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 403 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 500 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const url = await authorizationUrl();
-    expect(url).toBeTruthy();
-    const authorize = new URL(url!);
-    expect(authorize.origin).toBe("https://auth.example.test");
-    expect(authorize.pathname).toBe("/t/gameday/auth");
-    expect(authorize.searchParams.get("code_challenge_method")).toBe("S256");
-    const state = authorize.searchParams.get("state")!;
-    (globalThis as { __lastNonce?: string }).__lastNonce =
-      authorize.searchParams.get("nonce") ?? undefined;
-
-    const identity = await completeLogin("the-code", state);
-    expect(identity).toEqual({
-      email: "admin@example.org",
-      subject: "subject-1",
-    });
-
-    expect(await completeLogin("the-code", state)).toBeNull();
+    await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("success");
+    await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("invalid");
+    await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("unverified");
+    await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("error");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://auth.example.test/internal/t/gameday/authenticate",
+      expect.objectContaining({ method: "POST" }),
+    );
   });
 
-  it("rejects a token endpoint on another origin", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        new Response(
-          JSON.stringify({
-            issuer: ISSUER,
-            authorization_endpoint: `${ISSUER}/auth`,
-            token_endpoint: "https://evil.example/token",
-            jwks_uri: `${ISSUER}/jwks`,
-          }),
-          { status: 200 },
-        ),
-      ),
-    );
-    const url = await authorizationUrl();
-    const state = new URL(url!).searchParams.get("state")!;
-    await expect(completeLogin("code", state)).resolves.toBeNull();
+  it("returns error when the request fails", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("error");
   });
+});
 
-  it("rejects a failed token response", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (input: RequestInfo | URL) => {
-        if (String(input).endsWith("/.well-known/openid-configuration")) {
-          return discoveryResponse();
-        }
-        return new Response("invalid_grant", { status: 400 });
-      }),
+describe("inviteYzAuthAccount", () => {
+  it("posts an invite and reports success", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(inviteYzAuthAccount("a@b.test")).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://auth.example.test/internal/t/gameday/accounts",
+      expect.objectContaining({ method: "POST" }),
     );
-    const url = await authorizationUrl();
-    const state = new URL(url!).searchParams.get("state")!;
-    await expect(completeLogin("code", state)).resolves.toBeNull();
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 500 })));
+    await expect(inviteYzAuthAccount("a@b.test")).resolves.toBe(false);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    await expect(inviteYzAuthAccount("a@b.test")).resolves.toBe(false);
   });
 });

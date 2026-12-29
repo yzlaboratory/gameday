@@ -19,10 +19,7 @@ export default function AdminsPage() {
   const [error, setError] = useState<string | null>(null);
   const [resetLink, setResetLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [config, setConfig] = useState<{
-    oidc: boolean;
-    signupUrl: string | null;
-  }>({ oidc: false, signupUrl: null });
+  const [config, setConfig] = useState<{ oidc: boolean }>({ oidc: false });
 
   async function load() {
     setLoading(true);
@@ -38,7 +35,7 @@ export default function AdminsPage() {
   useEffect(() => {
     void load();
     api
-      .get<{ oidc: boolean; signupUrl: string | null }>("/api/auth/config")
+      .get<{ oidc: boolean }>("/api/auth/config")
       .then(setConfig)
       .catch(() => {});
   }, []);

@@ -12,11 +12,9 @@ import {
   validatePassword,
 } from "../auth.ts";
 import {
-  authorizationUrl,
-  completeLogin,
-  endSessionUrl,
+  authenticateWithYzAuth,
+  inviteYzAuthAccount,
   oidcConfigured,
-  oidcSignupUrl,
 } from "../oidc.ts";
 import {
   CSRF_COOKIE,
@@ -31,34 +29,6 @@ import {
 import type { Db } from "../types.ts";
 
 const ABS_MS = 24 * 60 * 60 * 1000;
-
-async function inviteYzAuthAccount(email: string): Promise<boolean> {
-  const issuer = process.env.YZ_AUTH_ISSUER?.trim();
-  const token = process.env.YZ_AUTH_INTERNAL_TOKEN?.trim();
-  if (!issuer || !token) return false;
-  const issuerUrl = new URL(issuer);
-  const segments = issuerUrl.pathname.split("/").filter(Boolean);
-  const slug = segments[segments.length - 1];
-  if (!slug) return false;
-  try {
-    const response = await fetch(
-      `${issuerUrl.origin}/internal/t/${encodeURIComponent(slug)}/accounts`,
-      {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${token}`,
-          "content-type": "application/json",
-          accept: "application/json",
-        },
-        body: JSON.stringify({ email }),
-      },
-    );
-    return response.ok;
-  } catch (error) {
-    console.error("yz-auth account invite failed:", error);
-    return false;
-  }
-}
 
 export default function authRoutes(db: Db): Router {
   const router = express.Router();
@@ -92,75 +62,57 @@ export default function authRoutes(db: Db): Router {
   }
 
   router.get("/config", (_req, res) => {
-    res.json({ oidc: oidcConfigured(), signupUrl: oidcSignupUrl() });
-  });
-
-  router.get("/login", async (_req, res) => {
-    if (!oidcConfigured()) {
-      errorEnvelope(res, 404, "not_found", "OIDC ist nicht konfiguriert.");
-      return;
-    }
-    try {
-      const url = await authorizationUrl();
-      if (!url) {
-        errorEnvelope(res, 503, "unavailable", "Anmeldung nicht verfügbar.");
-        return;
-      }
-      const target = new URL(url);
-      const issuer = new URL(process.env.YZ_AUTH_ISSUER!);
-      if (target.protocol !== "https:" || target.origin !== issuer.origin) {
-        errorEnvelope(res, 502, "upstream_error", "Anmeldung nicht verfügbar.");
-        return;
-      }
-      res.json({ url: target.toString() });
-    } catch (error) {
-      console.error("OIDC authorization start failed:", error);
-      errorEnvelope(res, 502, "upstream_error", "Anmeldung nicht verfügbar.");
-    }
-  });
-
-  router.get("/callback", async (req, res) => {
-    if (!oidcConfigured()) {
-      res.status(404).end();
-      return;
-    }
-    const code = typeof req.query.code === "string" ? req.query.code : "";
-    const state = typeof req.query.state === "string" ? req.query.state : "";
-    if (!code || !state) {
-      res.redirect("/admin/login?error=oidc");
-      return;
-    }
-    try {
-      const identity = await completeLogin(code, state);
-      if (!identity) {
-        res.redirect("/admin/login?error=oidc");
-        return;
-      }
-      const admin = ensureAdmin(identity.email);
-      startSession(res, admin);
-      res.redirect("/admin/news");
-    } catch (error) {
-      console.error("OIDC callback failed:", error);
-      res.redirect("/admin/login?error=oidc");
-    }
+    res.json({ oidc: oidcConfigured() });
   });
 
   router.post("/login", loginRateLimiter, async (req, res) => {
-    if (oidcConfigured()) {
-      errorEnvelope(
-        res,
-        400,
-        "oidc_required",
-        "Anmeldung erfolgt über yz-auth.",
-      );
-      return;
-    }
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
       errorEnvelope(res, 400, "bad_request", "Ungültige Anmeldedaten.");
       return;
     }
     const { email, password } = parsed.data;
+    if (oidcConfigured()) {
+      const result = await authenticateWithYzAuth(
+        email.trim().toLowerCase(),
+        password,
+      );
+      if (result === "invalid") {
+        errorEnvelope(
+          res,
+          401,
+          "invalid_credentials",
+          "E-Mail oder Passwort stimmt nicht.",
+        );
+        return;
+      }
+      if (result === "unverified") {
+        errorEnvelope(
+          res,
+          403,
+          "unverified",
+          "E-Mail-Adresse ist noch nicht bestätigt.",
+        );
+        return;
+      }
+      if (result !== "success") {
+        errorEnvelope(
+          res,
+          502,
+          "upstream_error",
+          "Anmeldung derzeit nicht verfügbar.",
+        );
+        return;
+      }
+      const admin = ensureAdmin(email.trim().toLowerCase());
+      const session = startSession(res, admin);
+      res.json({
+        admin: { id: admin.id, email: admin.email },
+        csrfToken: session.csrf,
+        mustChangePassword: false,
+      });
+      return;
+    }
     const result = await attemptLogin(db, email.toLowerCase(), password);
     if (!result.ok) {
       if (result.reason === "locked") {
@@ -197,8 +149,7 @@ export default function authRoutes(db: Db): Router {
       destroySession(db, req.session!.id);
       res.clearCookie(SESSION_COOKIE, cookieOptions(0));
       res.clearCookie(CSRF_COOKIE, csrfCookieOptions(0));
-      const redirectUrl = await endSessionUrl();
-      res.json({ ok: true, redirectUrl });
+      res.json({ ok: true });
     },
   );
 
