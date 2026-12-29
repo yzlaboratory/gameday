@@ -3,6 +3,7 @@ import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import {
   authorizationUrl,
   completeLogin,
+  endSessionUrl,
   oidcConfigured,
   oidcSignupUrl,
   resetOidcCache,
@@ -41,6 +42,7 @@ function discoveryResponse() {
       authorization_endpoint: `${ISSUER}/auth`,
       token_endpoint: `${ISSUER}/token`,
       userinfo_endpoint: `${ISSUER}/me`,
+      end_session_endpoint: `${ISSUER}/session/end`,
       jwks_uri: `${ISSUER}/jwks`,
     }),
     { status: 200, headers: { "content-type": "application/json" } },
@@ -59,6 +61,21 @@ describe("oidc configuration", () => {
     expect(oidcSignupUrl()).toBeNull();
     await expect(authorizationUrl()).resolves.toBeNull();
     await expect(completeLogin("code", "state")).resolves.toBeNull();
+    await expect(endSessionUrl()).resolves.toBeNull();
+  });
+
+  it("builds an RP-initiated logout url", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => discoveryResponse()),
+    );
+    const url = new URL((await endSessionUrl())!);
+    expect(url.origin).toBe("https://auth.example.test");
+    expect(url.pathname).toBe("/t/gameday/session/end");
+    expect(url.searchParams.get("client_id")).toBe(CLIENT_ID);
+    expect(url.searchParams.get("post_logout_redirect_uri")).toBe(
+      "https://svthalexweiler.de/admin/login",
+    );
   });
 });
 

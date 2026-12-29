@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import express, { type Router } from "express";
 import { z } from "zod";
 import {
@@ -33,6 +32,34 @@ import type { Db } from "../types.ts";
 
 const ABS_MS = 24 * 60 * 60 * 1000;
 
+async function inviteYzAuthAccount(email: string): Promise<boolean> {
+  const issuer = process.env.YZ_AUTH_ISSUER?.trim();
+  const token = process.env.YZ_AUTH_INTERNAL_TOKEN?.trim();
+  if (!issuer || !token) return false;
+  const issuerUrl = new URL(issuer);
+  const segments = issuerUrl.pathname.split("/").filter(Boolean);
+  const slug = segments[segments.length - 1];
+  if (!slug) return false;
+  try {
+    const response = await fetch(
+      `${issuerUrl.origin}/internal/t/${encodeURIComponent(slug)}/accounts`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+          accept: "application/json",
+        },
+        body: JSON.stringify({ email }),
+      },
+    );
+    return response.ok;
+  } catch (error) {
+    console.error("yz-auth account invite failed:", error);
+    return false;
+  }
+}
+
 export default function authRoutes(db: Db): Router {
   const router = express.Router();
 
@@ -40,33 +67,6 @@ export default function authRoutes(db: Db): Router {
     email: z.email(),
     password: z.string().min(1),
   });
-
-  async function inviteYzAuthAccount(email: string): Promise<boolean> {
-    const issuer = process.env.YZ_AUTH_ISSUER?.trim();
-    const token = process.env.YZ_AUTH_INTERNAL_TOKEN?.trim();
-    if (!issuer || !token) return false;
-    const issuerUrl = new URL(issuer);
-    const slug = issuerUrl.pathname.split("/").filter(Boolean).pop();
-    if (!slug) return false;
-    try {
-      const response = await fetch(
-        `${issuerUrl.origin}/internal/t/${encodeURIComponent(slug)}/accounts`,
-        {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${token}`,
-            "content-type": "application/json",
-            accept: "application/json",
-          },
-          body: JSON.stringify({ email }),
-        },
-      );
-      return response.ok;
-    } catch (error) {
-      console.error("yz-auth account invite failed:", error);
-      return false;
-    }
-  }
 
   function ensureAdmin(email: string): { id: number; email: string } {
     const existing = lookupAdmin(db, email);
