@@ -167,7 +167,7 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 
 ### Deployment
 
-- Push to `main` triggers `.github/workflows/deploy.yml`: install with `npm ci --legacy-peer-deps`, `npm run typecheck`, `npm test`, then an SSM command on the EC2 instance (`/opt/gameday`) running `git checkout --force <sha>` and `docker compose up -d --build`.
+- Push to `main` triggers `.github/workflows/coverage.yml`: `coverage` runs `npm run verify`, then `sonar` runs the SonarQube Cloud scan with `sonar.qualitygate.wait=true` (and fails on `main` if `SONAR_TOKEN` is missing). Only after the entire `Coverage` workflow succeeds does `.github/workflows/deploy.yml` run via `workflow_run`, deploying the exact `workflow_run.head_sha` to the EC2 instance (`/opt/gameday`) via SSM with `git checkout --force <sha>` and `docker compose up -d --build`.
 - `Dockerfile` builds the SPA (`dist/`) and typed server (`dist-server/`) in the builder stage and runs `node dist-server/server.js` on port 4321 inside the container.
 - `docker-compose.yml` runs the app behind Traefik v3.3 with Let's Encrypt SSL; Traefik exposes only 80/443 and the app port is internal to the compose network.
 - Domains: `svthalexweiler.de` / `www.svthalexweiler.de`.

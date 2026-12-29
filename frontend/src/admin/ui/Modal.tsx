@@ -37,9 +37,14 @@ export function Modal({
       event.preventDefault();
       onCloseRef.current();
     };
+    const onClick = (event: MouseEvent) => {
+      if (event.target === dialog) onCloseRef.current();
+    };
     dialog?.addEventListener("cancel", onCancel);
+    dialog?.addEventListener("click", onClick);
     return () => {
       dialog?.removeEventListener("cancel", onCancel);
+      dialog?.removeEventListener("click", onClick);
       if (dialog?.open) dialog.close();
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
@@ -58,9 +63,6 @@ export function Modal({
         font: "inherit",
         background: "rgba(0,0,0,.7)",
         minHeight: 0,
-      }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) onClose();
       }}
     >
       <div

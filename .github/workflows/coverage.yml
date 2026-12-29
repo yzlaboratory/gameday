@@ -171,6 +171,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Require SONAR_TOKEN on main
+        if: github.event_name == 'push' && env.SONAR_TOKEN == ''
+        run: |
+          echo "::error::SONAR_TOKEN is required on main so deploys only run after a green SonarQube quality gate"
+          exit 1
+
       - name: Download merged coverage report
         if: env.SONAR_TOKEN != ''
         uses: actions/download-artifact@v8
@@ -183,4 +189,4 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v9
         with:
           args: >
-            -Dsonar.qualitygate.wait=${{ vars.SONAR_QUALITY_GATE_WAIT || 'false' }}
+            -Dsonar.qualitygate.wait=true

@@ -1,7 +1,9 @@
 name: Deploy to AWS
 
 on:
-  push:
+  workflow_run:
+    workflows: [Coverage]
+    types: [completed]
     branches: [main]
 
 permissions:
@@ -13,31 +15,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  test:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci --legacy-peer-deps
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Install Playwright headless shell
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --only-shell chromium
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Run npm test
-        run: npm test
-
   deploy:
-    needs: test
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: aws-actions/configure-aws-credentials@v6
@@ -68,7 +50,7 @@ jobs:
         id: ssm
         env:
           INSTANCE_ID: ${{ steps.resolve.outputs.instance_id }}
-          SHA: ${{ github.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
 
