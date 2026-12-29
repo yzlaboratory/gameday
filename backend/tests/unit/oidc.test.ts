@@ -52,12 +52,12 @@ describe("oidc configuration", () => {
     expect(oidcSignupUrl()).toBe(`${ISSUER}/signup`);
   });
 
-  it("is disabled when any setting is missing", () => {
+  it("is disabled when any setting is missing", async () => {
     delete process.env.YZ_AUTH_CLIENT_SECRET;
     expect(oidcConfigured()).toBe(false);
     expect(oidcSignupUrl()).toBeNull();
-    expect(authorizationUrl()).resolves.toBeNull();
-    expect(completeLogin("code", "state")).resolves.toBeNull();
+    await expect(authorizationUrl()).resolves.toBeNull();
+    await expect(completeLogin("code", "state")).resolves.toBeNull();
   });
 });
 
