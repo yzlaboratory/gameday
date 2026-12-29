@@ -20,7 +20,9 @@ export function parseInstagramToken(
   return trimmed === PLACEHOLDER ? null : trimmed;
 }
 
-export function invalidateInstagramTokenCache(): void {}
+export function invalidateInstagramTokenCache(): void {
+  return undefined;
+}
 
 export async function getInstagramToken(
   options: InstagramTokenOptions = {},

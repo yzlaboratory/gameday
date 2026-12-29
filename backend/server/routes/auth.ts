@@ -65,7 +65,13 @@ export default function authRoutes(db: Db): Router {
         errorEnvelope(res, 503, "unavailable", "Anmeldung nicht verfügbar.");
         return;
       }
-      res.redirect(url);
+      const target = new URL(url);
+      const issuer = new URL(process.env.YZ_AUTH_ISSUER!);
+      if (target.protocol !== "https:" || target.origin !== issuer.origin) {
+        errorEnvelope(res, 502, "upstream_error", "Anmeldung nicht verfügbar.");
+        return;
+      }
+      res.redirect(target.toString());
     } catch (error) {
       console.error("OIDC authorization start failed:", error);
       errorEnvelope(res, 502, "upstream_error", "Anmeldung nicht verfügbar.");
@@ -263,6 +269,7 @@ export default function authRoutes(db: Db): Router {
       oidc ? crypto.randomBytes(32).toString("hex") : parsed.data.password!,
     );
     const now = new Date().toISOString();
+    const mustChange = oidc ? 0 : Number(parsed.data.mustChangePassword);
     const info = db
       .prepare(
         `INSERT INTO admins (email, password_hash, must_change_password, created_at, updated_at)
@@ -271,7 +278,7 @@ export default function authRoutes(db: Db): Router {
       .run(
         parsed.data.email.toLowerCase(),
         hash,
-        oidc ? 0 : parsed.data.mustChangePassword ? 1 : 0,
+        mustChange,
         now,
         now,
       );

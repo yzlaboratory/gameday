@@ -23,8 +23,9 @@ function r2Config(): R2Config | null {
   const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim();
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim();
   if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) return null;
-  const prefix = (process.env.R2_MEDIA_PREFIX ?? "gameday/media")
-    .replace(/^\/+|\/+$/g, "");
+  let prefix = process.env.R2_MEDIA_PREFIX ?? "gameday/media";
+  while (prefix.startsWith("/")) prefix = prefix.slice(1);
+  while (prefix.endsWith("/")) prefix = prefix.slice(0, -1);
   return {
     endpoint,
     bucket,
@@ -82,16 +83,19 @@ export async function writeMediaObject(
 }
 
 function relativeMediaKey(originalPath: string): string {
-  const normalized = originalPath.replace(/\\/g, "/");
+  const normalized = originalPath.split("\\").join("/");
   const marker = "/media/";
   if (normalized.includes(marker)) {
     return normalized.slice(normalized.indexOf(marker) + marker.length);
   }
-  const root = mediaRoot().replace(/\\/g, "/").replace(/\/+$/, "");
+  let root = mediaRoot().split("\\").join("/");
+  while (root.endsWith("/")) root = root.slice(0, -1);
   if (normalized.startsWith(`${root}/`)) {
     return normalized.slice(root.length + 1);
   }
-  return normalized.replace(/^\/+/, "");
+  let key = normalized;
+  while (key.startsWith("/")) key = key.slice(1);
+  return key;
 }
 
 export async function deleteMediaObjectDir(

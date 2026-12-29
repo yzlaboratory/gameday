@@ -31,8 +31,12 @@ function oidcConfig(): OidcConfig | null {
   const clientSecret = process.env.YZ_AUTH_CLIENT_SECRET?.trim();
   const redirectUri = process.env.YZ_AUTH_REDIRECT_URI?.trim();
   if (!issuer || !clientId || !clientSecret || !redirectUri) return null;
+  let normalizedIssuer = issuer;
+  while (normalizedIssuer.endsWith("/")) {
+    normalizedIssuer = normalizedIssuer.slice(0, -1);
+  }
   return {
-    issuer: issuer.replace(/\/+$/, ""),
+    issuer: normalizedIssuer,
     clientId,
     clientSecret,
     redirectUri,
@@ -122,10 +126,18 @@ export async function completeLogin(
   }
   pending.delete(state);
   const meta = await discovery(config);
+  const issuerUrl = new URL(config.issuer);
+  const tokenUrl = new URL(meta.token_endpoint);
+  if (
+    tokenUrl.protocol !== "https:" ||
+    tokenUrl.origin !== issuerUrl.origin
+  ) {
+    return null;
+  }
   const basic = Buffer.from(
     `${encodeURIComponent(config.clientId)}:${encodeURIComponent(config.clientSecret)}`,
   ).toString("base64");
-  const response = await fetch(meta.token_endpoint, {
+  const response = await fetch(tokenUrl, {
     method: "POST",
     headers: {
       authorization: `Basic ${basic}`,
