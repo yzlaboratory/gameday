@@ -361,10 +361,15 @@ test.describe("Admin pages", () => {
       page.getByRole("status").filter({ hasText: "droppable area 1" }),
     ).toBeVisible();
     await expect
-      .poll(async () => {
-        await page.keyboard.press("ArrowRight");
-        return page.getByRole("status").innerText();
-      })
+      .poll(
+        async () => {
+          const text = await page.getByRole("status").innerText();
+          if (text.includes("droppable area 2")) return text;
+          await page.keyboard.press("ArrowRight");
+          return text;
+        },
+        { intervals: [100] },
+      )
       .toContain("droppable area 2");
     await page.keyboard.press("Space");
     await expect.poll(async () => names.allInnerTexts()).not.toEqual(before);

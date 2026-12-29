@@ -4,6 +4,11 @@ import { join } from "node:path";
 import { test, expect } from "./support/fixtures";
 import { getAdminCreds, loginViaForm } from "./support/admin";
 
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64",
+);
+
 const creds = getAdminCreds();
 const hasAdminCredentials = creds !== null;
 const authFile = join(
@@ -76,6 +81,18 @@ test.describe("Admin news block editor", () => {
     await page.locator('[data-testid="tag-preset-Verein"]').click();
     await page.locator('[data-testid="metadata-slug-input"]').fill(slug);
 
+    await page.locator('[data-testid="media-uploader-file-news"]').setInputFiles({
+      name: "e2e-hero.png",
+      mimeType: "image/png",
+      buffer: PNG,
+    });
+    await expect(page.locator("img[src*='/media/news/']").first()).toBeVisible();
+    await page.locator('[data-testid="block-add-image"]').click();
+    await expect(page.locator('[data-testid="block-row"]').last()).toHaveAttribute(
+      "data-kind",
+      "image",
+    );
+
     await page.locator('[data-testid="editor-save"]').click();
 
     await page.waitForURL(/\/admin\/news\/\d+$/, { timeout: 10_000 });
@@ -90,9 +107,12 @@ test.describe("Admin news block editor", () => {
     ).toHaveAttribute("data-kind", "heading");
 
     await page.goto("/admin/news");
-    await expect(
-      page.getByRole("link").filter({ hasText: title }).first(),
-    ).toBeVisible();
+    const articleRow = page.getByRole("link").filter({ hasText: title }).first();
+    await expect(articleRow).toBeVisible();
+    await expect(articleRow.locator("img")).toHaveAttribute(
+      "src",
+      /\/media\/news\//,
+    );
   });
 
   test("guards unsaved changes when navigating back", async ({ page }) => {

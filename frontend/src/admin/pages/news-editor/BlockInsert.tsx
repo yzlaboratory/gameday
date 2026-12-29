@@ -7,7 +7,11 @@ interface Props {
   onInsert: (kind: NewsBlockKind) => void;
 }
 
-const options: { kind: NewsBlockKind; label: string; icon: keyof typeof Icons }[] = [
+export const BLOCK_INSERT_OPTIONS: {
+  kind: NewsBlockKind;
+  label: string;
+  icon: keyof typeof Icons;
+}[] = [
   { kind: "paragraph", label: "Absatz", icon: "List" },
   { kind: "heading", label: "Überschrift", icon: "Heading" },
   { kind: "image", label: "Bild", icon: "Image" },
@@ -45,7 +49,7 @@ export default function BlockInsert({ visible, onToggle, onInsert }: Readonly<Pr
           role="menu"
           data-testid="block-insert-menu"
         >
-          {options.map((o) => {
+          {BLOCK_INSERT_OPTIONS.map((o) => {
             const IconCmp = Icons[o.icon] as React.FC<{
               size?: number;
               stroke?: string;

@@ -4,6 +4,7 @@ import { api } from "../api";
 import type { News } from "../types";
 import { Button, Card, PageHeader } from "../ui";
 import * as Icons from "../ui/Icons";
+import { thumbUrl } from "./media/helpers";
 
 const ROW_COLS = "80px 1fr 140px 140px";
 
@@ -149,7 +150,9 @@ export default function NewsListPage() {
             </div>
           )}
           {!loading &&
-            visible.map((n) => (
+            visible.map((n) => {
+              const heroSrc = n.hero ? thumbUrl(n.hero) : null;
+              return (
               <a
                 key={n.id}
                 href={`/admin/news/${n.id}`}
@@ -172,9 +175,9 @@ export default function NewsListPage() {
                 }}
               >
                 <div className="px-4 py-3 flex items-center">
-                  {n.hero?.variants["320w"] || n.hero?.variants["160w"] ? (
+                  {heroSrc ? (
                     <img
-                      src={n.hero.variants["320w"] || n.hero.variants["160w"]}
+                      src={heroSrc}
                       alt=""
                       className="w-12 h-12 rounded object-cover"
                     />
@@ -212,7 +215,8 @@ export default function NewsListPage() {
                   {formatDate(n.publishAt ?? n.createdAt)}
                 </div>
               </a>
-            ))}
+              );
+            })}
             </div>
           </div>
         </Card>

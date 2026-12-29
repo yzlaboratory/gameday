@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  blockToHtml,
   compileBlocksToHtml,
   htmlToBlocks,
   backfillNewsBlocks,
@@ -29,6 +30,16 @@ describe("compileBlocksToHtml — happy path per kind", () => {
         { kind: "heading", level: 3, text: "Klein" },
       ]),
     ).toBe("<h1>Überschrift</h1>\n<h2>Zwischen</h2>\n<h3>Klein</h3>");
+  });
+
+  it("renders lead, quote, and unknown blocks directly", () => {
+    expect(blockToHtml({ kind: "lead", text: "Einleitung." })).toBe(
+      '<p class="lead">Einleitung.</p>',
+    );
+    expect(
+      blockToHtml({ kind: "quote", text: "Zitat.", attr: "" }),
+    ).toBe("<blockquote>Zitat.</blockquote>");
+    expect(blockToHtml({ kind: "unknown" } as never)).toBe("");
   });
 
   it("renders paragraph preserving newlines as <br>", () => {

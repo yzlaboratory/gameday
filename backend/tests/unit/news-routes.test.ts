@@ -129,6 +129,52 @@ describe("news crud", () => {
     expect(hardDel.body.hard).toBe(true);
   });
 
+  it("serves published news by slug and handles missing/bad requests", async () => {
+    const created = await request(srv)
+      .post("/api/news")
+      .set("Cookie", auth.cookie)
+      .set("x-csrf-token", auth.csrf)
+      .send({
+        title: "Public Slug Test",
+        tag: "Verein",
+        short: "Kurztext",
+        blocks: [{ kind: "paragraph", text: "Inhalt" }],
+        status: "published",
+      });
+    expect(created.status).toBe(201);
+
+    const found = await request(srv).get(
+      `/api/news/public/${created.body.slug}`,
+    );
+    expect(found.status).toBe(200);
+    expect(found.body.title).toBe("Public Slug Test");
+
+    const missing = await request(srv).get(
+      "/api/news/public/does-not-exist",
+    );
+    expect(missing.status).toBe(404);
+
+    const missingPatch = await request(srv)
+      .patch("/api/news/999999")
+      .set("Cookie", auth.cookie)
+      .set("x-csrf-token", auth.csrf)
+      .send({ title: "X" });
+    expect(missingPatch.status).toBe(404);
+
+    const badPatch = await request(srv)
+      .patch(`/api/news/${created.body.id}`)
+      .set("Cookie", auth.cookie)
+      .set("x-csrf-token", auth.csrf)
+      .send({ title: "" });
+    expect(badPatch.status).toBe(400);
+
+    const missingDelete = await request(srv)
+      .delete("/api/news/999999")
+      .set("Cookie", auth.cookie)
+      .set("x-csrf-token", auth.csrf);
+    expect(missingDelete.status).toBe(404);
+  });
+
   it("rejects write without CSRF token", async () => {
     const res = await request(srv)
       .post("/api/news")

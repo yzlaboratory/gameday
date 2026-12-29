@@ -3,10 +3,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import slug from "slug";
 import { api, ApiError } from "../api";
 import type { Media, News, NewsBlock } from "../types";
+import MediaUploader from "../components/MediaUploader";
 import { Button, Card, ConfirmDialog, useToast } from "../ui";
 import * as Icons from "../ui/Icons";
 import BlockBody from "./news-editor/BlockBody";
-import BlockInsert from "./news-editor/BlockInsert";
+import BlockInsert, {
+  BLOCK_INSERT_OPTIONS,
+} from "./news-editor/BlockInsert";
 import BlockInspector from "./news-editor/BlockInspector";
 import BlockRow from "./news-editor/BlockRow";
 import MetadataPanel from "./news-editor/MetadataPanel";
@@ -50,6 +53,7 @@ export default function NewsEditPage() {
   const [slugVal, setSlugVal] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
   const [blocks, setBlocks] = useState<KeyedBlock[]>([]);
+  const [hero, setHero] = useState<Media | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [insertAfterKey, setInsertAfterKey] = useState<string | null>(null);
 
@@ -78,6 +82,7 @@ export default function NewsEditPage() {
         setTag(n.tag);
         setSlugVal(n.slug);
         setSlugEdited(true);
+        setHero(n.hero);
         const initial = keyBlocks(
           n.blocks.length ? n.blocks : [newBlock("paragraph")],
         );
@@ -90,6 +95,7 @@ export default function NewsEditPage() {
             tag: n.tag,
             slugVal: n.slug,
             blocks: initial,
+            hero: n.hero,
           }),
         );
         setLoading(false);
@@ -111,7 +117,14 @@ export default function NewsEditPage() {
     setBlocks(seed);
     setActiveKey(seed[0].__key);
     setSavedSnapshot(
-      JSON.stringify({ title: "", short: "", tag: "", slugVal: "", blocks: seed }),
+      JSON.stringify({
+        title: "",
+        short: "",
+        tag: "",
+        slugVal: "",
+        blocks: seed,
+        hero: null,
+      }),
     );
   }, [editing, blocks.length]);
 
@@ -150,8 +163,8 @@ export default function NewsEditPage() {
   );
 
   const formState = useMemo(
-    () => ({ title, short, tag, slugVal, blocks }),
-    [title, short, tag, slugVal, blocks],
+    () => ({ title, short, tag, slugVal, blocks, hero }),
+    [title, short, tag, slugVal, blocks, hero],
   );
   const dirty = !loading && JSON.stringify(formState) !== savedSnapshot;
 
@@ -171,13 +184,14 @@ export default function NewsEditPage() {
       short,
       slug: slugVal || undefined,
       blocks: stripKeys(blocks),
+      heroMediaId: hero?.id ?? null,
       status: "published",
     };
     if (!editing) {
       payload.publishAt = new Date().toISOString();
     }
     return payload;
-  }, [editing, title, tag, short, slugVal, blocks]);
+  }, [editing, title, tag, short, slugVal, blocks, hero]);
 
   const autosave = useAutosave({
     value: formState,
@@ -464,11 +478,67 @@ export default function NewsEditPage() {
                     />
                   </div>
                 ))}
+                <div
+                  className="mt-5 border-t pt-4"
+                  style={{ borderColor: "var(--rule)" }}
+                >
+                  <div
+                    className="caps mb-2 text-[10.5px]"
+                    style={{ color: "var(--ink-3)" }}
+                  >
+                    Block hinzufügen
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {BLOCK_INSERT_OPTIONS.map((o) => {
+                      const IconCmp = Icons[o.icon] as React.FC<{
+                        size?: number;
+                        stroke?: string;
+                      }>;
+                      return (
+                        <button
+                          key={o.kind}
+                          type="button"
+                          onClick={() =>
+                            onInsert(blocks.at(-1)?.__key ?? null, o.kind)
+                          }
+                          className="cs-focus inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12px]"
+                          style={{
+                            background: "var(--paper-3)",
+                            color: "var(--ink-2)",
+                            border: "1px solid var(--rule-2)",
+                          }}
+                          data-testid={`block-add-${o.kind}`}
+                        >
+                          <IconCmp size={12} stroke="var(--ink-2)" />
+                          {o.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </Card>
           </div>
 
           <div className="space-y-5 lg:col-span-4">
+            <Card padded={false}>
+              <div
+                className="rule-b caps px-5 py-3 text-[10.5px]"
+                style={{ color: "var(--ink-3)" }}
+              >
+                Titelbild
+              </div>
+              <div className="p-5">
+                <MediaUploader
+                  kind="news"
+                  value={hero}
+                  onChange={setHero}
+                  label=""
+                  helper="Wird in der News-Übersicht, auf Karten und oben im Artikel angezeigt."
+                />
+              </div>
+            </Card>
+
             <Card padded={false}>
               <div
                 className="rule-b caps px-5 py-3 text-[10.5px]"

@@ -22,7 +22,18 @@ function n(over: Partial<News> & { id: number }): News {
   };
 }
 
-const FIXTURE = [n({ id: 1, title: "Derbysieg" }), n({ id: 2, title: "Trainingsauftakt" })];
+const FIXTURE = [
+  n({
+    id: 1,
+    title: "Derbysieg",
+    hero: {
+      id: 10,
+      variants: { "400w": "/media/news/10/400w.webp" },
+      mimeType: "image/webp",
+    },
+  }),
+  n({ id: 2, title: "Trainingsauftakt" }),
+];
 
 function renderPage() {
   return render(
@@ -45,6 +56,15 @@ describe("NewsListPage", () => {
     renderPage();
     await waitFor(() => screen.getByRole("link", { name: "Derbysieg bearbeiten" }));
     expect(screen.getByRole("link", { name: "Trainingsauftakt bearbeiten" })).toBeInTheDocument();
+  });
+
+  it("renders the hero thumbnail from available media variants", async () => {
+    renderPage();
+    const row = await screen.findByRole("link", {
+      name: "Derbysieg bearbeiten",
+    });
+    const img = row.querySelector("img");
+    expect(img?.getAttribute("src")).toBe("/media/news/10/400w.webp");
   });
 
   it("shows an error banner and retries loading", async () => {

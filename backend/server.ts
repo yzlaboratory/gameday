@@ -157,11 +157,7 @@ function loadNewsMeta(slug: string): {
 }
 
 function decodeSlug(rawSlug: string): string {
-  try {
-    return decodeURIComponent(rawSlug);
-  } catch {
-    return rawSlug;
-  }
+  return decodeURIComponent(rawSlug);
 }
 
 function resolveRequestMeta(req: Request): {
