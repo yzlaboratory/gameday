@@ -16,6 +16,7 @@
   },
   "include": [
     "backend/server.ts",
+    "backend/preload.ts",
     "backend/server/**/*.ts"
   ]
 }

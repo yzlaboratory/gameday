@@ -18,8 +18,8 @@ ENV PORT=4321
 ENV NODE_ENV=production
 ENV NPM_CONFIG_LOGLEVEL=info
 EXPOSE 4321
-# Env vars come from compose `environment:`. In production the app reads the
-# system user token from Secrets Manager via IG_TOKEN_SECRET_ID; IG_ACCESS_TOKEN
-# remains a local-dev/bootstrap fallback. The local `.env` file is excluded by
-# .dockerignore so the secret never enters an image layer.
-CMD ["node", "dist-server/server.js"]
+# Env vars come from compose `environment:`. In production the preload imports
+# the app's SSM parameters (including IG_ACCESS_TOKEN) into the environment;
+# local dev can still supply IG_ACCESS_TOKEN via .env, which is excluded by
+# .dockerignore so secrets never enter an image layer.
+CMD ["node", "--import", "./dist-server/preload.js", "dist-server/server.js"]

@@ -1,0 +1,46 @@
+name: gameday
+
+services:
+  gameday:
+    image: ${IMAGE_REF:?set IMAGE_REF to a pinned gameday image}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "4321"
+      AWS_REGION: eu-central-1
+      AWS_SHARED_CREDENTIALS_FILE: /run/secrets/aws_credentials
+      SSM_PREFIX: ${SSM_PREFIX:-/yz/gameday/prod}
+    secrets:
+      - aws_credentials
+    volumes:
+      # SQLite DB + admin-uploaded media persist under the app directory.
+      - ./data:/var/lib/gameday
+    expose:
+      - "4321"
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "proxy"
+      traefik.http.routers.gameday.rule: "Host(`${APP_DOMAIN:?set APP_DOMAIN in .env}`) || Host(`www.${APP_DOMAIN:?set APP_DOMAIN in .env}`)"
+      traefik.http.routers.gameday.entrypoints: "websecure"
+      traefik.http.routers.gameday.tls.certresolver: "letsencrypt"
+      traefik.http.routers.gameday.tls.domains[0].main: "${APP_DOMAIN:?set APP_DOMAIN in .env}"
+      traefik.http.routers.gameday.tls.domains[0].sans: "www.${APP_DOMAIN:?set APP_DOMAIN in .env}"
+      traefik.http.routers.gameday.middlewares: "security-headers@file,compress@file"
+      traefik.http.services.gameday.loadbalancer.server.port: "4321"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
+
+secrets:
+  aws_credentials:
+    file: /etc/yz-infra/aws/gameday.credentials

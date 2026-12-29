@@ -4,7 +4,6 @@ import request from "supertest";
 import instagramRoutes, {
   createInstagramFeedLoader,
 } from "../../server/instagram.ts";
-import { resetInstagramTokenCache } from "../../server/instagram-token.ts";
 
 const originalToken = process.env.IG_ACCESS_TOKEN;
 
@@ -16,7 +15,6 @@ function testApp(options: Parameters<typeof instagramRoutes>[0] = {}) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetInstagramTokenCache();
   if (originalToken === undefined) {
     delete process.env.IG_ACCESS_TOKEN;
   } else {
