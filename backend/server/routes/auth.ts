@@ -40,6 +40,46 @@ export default function authRoutes(db: Db): Router {
     password: z.string().min(1),
   });
 
+  async function inviteYzAuthAccount(email: string): Promise<boolean> {
+    const issuer = process.env.YZ_AUTH_ISSUER?.trim();
+    const token = process.env.YZ_AUTH_INTERNAL_TOKEN?.trim();
+    if (!issuer || !token) return false;
+    const issuerUrl = new URL(issuer);
+    const slug = issuerUrl.pathname.split("/").filter(Boolean).pop();
+    if (!slug) return false;
+    try {
+      const response = await fetch(
+        `${issuerUrl.origin}/internal/t/${encodeURIComponent(slug)}/accounts`,
+        {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+            accept: "application/json",
+          },
+          body: JSON.stringify({ email }),
+        },
+      );
+      return response.ok;
+    } catch (error) {
+      console.error("yz-auth account invite failed:", error);
+      return false;
+    }
+  }
+
+  function ensureAdmin(email: string): { id: number; email: string } {
+    const existing = lookupAdmin(db, email);
+    if (existing) return { id: existing.id, email: existing.email };
+    const now = new Date().toISOString();
+    const info = db
+      .prepare(
+        `INSERT INTO admins (email, password_hash, must_change_password, created_at, updated_at)
+         VALUES (?, ?, 0, ?, ?)`,
+      )
+      .run(email, "!oidc-only", now, now);
+    return { id: Number(info.lastInsertRowid), email };
+  }
+
   function startSession(
     res: express.Response,
     admin: { id: number; email: string },
@@ -95,11 +135,7 @@ export default function authRoutes(db: Db): Router {
         res.redirect("/admin/login?error=oidc");
         return;
       }
-      const admin = lookupAdmin(db, identity.email);
-      if (!admin) {
-        res.redirect("/admin/login?error=not_authorized");
-        return;
-      }
+      const admin = ensureAdmin(identity.email);
       startSession(res, admin);
       res.redirect("/admin/news");
     } catch (error) {
@@ -258,33 +294,41 @@ export default function authRoutes(db: Db): Router {
         return;
       }
     }
+    const email = parsed.data.email.toLowerCase();
     const exists = db
       .prepare("SELECT 1 FROM admins WHERE email = ?")
-      .get(parsed.data.email.toLowerCase());
+      .get(email);
     if (exists) {
       errorEnvelope(res, 409, "already_exists", "E-Mail bereits vergeben.");
       return;
     }
-    const hash = await hashPassword(
-      oidc ? crypto.randomBytes(32).toString("hex") : parsed.data.password!,
-    );
+    if (oidc) {
+      const invited = await inviteYzAuthAccount(email);
+      if (!invited) {
+        errorEnvelope(
+          res,
+          502,
+          "upstream_error",
+          "Einladung über yz-auth fehlgeschlagen.",
+        );
+        return;
+      }
+      const admin = ensureAdmin(email);
+      res.status(201).json(admin);
+      return;
+    }
+    const hash = await hashPassword(parsed.data.password!);
     const now = new Date().toISOString();
-    const mustChange = oidc ? 0 : Number(parsed.data.mustChangePassword);
+    const mustChange = Number(parsed.data.mustChangePassword);
     const info = db
       .prepare(
         `INSERT INTO admins (email, password_hash, must_change_password, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?)`,
       )
-      .run(
-        parsed.data.email.toLowerCase(),
-        hash,
-        mustChange,
-        now,
-        now,
-      );
+      .run(email, hash, mustChange, now, now);
     res.status(201).json({
       id: info.lastInsertRowid,
-      email: parsed.data.email.toLowerCase(),
+      email,
     });
   });
 

@@ -260,23 +260,13 @@ export default function AdminsPage() {
                 />
               </label>
             )}
-            {config.oidc && config.signupUrl && (
+            {config.oidc && (
               <p
                 className="text-[12px]"
                 style={{ color: "var(--ink-2)" }}
               >
-                Die freigegebene Person legt ihr Passwort unter{" "}
-                <a
-                  href={config.signupUrl}
-                  className="underline"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {config.signupUrl}
-                </a>{" "}
-                mit derselben E-Mail-Adresse fest und aktiviert damit ihr
-                Konto. Nur freigegebene E-Mail-Adressen erhalten Zugang zum
-                Admin-Bereich.
+                Nach dem Anlegen erhält die Person eine E-Mail von yz-auth, um
+                ihr Passwort festzulegen.
               </p>
             )}
             <div>

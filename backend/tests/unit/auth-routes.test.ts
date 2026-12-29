@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import express from "express";
 import cookieParser from "cookie-parser";
 import Database from "better-sqlite3";
@@ -258,6 +258,9 @@ describe("auth routes", () => {
     process.env.YZ_AUTH_CLIENT_SECRET = "client-secret";
     process.env.YZ_AUTH_REDIRECT_URI =
       "https://svthalexweiler.de/api/auth/callback";
+    process.env.YZ_AUTH_INTERNAL_TOKEN = "internal-token";
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
     try {
       const config = await request(srv).get("/api/auth/config");
       expect(config.status).toBe(200);
@@ -287,11 +290,17 @@ describe("auth routes", () => {
         .prepare("SELECT must_change_password FROM admins WHERE email = ?")
         .get("oidc@example.org");
       expect(row.must_change_password).toBe(0);
+      expect(fetchMock).toHaveBeenCalledWith(
+        "https://auth.example.test/internal/t/gameday/accounts",
+        expect.objectContaining({ method: "POST" }),
+      );
     } finally {
+      vi.unstubAllGlobals();
       delete process.env.YZ_AUTH_ISSUER;
       delete process.env.YZ_AUTH_CLIENT_ID;
       delete process.env.YZ_AUTH_CLIENT_SECRET;
       delete process.env.YZ_AUTH_REDIRECT_URI;
+      delete process.env.YZ_AUTH_INTERNAL_TOKEN;
     }
   });
 });
