@@ -259,13 +259,12 @@ export default function VorstandPage() {
         <Card padded={false}>
           <div className="p-5">
             {loading ? (
-              <div
-                role="status"
-                className="py-12 text-center"
+              <output
+                className="block py-12 text-center"
                 style={{ color: "var(--ink-3)" }}
               >
                 Lade…
-              </div>
+              </output>
             ) : (
               <DndContext
                 sensors={sensors}

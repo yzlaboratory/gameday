@@ -70,27 +70,46 @@ export function ToastProvider({
             pointerEvents: "none",
           }}
         >
-          {items.map((t) => (
-            <div
-              key={t.id}
-              role={t.tone === "error" ? "alert" : "status"}
-              data-testid="toast"
-              className="pointer-events-auto flex max-w-md items-center gap-2 rounded-lg px-4 py-2.5 text-[13px]"
-              style={{
-                background: "var(--paper-3)",
-                border: `1px solid ${t.tone === "error" ? "oklch(0.5 0.15 25 / 0.6)" : "var(--rule-2)"}`,
-                color: "var(--ink)",
-                boxShadow: "0 12px 32px -12px rgba(0,0,0,.7)",
-              }}
-            >
-              {t.tone === "success" ? (
-                <Icons.Check size={14} stroke="var(--primary-2)" />
-              ) : (
-                <Icons.X size={14} stroke="var(--accent)" />
-              )}
-              <span>{t.message}</span>
-            </div>
-          ))}
+          {items.map((t) => {
+            const className =
+              "pointer-events-auto flex max-w-md items-center gap-2 rounded-lg px-4 py-2.5 text-[13px]";
+            const style = {
+              background: "var(--paper-3)",
+              border: `1px solid ${t.tone === "error" ? "oklch(0.5 0.15 25 / 0.6)" : "var(--rule-2)"}`,
+              color: "var(--ink)",
+              boxShadow: "0 12px 32px -12px rgba(0,0,0,.7)",
+            };
+            const content = (
+              <>
+                {t.tone === "success" ? (
+                  <Icons.Check size={14} stroke="var(--primary-2)" />
+                ) : (
+                  <Icons.X size={14} stroke="var(--accent)" />
+                )}
+                <span>{t.message}</span>
+              </>
+            );
+            return t.tone === "error" ? (
+              <div
+                key={t.id}
+                role="alert"
+                data-testid="toast"
+                className={className}
+                style={style}
+              >
+                {content}
+              </div>
+            ) : (
+              <output
+                key={t.id}
+                data-testid="toast"
+                className={className}
+                style={style}
+              >
+                {content}
+              </output>
+            );
+          })}
         </div>,
         document.body,
       )}

@@ -1,7 +1,5 @@
 
-import { formatLongDate } from "../../format-date";
-
-export { formatLongDate };
+export { formatLongDate } from "../../format-date";
 
 const MONTHS_DE_SHORT = [
   "JAN",

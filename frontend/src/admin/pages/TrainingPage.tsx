@@ -311,22 +311,23 @@ export default function TrainingPage() {
 
         <Card padded={false}>
           <div className="p-5">
-            {loading ? (
-              <div
-                role="status"
-                className="py-12 text-center"
+            {loading && (
+              <output
+                className="block py-12 text-center"
                 style={{ color: "var(--ink-3)" }}
               >
                 Lade…
-              </div>
-            ) : populatedDays.length === 0 ? (
+              </output>
+            )}
+            {!loading && populatedDays.length === 0 && (
               <div
                 className="py-10 text-center text-[13px]"
                 style={{ color: "var(--ink-3)" }}
               >
                 Noch keine Trainingszeiten eingetragen.
               </div>
-            ) : (
+            )}
+            {!loading && populatedDays.length > 0 && (
               <div className="space-y-5">
                 {populatedDays.map((day) => {
                   const slots = byDay[day];

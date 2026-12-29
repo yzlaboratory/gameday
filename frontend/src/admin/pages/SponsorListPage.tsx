@@ -345,13 +345,12 @@ export default function SponsorListPage() {
           </div>
 
           {loading && (
-            <div
-              role="status"
-              className="px-4 py-12 text-center"
+            <output
+              className="block px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
             >
               Lade…
-            </div>
+            </output>
           )}
           {!loading && !error && visible.length === 0 && (
             <div
@@ -372,23 +371,23 @@ export default function SponsorListPage() {
               return (
                 <div
                   key={s.id}
-                  role="link"
-                  tabIndex={0}
-                  aria-label={`${s.name} bearbeiten`}
-                  onClick={() => nav(`/admin/sponsors/${s.id}`)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      nav(`/admin/sponsors/${s.id}`);
-                    }
-                  }}
-                  className="row-hover group grid cs-focus cursor-pointer"
+                  data-testid={`sponsor-row-${s.id}`}
+                  className="row-hover group relative grid"
                   style={{
                     gridTemplateColumns: ROW_COLS,
                     borderBottom: "1px solid var(--rule)",
                   }}
                 >
-                  <div className="px-4 py-3 flex items-center">
+                  <a
+                    href={`/admin/sponsors/${s.id}`}
+                    aria-label={`${s.name} bearbeiten`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      nav(`/admin/sponsors/${s.id}`);
+                    }}
+                    className="cs-focus absolute inset-0 z-0 rounded-md"
+                  />
+                  <div className="pointer-events-none relative z-10 px-4 py-3 flex items-center">
                     {logo ? (
                       <img
                         src={logo}
@@ -403,7 +402,7 @@ export default function SponsorListPage() {
                       />
                     )}
                   </div>
-                  <div className="px-4 py-3 min-w-0">
+                  <div className="pointer-events-none relative z-10 px-4 py-3 min-w-0">
                     <div
                       className="text-[13.5px] font-medium truncate"
                       style={{ color: "var(--ink)" }}
@@ -418,17 +417,17 @@ export default function SponsorListPage() {
                     </div>
                   </div>
                   <div
-                    className="px-4 py-3 font-mono text-[12px] flex items-center"
+                    className="pointer-events-none relative z-10 px-4 py-3 font-mono text-[12px] flex items-center"
                     style={{ color: "var(--ink-2)" }}
                   >
                     {s.weight}
                   </div>
-                  <div className="px-4 py-3 flex items-center">
+                  <div className="pointer-events-none relative z-10 px-4 py-3 flex items-center">
                     <Pill tone={STATUS_TONES[s.status]}>
                       {STATUS_LABELS[s.status]}
                     </Pill>
                   </div>
-                  <div className="px-4 py-3 flex items-center justify-end gap-1">
+                  <div className="relative z-20 px-4 py-3 flex items-center justify-end gap-1">
                     {s.status === "active" ? (
                       <button
                         type="button"

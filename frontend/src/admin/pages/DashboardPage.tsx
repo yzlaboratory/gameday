@@ -93,9 +93,7 @@ export default function DashboardPage() {
 
       <div className="px-4 pb-14 md:px-10" data-testid="dashboard-body">
         {!data && !error && (
-          <div role="status" className="sr-only">
-            Lade Übersicht…
-          </div>
+          <output className="sr-only">Lade Übersicht…</output>
         )}
         {error && (
           <div

@@ -62,7 +62,9 @@ describe("NewsListPage", () => {
   it("shows an empty state when no news exist", async () => {
     vi.spyOn(api, "get").mockResolvedValueOnce([] as unknown as never);
     renderPage();
-    await waitFor(() => screen.getByText("Keine Einträge."));
+    await waitFor(() =>
+      expect(screen.getByText("Keine Einträge.")).toBeInTheDocument(),
+    );
   });
 
   it("opens the editor by click and keyboard", async () => {

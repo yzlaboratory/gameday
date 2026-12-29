@@ -131,13 +131,12 @@ export default function NewsListPage() {
           </div>
 
           {loading && (
-            <div
-              role="status"
-              className="px-4 py-12 text-center"
+            <output
+              className="block px-4 py-12 text-center"
               style={{ color: "var(--ink-3)" }}
             >
               Lade…
-            </div>
+            </output>
           )}
           {!loading && !error && visible.length === 0 && (
             <div
@@ -151,22 +150,25 @@ export default function NewsListPage() {
           )}
           {!loading &&
             visible.map((n) => (
-              <div
+              <a
                 key={n.id}
-                role="link"
-                tabIndex={0}
+                href={`/admin/news/${n.id}`}
                 aria-label={`${n.title || "Meldung"} bearbeiten`}
-                onClick={() => nav(`/admin/news/${n.id}`)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  nav(`/admin/news/${n.id}`);
+                }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
+                  if (e.key === " ") {
                     e.preventDefault();
                     nav(`/admin/news/${n.id}`);
                   }
                 }}
-                className="row-hover grid cs-focus cursor-pointer"
+                className="row-hover grid cs-focus cursor-pointer no-underline"
                 style={{
                   gridTemplateColumns: ROW_COLS,
                   borderBottom: "1px solid var(--rule)",
+                  color: "inherit",
                 }}
               >
                 <div className="px-4 py-3 flex items-center">
@@ -209,7 +211,7 @@ export default function NewsListPage() {
                 >
                   {formatDate(n.publishAt ?? n.createdAt)}
                 </div>
-              </div>
+              </a>
             ))}
             </div>
           </div>

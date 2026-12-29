@@ -146,13 +146,12 @@ export default function AdminsPage() {
             <div className="px-5 py-3 text-right">Aktion</div>
           </div>
           {loading && (
-            <div
-              role="status"
-              className="px-5 py-8 text-center text-[12.5px]"
+            <output
+              className="block px-5 py-8 text-center text-[12.5px]"
               style={{ color: "var(--ink-3)" }}
             >
               Lade…
-            </div>
+            </output>
           )}
           {rows.map((r) => (
             <div

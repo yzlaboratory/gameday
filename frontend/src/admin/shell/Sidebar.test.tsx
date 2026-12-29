@@ -83,7 +83,7 @@ describe("Sidebar", () => {
     const closeButtons = document.querySelectorAll(
       'button[aria-label="Navigation schließen"]',
     );
-    expect(closeButtons.length).toBe(2);
+    expect(closeButtons).toHaveLength(2);
   });
 
   it("marks Übersicht active only at /admin (strict, not prefix)", () => {

@@ -15,6 +15,10 @@ const SEPARATE_SOCIAL_LIMIT = 5;
 const NEWS_LIMIT = 6;
 const NEWS_CARD_CLASS =
   "flex w-[calc((100%-1rem)/2)] min-w-0 lg:w-[calc((100%-3rem)/4)] xl:w-[calc((100%-4rem)/5)]";
+const NEWS_SKELETON_KEYS = Array.from(
+  { length: NEWS_LIMIT },
+  (_, i) => `news-skeleton-${i}`,
+);
 
 function SocialPostCard({ item }: Readonly<{ item: PublicSocialItem }>) {
   return (
@@ -111,8 +115,8 @@ export default function SocialsNewsSection({
           <Frontpageheader text="News" />
           {news === null && (
             <div className="flex w-full flex-wrap gap-4 px-4 md:px-20">
-              {Array.from({ length: NEWS_LIMIT }).map((_, index) => (
-                <div key={index} className={NEWS_CARD_CLASS}>
+              {NEWS_SKELETON_KEYS.map((key) => (
+                <div key={key} className={NEWS_CARD_CLASS}>
                   <NewscardSkeleton />
                 </div>
               ))}

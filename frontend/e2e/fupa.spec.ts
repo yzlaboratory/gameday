@@ -260,7 +260,16 @@ test.describe("FuPa standings + fixtures", () => {
       await expect(rows).toHaveCount(16);
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
       await expect(toggle).toHaveText(/weniger anzeigen/i);
-      await page.waitForTimeout(350);
+      const animationWrap = page
+        .locator(".leaguetable")
+        .locator("xpath=..");
+      await expect
+        .poll(() =>
+          animationWrap.evaluate(
+            (el) => (el as HTMLElement).style.transition,
+          ),
+        )
+        .toBe("");
 
       await toggle.click();
       await expect(rows).toHaveCount(5);

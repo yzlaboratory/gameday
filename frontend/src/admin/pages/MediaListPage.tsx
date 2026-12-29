@@ -411,14 +411,13 @@ export default function MediaListPage() {
         </div>
 
         {loading && (
-          <div
-            role="status"
-            className="py-20 text-center text-[13px]"
+          <output
+            className="block py-20 text-center text-[13px]"
             style={{ color: "var(--ink-3)" }}
             data-testid="media-loading"
           >
             Lade Mediathek…
-          </div>
+          </output>
         )}
         {!loading && visible.length === 0 && (
           <Card>

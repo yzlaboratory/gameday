@@ -101,13 +101,12 @@ export default function SponsorEditPage() {
 
   if (loading) {
     return (
-      <div
-        role="status"
-        className="px-4 py-20 md:px-10 text-center"
+      <output
+        className="block px-4 py-20 md:px-10 text-center"
         style={{ color: "var(--ink-3)" }}
       >
         Lade…
-      </div>
+      </output>
     );
   }
 

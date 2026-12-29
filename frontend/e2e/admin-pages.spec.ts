@@ -163,14 +163,17 @@ test.describe("Admin pages", () => {
       page.getByRole("link", { name: "Allianz bearbeiten" }).first(),
     ).toBeVisible();
     await search.fill("");
-    const row = page.getByRole("link", { name: "Allianz bearbeiten" }).first();
+    const sponsorRow = () =>
+      page
+        .locator('[data-testid^="sponsor-row-"]')
+        .filter({ hasText: "Allianz" })
+        .first();
+    const row = sponsorRow();
     await row.getByRole("button", { name: "Archivieren" }).click();
     await expect(
       page.getByTestId("toast").filter({ hasText: "Sponsor archiviert" }),
     ).toBeVisible();
-    const archivedRow = page
-      .getByRole("link", { name: "Allianz bearbeiten" })
-      .first();
+    const archivedRow = sponsorRow();
     await expect(
       archivedRow.getByRole("button", { name: "Reaktivieren" }),
     ).toBeVisible();
@@ -179,28 +182,26 @@ test.describe("Admin pages", () => {
       page.getByTestId("toast").filter({ hasText: "Sponsor aktiviert" }),
     ).toBeVisible();
     await expect(
-      page
-        .getByRole("link", { name: "Allianz bearbeiten" })
-        .first()
-        .getByRole("button", { name: "Archivieren" }),
+      sponsorRow().getByRole("button", { name: "Archivieren" }),
     ).toBeVisible();
   });
 
-  test("archiving and deleting a sponsor requires typed confirmation", async ({
+  test("archiving and deleting a sponsor uses the centered confirmation", async ({
     page,
   }) => {
     await page.goto("/admin/sponsors");
-    const row = page
-      .getByRole("link", { name: "Allianz bearbeiten" })
-      .first();
+    const sponsorRow = () =>
+      page
+        .locator('[data-testid^="sponsor-row-"]')
+        .filter({ hasText: "Allianz" })
+        .first();
+    const row = sponsorRow();
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Archivieren" }).click();
     await expect(
       page.getByTestId("toast").filter({ hasText: "Sponsor archiviert" }),
     ).toBeVisible();
-    const archivedRow = page
-      .getByRole("link", { name: "Allianz bearbeiten" })
-      .first();
+    const archivedRow = sponsorRow();
     await expect(
       archivedRow.getByRole("button", { name: "Reaktivieren" }),
     ).toBeVisible();
@@ -348,13 +349,23 @@ test.describe("Admin pages", () => {
     const names = page.locator(
       "div.cs-card.flex.flex-col.overflow-hidden.group .font-display",
     );
+    await expect(names.first()).toBeVisible();
     const before = await names.allInnerTexts();
+    expect(before.length).toBeGreaterThan(0);
     const handle = page
       .getByRole("button", { name: "Ziehen zum Umsortieren" })
       .first();
     await handle.focus();
     await page.keyboard.press("Space");
-    await page.keyboard.press("ArrowRight");
+    await expect(
+      page.getByRole("status").filter({ hasText: "droppable area 1" }),
+    ).toBeVisible();
+    await expect
+      .poll(async () => {
+        await page.keyboard.press("ArrowRight");
+        return page.getByRole("status").innerText();
+      })
+      .toContain("droppable area 2");
     await page.keyboard.press("Space");
     await expect.poll(async () => names.allInnerTexts()).not.toEqual(before);
   });
