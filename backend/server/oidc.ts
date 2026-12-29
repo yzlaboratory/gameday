@@ -4,6 +4,17 @@ interface YzAuthConfig {
   internalToken: string;
 }
 
+const SLUG_PATTERN = /^[a-z][a-z0-9-]{1,62}$/;
+const REQUEST_TIMEOUT_MS = 5000;
+
+function issuerAllowed(issuer: URL): boolean {
+  if (issuer.protocol === "https:") return true;
+  return (
+    process.env.NODE_ENV !== "production" &&
+    (issuer.hostname === "localhost" || issuer.hostname === "127.0.0.1")
+  );
+}
+
 function yzAuthConfig(): YzAuthConfig | null {
   const issuer = process.env.YZ_AUTH_ISSUER?.trim();
   const token = process.env.YZ_AUTH_INTERNAL_TOKEN?.trim();
@@ -14,9 +25,11 @@ function yzAuthConfig(): YzAuthConfig | null {
   } catch {
     return null;
   }
+  if (!issuerAllowed(issuerUrl)) return null;
   const segments = issuerUrl.pathname.split("/").filter(Boolean);
-  const slug = segments[segments.length - 1];
-  if (!slug) return null;
+  if (segments.length !== 2 || segments[0] !== "t") return null;
+  const slug = segments[1];
+  if (!slug || !SLUG_PATTERN.test(slug)) return null;
   return { issuer: issuerUrl, slug, internalToken: token };
 }
 
@@ -28,51 +41,75 @@ function internalUrl(config: YzAuthConfig, path: string): string {
   return `${config.issuer.origin}/internal/t/${encodeURIComponent(config.slug)}/${path}`;
 }
 
+async function postInternal(
+  config: YzAuthConfig,
+  path: string,
+  body: Record<string, string>,
+  clientIp?: string,
+): Promise<Response | null> {
+  const headers: Record<string, string> = {
+    authorization: `Bearer ${config.internalToken}`,
+    "content-type": "application/json",
+    accept: "application/json",
+  };
+  if (clientIp) headers["x-yz-client-ip"] = clientIp;
+  try {
+    return await fetch(internalUrl(config, path), {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (error) {
+    console.error(`yz-auth ${path} request failed:`, error);
+    return null;
+  }
+}
+
 export type YzAuthLoginResult = "success" | "invalid" | "unverified" | "error";
 
 export async function authenticateWithYzAuth(
   email: string,
   password: string,
+  clientIp?: string,
 ): Promise<YzAuthLoginResult> {
   const config = yzAuthConfig();
   if (!config) return "error";
-  try {
-    const response = await fetch(internalUrl(config, "authenticate"), {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${config.internalToken}`,
-        "content-type": "application/json",
-        accept: "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    });
-    if (response.ok) return "success";
-    if (response.status === 401) return "invalid";
-    if (response.status === 403) return "unverified";
-    console.error("yz-auth authentication failed:", response.status);
-    return "error";
-  } catch (error) {
-    console.error("yz-auth authentication request failed:", error);
-    return "error";
-  }
+  const response = await postInternal(
+    config,
+    "authenticate",
+    { email, password },
+    clientIp,
+  );
+  if (!response) return "error";
+  if (response.ok) return "success";
+  if (response.status === 401 || response.status === 400) return "invalid";
+  if (response.status === 403) return "unverified";
+  console.error("yz-auth authentication failed:", response.status);
+  return "error";
 }
 
-export async function inviteYzAuthAccount(email: string): Promise<boolean> {
+export async function inviteYzAuthAccount(
+  email: string,
+  clientIp?: string,
+): Promise<boolean> {
   const config = yzAuthConfig();
   if (!config) return false;
-  try {
-    const response = await fetch(internalUrl(config, "accounts"), {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${config.internalToken}`,
-        "content-type": "application/json",
-        accept: "application/json",
-      },
-      body: JSON.stringify({ email }),
-    });
-    return response.ok;
-  } catch (error) {
-    console.error("yz-auth account invite failed:", error);
-    return false;
-  }
+  const response = await postInternal(config, "accounts", { email }, clientIp);
+  return Boolean(response?.ok);
+}
+
+export async function disableYzAuthAccount(
+  email: string,
+  clientIp?: string,
+): Promise<boolean> {
+  const config = yzAuthConfig();
+  if (!config) return false;
+  const response = await postInternal(
+    config,
+    "accounts/disable",
+    { email },
+    clientIp,
+  );
+  return Boolean(response?.ok);
 }

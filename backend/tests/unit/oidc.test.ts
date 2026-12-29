@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   authenticateWithYzAuth,
+  disableYzAuthAccount,
   inviteYzAuthAccount,
   oidcConfigured,
 } from "../../server/oidc.ts";
@@ -35,11 +36,17 @@ describe("yz-auth api configuration", () => {
     process.env.YZ_AUTH_INTERNAL_TOKEN = TOKEN;
     process.env.YZ_AUTH_ISSUER = "not a url";
     expect(oidcConfigured()).toBe(false);
+
+    process.env.YZ_AUTH_ISSUER = "http://auth.example.test/t/gameday";
+    expect(oidcConfigured()).toBe(false);
+
+    process.env.YZ_AUTH_ISSUER = "https://auth.example.test/other/gameday";
+    expect(oidcConfigured()).toBe(false);
   });
 });
 
 describe("authenticateWithYzAuth", () => {
-  it("maps responses to login results", async () => {
+  it("maps responses to login results and forwards the client ip", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(new Response("{}", { status: 200 }))
@@ -48,13 +55,19 @@ describe("authenticateWithYzAuth", () => {
       .mockResolvedValueOnce(new Response("{}", { status: 500 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("success");
+    await expect(
+      authenticateWithYzAuth("a@b.test", "pw", "198.51.100.1"),
+    ).resolves.toBe("success");
     await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("invalid");
     await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("unverified");
     await expect(authenticateWithYzAuth("a@b.test", "pw")).resolves.toBe("error");
     expect(fetchMock).toHaveBeenCalledWith(
       "https://auth.example.test/internal/t/gameday/authenticate",
-      expect.objectContaining({ method: "POST" }),
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({ "x-yz-client-ip": "198.51.100.1" }),
+        signal: expect.any(AbortSignal),
+      }),
     );
   });
 
@@ -78,5 +91,15 @@ describe("inviteYzAuthAccount", () => {
     await expect(inviteYzAuthAccount("a@b.test")).resolves.toBe(false);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     await expect(inviteYzAuthAccount("a@b.test")).resolves.toBe(false);
+  });
+
+  it("disables an account and reports failure", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(disableYzAuthAccount("a@b.test")).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://auth.example.test/internal/t/gameday/accounts/disable",
+      expect.objectContaining({ method: "POST" }),
+    );
   });
 });

@@ -13,6 +13,7 @@ import {
 } from "../auth.ts";
 import {
   authenticateWithYzAuth,
+  disableYzAuthAccount,
   inviteYzAuthAccount,
   oidcConfigured,
 } from "../oidc.ts";
@@ -34,8 +35,8 @@ export default function authRoutes(db: Db): Router {
   const router = express.Router();
 
   const loginSchema = z.object({
-    email: z.email(),
-    password: z.string().min(1),
+    email: z.email().max(254),
+    password: z.string().min(1).max(128),
   });
 
   function ensureAdmin(email: string): { id: number; email: string } {
@@ -73,9 +74,11 @@ export default function authRoutes(db: Db): Router {
     }
     const { email, password } = parsed.data;
     if (oidcConfigured()) {
+      const normalizedEmail = email.trim().toLowerCase();
       const result = await authenticateWithYzAuth(
-        email.trim().toLowerCase(),
+        normalizedEmail,
         password,
+        req.ip,
       );
       if (result === "invalid") {
         errorEnvelope(
@@ -104,7 +107,16 @@ export default function authRoutes(db: Db): Router {
         );
         return;
       }
-      const admin = ensureAdmin(email.trim().toLowerCase());
+      const admin = lookupAdmin(db, normalizedEmail);
+      if (!admin) {
+        errorEnvelope(
+          res,
+          403,
+          "not_authorized",
+          "Dieses Konto ist nicht als Administrator freigegeben.",
+        );
+        return;
+      }
       const session = startSession(res, admin);
       res.json({
         admin: { id: admin.id, email: admin.email },
@@ -164,8 +176,12 @@ export default function authRoutes(db: Db): Router {
     });
   });
 
-  const issueResetSchema = z.object({ email: z.email() });
+  const issueResetSchema = z.object({ email: z.email().max(254) });
   router.post("/reset-link", requireAuth, requireCsrf, (req, res) => {
+    if (oidcConfigured()) {
+      errorEnvelope(res, 404, "not_found", "Nicht verfügbar.");
+      return;
+    }
     const parsed = issueResetSchema.safeParse(req.body);
     if (!parsed.success) {
       errorEnvelope(res, 400, "bad_request", "Ungültige E-Mail.");
@@ -192,6 +208,10 @@ export default function authRoutes(db: Db): Router {
     newPassword: z.string().min(12),
   });
   router.post("/reset-consume", async (req, res) => {
+    if (oidcConfigured()) {
+      errorEnvelope(res, 404, "not_found", "Nicht verfügbar.");
+      return;
+    }
     const parsed = consumeSchema.safeParse(req.body);
     if (!parsed.success) {
       errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.");
@@ -230,7 +250,7 @@ export default function authRoutes(db: Db): Router {
   });
 
   const createAdminSchema = z.object({
-    email: z.email(),
+    email: z.email().max(254),
     password: z.string().min(12).optional(),
     mustChangePassword: z.boolean().optional().default(false),
   });
@@ -261,7 +281,7 @@ export default function authRoutes(db: Db): Router {
       return;
     }
     if (oidc) {
-      const invited = await inviteYzAuthAccount(email);
+      const invited = await inviteYzAuthAccount(email, req.ip);
       if (!invited) {
         errorEnvelope(
           res,
@@ -297,6 +317,51 @@ export default function authRoutes(db: Db): Router {
       )
       .all();
     res.json(rows);
+  });
+
+  router.delete("/admins/:id", requireAuth, requireCsrf, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id)) {
+      errorEnvelope(res, 400, "bad_request", "Ungültige ID.");
+      return;
+    }
+    if (id === req.admin!.id) {
+      errorEnvelope(
+        res,
+        400,
+        "cannot_remove_self",
+        "Der eigene Zugang kann nicht entfernt werden.",
+      );
+      return;
+    }
+    const target = db
+      .prepare("SELECT id, email FROM admins WHERE id = ?")
+      .get(id) as { id: number; email: string } | undefined;
+    if (!target) {
+      errorEnvelope(res, 404, "not_found", "Administrator nicht gefunden.");
+      return;
+    }
+    const count = db.prepare("SELECT COUNT(*) AS n FROM admins").get() as {
+      n: number;
+    };
+    if (count.n <= 1) {
+      errorEnvelope(
+        res,
+        409,
+        "last_admin",
+        "Der letzte Administrator kann nicht entfernt werden.",
+      );
+      return;
+    }
+    db.prepare("DELETE FROM sessions WHERE admin_id = ?").run(id);
+    db.prepare("DELETE FROM admins WHERE id = ?").run(id);
+    if (oidcConfigured()) {
+      const disabled = await disableYzAuthAccount(target.email, req.ip);
+      if (!disabled) {
+        console.error("yz-auth account disable failed for", target.email);
+      }
+    }
+    res.status(204).end();
   });
 
   return router;

@@ -23,6 +23,7 @@ import {
 } from "./server/site-meta.ts";
 import { openDb, dbPath, mediaRoot } from "./server/db.ts";
 import { readMediaObject, usingR2 } from "./server/media-store.ts";
+import { oidcConfigured } from "./server/oidc.ts";
 import { sweepExpiredSessions } from "./server/auth.ts";
 import { helmetMiddleware, sessionMiddleware } from "./server/middleware.ts";
 import analyticsRoutes from "./server/routes/analytics.ts";
@@ -40,6 +41,10 @@ import instagramRoutes, {
   createInstagramFeedLoader,
 } from "./server/instagram.ts";
 import { redirectRoutes } from "./server/redirects.ts";
+
+if (process.env.NODE_ENV === "production" && !oidcConfigured()) {
+  throw new Error("YZ_AUTH_ISSUER and YZ_AUTH_INTERNAL_TOKEN are required in production");
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");

@@ -5,6 +5,16 @@ import AdminsPage from "./AdminsPage";
 import { api, ApiError } from "../api";
 import { ToastProvider } from "../ui";
 
+vi.mock("../AuthContext", () => ({
+  useAuth: () => ({
+    admin: { id: 99, email: "viewer@example.org" },
+    loading: false,
+    login: vi.fn(),
+    logout: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
+
 const ROWS = [
   {
     id: 1,
@@ -25,7 +35,10 @@ function renderPage() {
 }
 
 beforeEach(() => {
-  vi.spyOn(api, "get").mockResolvedValue(ROWS as unknown as never);
+  vi.spyOn(api, "get").mockImplementation(async (path: string) => {
+    if (path === "/api/auth/config") return { oidc: false } as never;
+    return ROWS as unknown as never;
+  });
 });
 
 afterEach(() => {

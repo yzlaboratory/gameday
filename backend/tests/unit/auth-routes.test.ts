@@ -263,6 +263,9 @@ describe("auth routes", () => {
       if (url.endsWith("/accounts")) {
         return new Response("{}", { status: 201 });
       }
+      if (url.endsWith("/accounts/disable")) {
+        return new Response("{}", { status: 200 });
+      }
       return new Response("{}", { status: 500 });
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -271,11 +274,17 @@ describe("auth routes", () => {
       expect(config.status).toBe(200);
       expect(config.body).toEqual({ oidc: true });
 
+      const rejected = await request(srv)
+        .post("/api/auth/login")
+        .send({ email: "not-admin@example.org", password: "secret-password" });
+      expect(rejected.status).toBe(403);
+      expect(rejected.body.code).toBe("not_authorized");
+
       const login = await request(srv)
         .post("/api/auth/login")
-        .send({ email: "new-admin@example.org", password: "secret-password" });
+        .send({ email: "admin@example.org", password: "secret-password" });
       expect(login.status).toBe(200);
-      expect(login.body.admin.email).toBe("new-admin@example.org");
+      expect(login.body.admin.email).toBe("admin@example.org");
       expect(login.headers["set-cookie"]).toBeTruthy();
 
       const freshAuth = authFor(db, adminId);
@@ -285,10 +294,21 @@ describe("auth routes", () => {
         .set("x-csrf-token", freshAuth.csrf)
         .send({ email: "oidc@example.org" });
       expect(created.status).toBe(201);
-      expect(fetchMock).toHaveBeenCalledWith(
-        "https://auth.example.test/internal/t/gameday/accounts",
-        expect.objectContaining({ method: "POST" }),
-      );
+      expect(
+        (
+          await request(srv)
+            .post("/api/auth/reset-link")
+            .set("Cookie", freshAuth.cookie)
+            .set("x-csrf-token", freshAuth.csrf)
+            .send({ email: "admin@example.org" })
+        ).status,
+      ).toBe(404);
+
+      const removed = await request(srv)
+        .delete(`/api/auth/admins/${created.body.id as number}`)
+        .set("Cookie", freshAuth.cookie)
+        .set("x-csrf-token", freshAuth.csrf);
+      expect(removed.status).toBe(204);
     } finally {
       vi.unstubAllGlobals();
       delete process.env.YZ_AUTH_ISSUER;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../AuthContext";
 import { api, ApiError } from "../api";
 import { Button, Card, PageHeader, Pill, useToast } from "../ui";
 import * as Icons from "../ui/Icons";
@@ -12,6 +13,7 @@ interface AdminRow {
 
 export default function AdminsPage() {
   const { notify } = useToast();
+  const { admin: currentAdmin } = useAuth();
   const [rows, setRows] = useState<AdminRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
@@ -53,6 +55,24 @@ export default function AdminsPage() {
       setEmail("");
       setPassword("");
       notify("Administrator angelegt");
+      void load();
+    } catch (error_) {
+      setError(error_ instanceof ApiError ? error_.message : "Fehler");
+    }
+  }
+
+  async function removeAdmin(r: AdminRow) {
+    if (
+      !window.confirm(
+        `Zugang für ${r.email} wirklich entfernen? Alle Sitzungen werden beendet.`,
+      )
+    ) {
+      return;
+    }
+    setError(null);
+    try {
+      await api.delete(`/api/auth/admins/${r.id}`);
+      notify("Administrator entfernt");
       void load();
     } catch (error_) {
       setError(error_ instanceof ApiError ? error_.message : "Fehler");
@@ -185,7 +205,7 @@ export default function AdminsPage() {
               >
                 {r.created_at.slice(0, 10)}
               </div>
-              <div className="px-5 py-3 flex justify-end">
+              <div className="px-5 py-3 flex justify-end gap-2">
                 {!config.oidc && (
                   <Button
                     kind="ghost"
@@ -195,6 +215,17 @@ export default function AdminsPage() {
                     onClick={() => issueReset(r)}
                   >
                     Reset-Link ausstellen
+                  </Button>
+                )}
+                {currentAdmin?.email !== r.email && (
+                  <Button
+                    kind="ghost"
+                    size="sm"
+                    className="whitespace-nowrap"
+                    onClick={() => void removeAdmin(r)}
+                    data-testid="admins-remove"
+                  >
+                    Entfernen
                   </Button>
                 )}
               </div>

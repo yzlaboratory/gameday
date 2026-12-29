@@ -167,16 +167,18 @@ Public routes are eager-loaded; every `/admin/*` route, plus `AdminLayout`, is l
 
 ### Deployment
 
-- Push to `main` triggers `.github/workflows/coverage.yml`: `coverage` runs `npm run verify`, then `sonar` runs the SonarQube Cloud scan with `sonar.qualitygate.wait=true` (and fails on `main` if `SONAR_TOKEN` is missing). Only after the entire `Coverage` workflow succeeds does `.github/workflows/deploy.yml` run via `workflow_run`, deploying the exact `workflow_run.head_sha` to the EC2 instance (`/opt/gameday`) via SSM with `git checkout --force <sha>` and `docker compose up -d --build`.
-- `Dockerfile` builds the SPA (`dist/`) and typed server (`dist-server/`) in the builder stage and runs `node dist-server/server.js` on port 4321 inside the container.
-- `docker-compose.yml` runs the app behind Traefik v3.3 with Let's Encrypt SSL; Traefik exposes only 80/443 and the app port is internal to the compose network.
+- Push to `main` triggers `.github/workflows/coverage.yml`: `coverage` runs `npm run verify`, then `sonar` runs the SonarQube Cloud scan with `sonar.qualitygate.wait=true` (and fails on `main` if `SONAR_TOKEN` is missing). After `Coverage` succeeds, `.github/workflows/docker.yml` pushes the image to GHCR and `.github/workflows/deploy.yml` calls the reusable yz-infra deploy workflow to roll the pinned image on yz-vps under `/srv/apps/gameday`.
+- `Dockerfile` builds the SPA (`dist/`) and typed server (`dist-server/`) in the builder stage and runs `node --import ./dist-server/preload.js dist-server/server.js` on port 4321 inside the container.
+- `compose.yaml` runs the app behind the shared yz-infra Traefik with Let's Encrypt SSL; data lives in `./data` (SQLite) and media in a Cloudflare R2 bucket.
 - Domains: `svthalexweiler.de` / `www.svthalexweiler.de`.
-- Production reads the Instagram system user token from SSM Parameter Store under `/yz/gameday/prod/IG_ACCESS_TOKEN` via `backend/preload.ts` (the container mounts `/etc/yz-infra/aws/gameday.credentials` and sets `SSM_PREFIX`); deploy injects no token. `.env` remains a local-dev fallback (`IG_ACCESS_TOKEN`) for `npm run serve` and is excluded from Docker image layers.
+- Production reads SSM parameters under `/yz/gameday/prod/` via `backend/preload.ts` (the container mounts `/etc/yz-infra/aws/gameday.credentials` and sets `SSM_PREFIX`): `IG_ACCESS_TOKEN`, `YZ_AUTH_ISSUER` (`https://auth.yzlaboratory.dev/t/gameday`), the gameday-scoped `YZ_AUTH_INTERNAL_TOKEN` (HMAC-derived tenant token), `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`. `.env` keeps only `APP_DOMAIN` / `SSM_PREFIX` production bootstrap values and local-dev fallbacks.
+- Admin authentication uses yz-auth's internal account API through gameday's own login form: `/api/auth/login` calls `POST /internal/t/gameday/authenticate`, and `/api/auth/admins` calls the invite and disable endpoints. Only emails present in the local `admins` table can log in (new admins are inserted when invited; deleting an admin also clears their sessions and disables the yz-auth account). Production fails closed at startup if the yz-auth settings are missing, and the legacy local password-reset endpoints are disabled in yz-auth mode.
 
 ### Environment variables
 
-- `IG_ACCESS_TOKEN` — Instagram system user access token. In production it is loaded from SSM Parameter Store by `backend/preload.ts`; locally it comes from `.env`.
-- `IG_ACCESS_TOKEN` — local-dev/bootstrap fallback Instagram system user token. If missing or equal to `"placeholder"`, `/api/instagram` returns `[]`.
+- `IG_ACCESS_TOKEN` — Instagram system user access token. In production it is loaded from SSM Parameter Store by `backend/preload.ts`; locally it comes from `.env`. If missing or equal to `"placeholder"`, `/api/instagram` returns `[]`.
+- `YZ_AUTH_ISSUER` / `YZ_AUTH_INTERNAL_TOKEN` — yz-auth tenant issuer URL and tenant-scoped internal API token; required in production.
+- `R2_ENDPOINT` / `R2_BUCKET` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_MEDIA_PREFIX` — Cloudflare R2 media storage; local filesystem is used when unset.
 - `PORT` — server port (default 4321).
 - `DB_PATH` — SQLite file path (default `/var/lib/gameday/app.db`).
 - `MEDIA_ROOT` — uploaded media directory (default `/var/lib/gameday/media`).
