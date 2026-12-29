@@ -2,6 +2,11 @@ import express, { type Router } from "express";
 import { z } from "zod";
 import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
 import type { Db, PublicMedia, VorstandRow } from "../types.ts";
+import {
+  deleteArchivedRecord,
+  loadRowOr404,
+  parseInput,
+} from "./helpers.ts";
 
 function toPublic(row: VorstandRow, media: PublicMedia | null) {
   return {
@@ -76,18 +81,8 @@ export default function vorstandRoutes(db: Db): Router {
   });
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {
-    const parsed = schema.safeParse(req.body);
-    if (!parsed.success) {
-      errorEnvelope(
-        res,
-        400,
-        "bad_request",
-        "Ungültige Eingabe.",
-        z.flattenError(parsed.error).fieldErrors,
-      );
-      return;
-    }
-    const d = parsed.data;
+    const d = parseInput(res, schema, req.body);
+    if (!d) return;
     const maxOrder = db
       .prepare("SELECT MAX(display_order) AS m FROM vorstand")
       .get() as { m: number | null } | undefined;
@@ -121,25 +116,16 @@ export default function vorstandRoutes(db: Db): Router {
 
   router.patch("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
-    const row = db
-      .prepare("SELECT * FROM vorstand WHERE id = ?")
-      .get(id) as VorstandRow | undefined;
-    if (!row) {
-      errorEnvelope(res, 404, "not_found", "Mitglied nicht gefunden.");
-      return;
-    }
-    const parsed = schema.partial().safeParse(req.body);
-    if (!parsed.success) {
-      errorEnvelope(
-        res,
-        400,
-        "bad_request",
-        "Ungültige Eingabe.",
-        z.flattenError(parsed.error).fieldErrors,
-      );
-      return;
-    }
-    const d = parsed.data;
+    const row = loadRowOr404<VorstandRow>(
+      db,
+      res,
+      "SELECT * FROM vorstand WHERE id = ?",
+      id,
+      "Mitglied nicht gefunden.",
+    );
+    if (!row) return;
+    const d = parseInput(res, schema.partial(), req.body);
+    if (!d) return;
     const now = new Date().toISOString();
     db.prepare(
       `UPDATE vorstand SET
@@ -166,25 +152,10 @@ export default function vorstandRoutes(db: Db): Router {
   });
 
   router.delete("/:id", requireAuth, requireCsrf, (req, res) => {
-    const id = Number(req.params.id);
-    const row = db
-      .prepare("SELECT status FROM vorstand WHERE id = ?")
-      .get(id) as { status: string } | undefined;
-    if (!row) {
-      errorEnvelope(res, 404, "not_found", "Mitglied nicht gefunden.");
-      return;
-    }
-    if (row.status !== "archived") {
-      errorEnvelope(
-        res,
-        409,
-        "not_archived",
-        "Mitglied muss erst archiviert werden.",
-      );
-      return;
-    }
-    db.prepare("DELETE FROM vorstand WHERE id = ?").run(id);
-    res.json({ ok: true });
+    deleteArchivedRecord(db, res, "vorstand", Number(req.params.id), {
+      notFound: "Mitglied nicht gefunden.",
+      mustArchive: "Mitglied muss erst archiviert werden.",
+    });
   });
 
   const reorderSchema = z.object({

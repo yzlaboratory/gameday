@@ -238,11 +238,10 @@ interface Props {
   showAllLink?: boolean;
 }
 
-export default function NextFixturesSection({
-  hideHeading = false,
-  limit = 3,
-  showAllLink = true,
-}: Readonly<Props>) {
+export function useFixturesData(): {
+  data: FixturesPayload | null;
+  loaded: boolean;
+} {
   const initial = getCachedFixtures();
   const [data, setData] = useState<FixturesPayload | null>(initial);
   const [loaded, setLoaded] = useState(initial !== null);
@@ -261,6 +260,16 @@ export default function NextFixturesSection({
       cancelled = true;
     };
   }, []);
+
+  return { data, loaded };
+}
+
+export default function NextFixturesSection({
+  hideHeading = false,
+  limit = 3,
+  showAllLink = true,
+}: Readonly<Props>) {
+  const { data, loaded } = useFixturesData();
 
   const fixtures = (data?.fixtures ?? []).slice(0, limit);
 

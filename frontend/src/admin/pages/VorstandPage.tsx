@@ -20,7 +20,14 @@ import { CSS } from "@dnd-kit/utilities";
 import { api, ApiError } from "../api";
 import type { Media, Vorstand } from "../types";
 import MediaUploader from "../components/MediaUploader";
-import { Button, Card, Modal, PageHeader, useToast } from "../ui";
+import {
+  Button,
+  Card,
+  Modal,
+  ModalFormActions,
+  PageHeader,
+  useToast,
+} from "../ui";
 import * as Icons from "../ui/Icons";
 
 function initials(name: string): string {
@@ -416,27 +423,7 @@ function VorstandDialog(
             />
           </label>
         </div>
-        {error && (
-          <div
-            role="alert"
-            className="mt-3 rounded-md px-3 py-2 text-[12px]"
-            style={{
-              border: "1px solid oklch(0.5 0.15 25 / 0.5)",
-              background: "oklch(0.25 0.15 25 / 0.25)",
-              color: "oklch(0.85 0.12 25)",
-            }}
-          >
-            {error}
-          </div>
-        )}
-        <div className="mt-6 flex justify-end gap-2">
-          <Button kind="ghost" size="md" onClick={onClose}>
-            Abbrechen
-          </Button>
-          <Button kind="primary" size="md" type="submit" disabled={saving}>
-            {saving ? "Speichere…" : "Speichern"}
-          </Button>
-        </div>
+        <ModalFormActions error={error} saving={saving} onCancel={onClose} />
       </form>
     </Modal>
   );

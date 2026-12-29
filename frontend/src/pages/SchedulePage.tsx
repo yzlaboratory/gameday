@@ -1,13 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import Footer from "../components/Footer";
 import Skeleton from "../components/Skeleton";
 import {
   FixtureCard,
   FixtureCardSkeleton,
-  getCachedFixtures,
-  loadFixtures,
+  useFixturesData,
   type Fixture,
-  type FixturesPayload,
 } from "../components/NextFixturesSection";
 import { pageTitle, usePageTitle } from "../utilities/pageTitle";
 
@@ -79,24 +77,7 @@ function monthKey(iso: string): string {
 
 export default function SchedulePage() {
   usePageTitle(pageTitle("Spiele"));
-  const initial = getCachedFixtures();
-  const [data, setData] = useState<FixturesPayload | null>(initial);
-  const [loaded, setLoaded] = useState(initial !== null);
-
-  useEffect(() => {
-    let cancelled = false;
-    loadFixtures()
-      .then((d) => {
-        if (!cancelled) setData(d);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoaded(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data, loaded } = useFixturesData();
 
   const byMonth = useMemo(() => {
     const fixtures = data?.fixtures ?? [];

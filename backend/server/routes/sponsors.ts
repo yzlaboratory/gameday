@@ -3,6 +3,11 @@ import { z } from "zod";
 import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
 import { orderPublicSponsors } from "../sponsor-order.ts";
 import type { Db, PublicMedia, SponsorRow } from "../types.ts";
+import {
+  deleteArchivedRecord,
+  loadRowOr404,
+  parseInput,
+} from "./helpers.ts";
 
 export const CARD_PALETTES = [
   "transparent",
@@ -46,11 +51,12 @@ function loadLogo(db: Db, id: number | null): PublicMedia | null {
       }
     | undefined;
   if (!row) return null;
+  const filename = row.original_filename ?? null;
   return {
     id,
     variants: JSON.parse(row.variants_json) as Record<string, string>,
     mimeType: row.mime_type,
-    filename: row.original_filename ?? null,
+    filename,
   };
 }
 
@@ -106,18 +112,8 @@ export default function sponsorRoutes(db: Db): Router {
   });
 
   router.post("/", requireAuth, requireCsrf, (req, res) => {
-    const parsed = schema.safeParse(req.body);
-    if (!parsed.success) {
-      errorEnvelope(
-        res,
-        400,
-        "bad_request",
-        "Ungültige Eingabe.",
-        z.flattenError(parsed.error).fieldErrors,
-      );
-      return;
-    }
-    const d = parsed.data;
+    const d = parseInput(res, schema, req.body);
+    if (!d) return;
     const media = db
       .prepare("SELECT id FROM media WHERE id = ?")
       .get(d.logoMediaId);
@@ -161,25 +157,16 @@ export default function sponsorRoutes(db: Db): Router {
 
   router.patch("/:id", requireAuth, requireCsrf, (req, res) => {
     const id = Number(req.params.id);
-    const row = db
-      .prepare("SELECT * FROM sponsors WHERE id = ?")
-      .get(id) as SponsorRow | undefined;
-    if (!row) {
-      errorEnvelope(res, 404, "not_found", "Sponsor nicht gefunden.");
-      return;
-    }
-    const parsed = schema.partial().safeParse(req.body);
-    if (!parsed.success) {
-      errorEnvelope(
-        res,
-        400,
-        "bad_request",
-        "Ungültige Eingabe.",
-        z.flattenError(parsed.error).fieldErrors,
-      );
-      return;
-    }
-    const d = parsed.data;
+    const row = loadRowOr404<SponsorRow>(
+      db,
+      res,
+      "SELECT * FROM sponsors WHERE id = ?",
+      id,
+      "Sponsor nicht gefunden.",
+    );
+    if (!row) return;
+    const d = parseInput(res, schema.partial(), req.body);
+    if (!d) return;
     const now = new Date().toISOString();
     db.prepare(
       `UPDATE sponsors SET
@@ -210,25 +197,10 @@ export default function sponsorRoutes(db: Db): Router {
   });
 
   router.delete("/:id", requireAuth, requireCsrf, (req, res) => {
-    const id = Number(req.params.id);
-    const row = db
-      .prepare("SELECT status FROM sponsors WHERE id = ?")
-      .get(id) as { status: string } | undefined;
-    if (!row) {
-      errorEnvelope(res, 404, "not_found", "Sponsor nicht gefunden.");
-      return;
-    }
-    if (row.status !== "archived") {
-      errorEnvelope(
-        res,
-        409,
-        "not_archived",
-        "Sponsor muss erst archiviert werden.",
-      );
-      return;
-    }
-    db.prepare("DELETE FROM sponsors WHERE id = ?").run(id);
-    res.json({ ok: true });
+    deleteArchivedRecord(db, res, "sponsors", Number(req.params.id), {
+      notFound: "Sponsor nicht gefunden.",
+      mustArchive: "Sponsor muss erst archiviert werden.",
+    });
   });
 
   return router;
