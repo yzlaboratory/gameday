@@ -11,7 +11,7 @@ export default function Footer() {
 
   return (
     <footer
-      className="rule-t mt-14 flex w-full flex-col gap-10 px-6 pt-10 pb-10 md:mt-20 md:gap-14 md:px-20 md:pt-16"
+      className="rule-t flex w-full flex-col gap-10 px-4 pt-10 pb-10 md:gap-14 md:px-20 md:pt-16"
       style={{
         background:
           "linear-gradient(to bottom, transparent, color-mix(in oklab, var(--paper-2) 80%, transparent))",

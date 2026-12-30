@@ -300,7 +300,7 @@ export default function MediaListPage() {
         }
       />
 
-      <div className="px-4 pb-14 md:px-10" data-testid="media-body">
+      <div className="px-4 pb-10 md:px-10" data-testid="media-body">
         {error && (
           <div
             role="alert"

@@ -295,8 +295,8 @@ export default function DatenschutzPage() {
   usePageTitle(pageTitle("Datenschutzerkl\u00e4rung"));
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
-      <div className="mt-10 flex w-full flex-col gap-10 md:mt-16">
-        <header className="flex flex-col gap-3 px-6 md:px-20">
+      <div className="mt-10 flex w-full flex-col gap-12 md:mt-16 md:gap-16">
+        <header className="flex flex-col gap-3 px-4 md:px-20">
           <span className="section-eyebrow">Rechtliches</span>
         </header>
         <div

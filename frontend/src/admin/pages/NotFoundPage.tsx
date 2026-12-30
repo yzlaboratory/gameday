@@ -25,7 +25,7 @@ export default function NotFoundPage() {
         }
       />
 
-      <div className="px-4 pb-14 md:px-10">
+      <div className="px-4 pb-10 md:px-10">
         <Card>
           <div
             className="caps mb-1 text-[10.5px]"

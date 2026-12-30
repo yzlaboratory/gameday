@@ -167,13 +167,13 @@ export default function AdminsPage() {
               color: "var(--ink-3)",
             }}
           >
-            <div className="px-5 py-3">E-Mail</div>
-            <div className="px-5 py-3">Erstellt</div>
-            <div className="px-5 py-3 text-right">Aktion</div>
+            <div className="px-4 py-2.5">E-Mail</div>
+            <div className="px-4 py-2.5">Erstellt</div>
+            <div className="px-4 py-2.5 text-right">Aktion</div>
           </div>
           {loading && (
             <output
-              className="block px-5 py-8 text-center text-[12.5px]"
+              className="block px-4 py-8 text-center text-[12.5px]"
               style={{ color: "var(--ink-3)" }}
             >
               Lade…
@@ -188,7 +188,7 @@ export default function AdminsPage() {
                 borderBottom: "1px solid var(--rule)",
               }}
             >
-              <div className="px-5 py-3 min-w-0 flex items-center gap-2">
+              <div className="px-4 py-2.5 min-w-0 flex items-center gap-2">
                 <span
                   className="font-mono text-[13px] truncate"
                   style={{ color: "var(--ink)" }}
@@ -200,12 +200,12 @@ export default function AdminsPage() {
                 ) : null}
               </div>
               <div
-                className="px-5 py-3 font-mono text-[12px]"
+                className="px-4 py-2.5 font-mono text-[12px]"
                 style={{ color: "var(--ink-2)" }}
               >
                 {r.created_at.slice(0, 10)}
               </div>
-              <div className="px-5 py-3 flex justify-end gap-2">
+              <div className="px-4 py-2.5 flex justify-end gap-2">
                 {!config.oidc && (
                   <Button
                     kind="ghost"
@@ -233,7 +233,7 @@ export default function AdminsPage() {
           ))}
           {!loading && rows.length === 0 && (
             <div
-              className="px-5 py-8 text-center text-[12.5px]"
+              className="px-4 py-8 text-center text-[12.5px]"
               style={{ color: "var(--ink-3)" }}
             >
               Keine Administratoren erfasst.

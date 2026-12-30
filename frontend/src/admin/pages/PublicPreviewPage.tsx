@@ -114,7 +114,7 @@ export default function PublicPreviewPage() {
         }
       />
 
-      <div className="px-4 pb-14 md:px-10">
+      <div className="px-4 pb-10 md:px-10">
         <div
           className="rule-b mb-5 flex flex-wrap items-center gap-3 pb-4"
           role="toolbar"

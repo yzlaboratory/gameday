@@ -91,7 +91,7 @@ export default function DashboardPage() {
     <div>
       <PageHeader title="Übersicht" />
 
-      <div className="px-4 pb-14 md:px-10" data-testid="dashboard-body">
+      <div className="px-4 pb-10 md:px-10" data-testid="dashboard-body">
         {!data && !error && (
           <output className="sr-only">Lade Übersicht…</output>
         )}

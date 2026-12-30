@@ -372,7 +372,7 @@ export default function NewsEditPage() {
         <span style={{ color: "var(--ink)" }}>Block-Editor</span>
       </div>
 
-      <div className="px-4 pt-4 pb-14 md:px-10">
+      <div className="px-4 pt-4 pb-10 md:px-10">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span

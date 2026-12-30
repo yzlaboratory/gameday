@@ -34,7 +34,7 @@ export default function Topbar({
 
   return (
     <header
-      className="h-[60px] sticky top-0 z-20 flex items-center gap-3 px-4 rule-b md:gap-6 md:px-8"
+      className="h-[60px] sticky top-0 z-20 flex items-center gap-3 px-4 rule-b md:gap-6 md:px-10"
       style={{
         background: "color-mix(in oklab, var(--paper) 70%, transparent)",
         backdropFilter: "blur(16px)",

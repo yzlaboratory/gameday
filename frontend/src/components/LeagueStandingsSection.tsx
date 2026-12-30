@@ -184,7 +184,7 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
       {!hideHeading && <Frontpageheader text="Tabelle" />}
 
       <div
-        className={`px-6 text-[13px] md:px-20 ${META_ROW_CLASS}`}
+        className={`px-4 text-[13px] md:px-20 ${META_ROW_CLASS}`}
         style={{ color: "var(--ink-3)" }}
       >
         {!loaded ? (
