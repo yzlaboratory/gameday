@@ -4,6 +4,48 @@ import { context, trace } from "@opentelemetry/api";
 import { logger } from "./logger.ts";
 import { observeHttpRequest } from "./metrics.ts";
 
+const PAGE_ROUTES = [
+  "/admin/news",
+  "/admin/sponsors",
+  "/admin/vorstand",
+  "/admin/training",
+  "/admin/admins",
+  "/admin/public",
+  "/admin/media",
+  "/admin/login",
+  "/admin/forgot",
+  "/admin/reset",
+  "/admin",
+  "/news",
+  "/spiele",
+  "/training",
+  "/impressum",
+  "/datenschutzerklaerung",
+];
+
+export function normalizeRoute(req: Request): string {
+  const routePath = req.route?.path ? `${req.baseUrl}${String(req.route.path)}` : "";
+  if (routePath && !routePath.includes("*")) {
+    return routePath;
+  }
+  const path = req.path.toLowerCase();
+  if (path === "/") {
+    return "/";
+  }
+  if (path.startsWith("/media/")) {
+    return "/media";
+  }
+  if (path.includes(".")) {
+    return "/static";
+  }
+  for (const prefix of PAGE_ROUTES) {
+    if (path === prefix || path.startsWith(`${prefix}/`)) {
+      return prefix;
+    }
+  }
+  return "/other";
+}
+
 export function requestObservability(req: Request, res: Response, next: NextFunction): void {
   const startedAt = process.hrtime.bigint();
   const requestId = randomUUID();
@@ -12,7 +54,7 @@ export function requestObservability(req: Request, res: Response, next: NextFunc
 
   res.on("finish", () => {
     const durationMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
-    const route = req.route?.path ? `${req.baseUrl}${String(req.route.path)}` : "unmatched";
+    const route = normalizeRoute(req);
     const status = res.statusCode;
 
     observeHttpRequest(req.method, route, status, durationMs / 1000);

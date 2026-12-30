@@ -21,7 +21,7 @@ jobs:
       sha: ${{ github.event.workflow_run.head_sha || github.sha }}
       ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       compose_file: compose.yaml
-      health_url: https://svthalexweiler.de/
+      health_url: https://svthalexweiler.de/health
     secrets:
       SSH_HOST: ${{ secrets.SSH_HOST }}
       SSH_USER: ${{ secrets.SSH_USER }}

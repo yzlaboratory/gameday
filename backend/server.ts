@@ -64,6 +64,14 @@ app.set("trust proxy", 1);
 app.use(requestObservability);
 app.use(helmetMiddleware());
 app.use(compression());
+app.get("/health", (_req, res) => {
+  try {
+    db.prepare("SELECT 1").get();
+    res.status(200).json({ status: "ok" });
+  } catch {
+    res.status(503).json({ status: "unavailable" });
+  }
+});
 app.use(express.json({ limit: "512kb" }));
 app.use(cookieParser());
 app.use(sessionMiddleware(db));
