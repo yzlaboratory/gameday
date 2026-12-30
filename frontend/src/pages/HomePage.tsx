@@ -12,7 +12,7 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-1 flex-col justify-start overflow-auto">
-      <div className="mt-10 flex w-full flex-col gap-14 md:mt-16 md:gap-24">
+      <div className="mt-10 flex w-full flex-col gap-12 md:mt-16 md:gap-16">
         <h1 className="sr-only">{CLUB_NAME}</h1>
         <NextFixturesSection />
         <LeagueStandingsSection />
