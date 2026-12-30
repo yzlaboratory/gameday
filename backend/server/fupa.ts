@@ -17,6 +17,7 @@ interface FupaImage {
 interface FupaTeamRef {
   slug?: string;
   clubSlug?: string;
+  level?: number;
   name?: FupaTeamName;
   image?: FupaImage;
 }
@@ -77,6 +78,29 @@ interface FupaResponse {
   statusCode: number;
   body: string;
   headers?: Record<string, string>;
+}
+
+const ROMAN_NUMERALS = [
+  "",
+  "I",
+  "II",
+  "III",
+  "IV",
+  "V",
+  "VI",
+  "VII",
+  "VIII",
+  "IX",
+  "X",
+];
+
+function teamDisplayName(team?: FupaTeamRef): string {
+  const base = team?.name?.full ?? team?.name?.middle ?? "";
+  const level = team?.level;
+  if (!base || !level || level <= 1) return base;
+  const suffix = ROMAN_NUMERALS[level] ?? String(level);
+  if (base.endsWith(` ${suffix}`)) return base;
+  return `${base} ${suffix}`;
 }
 
 function proxiedLogoUrl(image?: FupaImage): string | null {
@@ -157,7 +181,7 @@ function reshapeStandings(raw: RawStandingsResponse) {
     team: {
       slug: r.team?.slug,
       clubSlug: r.team?.clubSlug,
-      name: r.team?.name?.full ?? r.team?.name?.middle ?? "",
+      name: teamDisplayName(r.team),
       shortName: r.team?.name?.short ?? "",
       logo: proxiedLogoUrl(r.team?.image),
     },
@@ -217,13 +241,13 @@ function reshapeFixtures(raw: RawMatch[]) {
       slug: m.slug,
       kickoff: m.kickoff,
       home: {
-        name: m.homeTeam?.name?.full ?? "",
+        name: teamDisplayName(m.homeTeam),
         shortName: m.homeTeam?.name?.short ?? "",
         clubSlug: m.homeTeam?.clubSlug,
         logo: proxiedLogoUrl(m.homeTeam?.image),
       },
       away: {
-        name: m.awayTeam?.name?.full ?? "",
+        name: teamDisplayName(m.awayTeam),
         shortName: m.awayTeam?.name?.short ?? "",
         clubSlug: m.awayTeam?.clubSlug,
         logo: proxiedLogoUrl(m.awayTeam?.image),

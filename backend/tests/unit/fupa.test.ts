@@ -40,8 +40,9 @@ const standingsFixture = {
       points: 54,
       penaltyPoints: 0,
       team: {
-        slug: "sv-habach-m1-2025-26",
+        slug: "sv-habach-m2-2025-26",
         clubSlug: "sv-habach",
+        level: 2,
         name: { full: "SV Habach", middle: "Habach", short: "SVH" },
         image: { path: "https://image.fupa.net/club/abc/", svg: false },
       },
@@ -78,6 +79,7 @@ function matchAt(kickoff: string, flags: unknown = null, section = "POST") {
     },
     awayTeam: {
       clubSlug: "opponent",
+      level: 2,
       name: { full: "Opponent FC", short: "OFC" },
       image: { path: "https://image.fupa.net/club/o/", svg: false },
     },
@@ -119,6 +121,7 @@ describe("FuPa lambda — standings", () => {
     expect(res.statusCode).toBe(200);
     expect(body.competition.slug).toBe("bezirksliga-ill");
     expect(body.standings).toHaveLength(2);
+    expect(body.standings[0].team.name).toBe("SV Habach II");
     expect(body.standings[0].isOwnClub).toBe(false);
     expect(body.standings[1].isOwnClub).toBe(true);
     expect(body.standings[0].team.logo).toBe(
@@ -181,6 +184,7 @@ describe("FuPa lambda — fixtures", () => {
     expect(body.fixtures).toHaveLength(2);
     expect(new Date(body.fixtures[0].kickoff) < new Date(body.fixtures[1].kickoff)).toBe(true);
     expect(body.fixtures[0].ourSide).toBe("home");
+    expect(body.fixtures[0].away.name).toBe("Opponent FC II");
     expect(body.fixtures[0].competition).toBe("Bezirksliga Ill/Theel");
     expect(body.fixtures[0].home.logo).toBe(
       `/api/fupa/logo?url=${encodeURIComponent("https://image.fupa.net/team/x/100x100.png")}`,
