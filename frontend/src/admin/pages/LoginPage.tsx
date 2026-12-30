@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { ApiError } from "../api";
 import { Button } from "../ui";
@@ -74,7 +74,7 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
         </label>
-        <label className="mb-6 block">
+        <label className="mb-2 block">
           <span
             className="mb-1 block text-[11px] caps"
             style={{ color: "var(--ink-3)" }}
@@ -90,6 +90,11 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
+        <div className="mb-6 text-right text-[12px]">
+          <Link to="/admin/forgot" style={{ color: "var(--primary-2)" }}>
+            Passwort vergessen?
+          </Link>
+        </div>
         {error && (
           <div
             role="alert"

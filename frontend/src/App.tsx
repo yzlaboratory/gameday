@@ -13,6 +13,7 @@ import RequireAuth from "./admin/RequireAuth";
 
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
 const LoginPage = lazy(() => import("./admin/pages/LoginPage"));
+const ForgotPasswordPage = lazy(() => import("./admin/pages/ForgotPasswordPage"));
 const ResetPage = lazy(() => import("./admin/pages/ResetPage"));
 const DashboardPage = lazy(() => import("./admin/pages/DashboardPage"));
 const NewsListPage = lazy(() => import("./admin/pages/NewsListPage"));
@@ -53,6 +54,7 @@ export default function App() {
           </Route>
 
           <Route path="/admin/login" element={<LoginPage />} />
+          <Route path="/admin/forgot" element={<ForgotPasswordPage />} />
           <Route path="/admin/reset" element={<ResetPage />} />
           <Route element={<RequireAuth />}>
             <Route element={<AdminLayout />}>

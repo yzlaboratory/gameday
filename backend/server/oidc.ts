@@ -92,11 +92,60 @@ export async function authenticateWithYzAuth(
 export async function inviteYzAuthAccount(
   email: string,
   clientIp?: string,
+  resetUrlBase?: string,
 ): Promise<boolean> {
   const config = yzAuthConfig();
   if (!config) return false;
-  const response = await postInternal(config, "accounts", { email }, clientIp);
+  const body: Record<string, string> = { email };
+  if (resetUrlBase) body.resetUrlBase = resetUrlBase;
+  const response = await postInternal(config, "accounts", body, clientIp);
   return Boolean(response?.ok);
+}
+
+export async function requestYzPasswordReset(
+  email: string,
+  resetUrlBase: string,
+  clientIp?: string,
+): Promise<boolean> {
+  const config = yzAuthConfig();
+  if (!config) return false;
+  const response = await postInternal(
+    config,
+    "password-reset",
+    { email, resetUrlBase },
+    clientIp,
+  );
+  return Boolean(response?.ok);
+}
+
+export type YzPasswordResetResult = "success" | "invalid_token" | "policy" | "error";
+
+export async function consumeYzPasswordReset(
+  token: string,
+  password: string,
+  clientIp?: string,
+): Promise<YzPasswordResetResult> {
+  const config = yzAuthConfig();
+  if (!config) return "error";
+  const response = await postInternal(
+    config,
+    "password-reset/consume",
+    { token, password },
+    clientIp,
+  );
+  if (!response) return "error";
+  if (response.ok) return "success";
+  if (response.status === 400) {
+    try {
+      const body = (await response.json()) as { error?: string };
+      if (body.error === "invalid_token") return "invalid_token";
+      return "policy";
+    } catch {
+      return "policy";
+    }
+  }
+  console.error("yz-auth password reset failed:", response.status);
+  return "error";
 }
 
 export async function disableYzAuthAccount(

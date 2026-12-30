@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   authenticateWithYzAuth,
+  consumeYzPasswordReset,
   disableYzAuthAccount,
   inviteYzAuthAccount,
   oidcConfigured,
+  requestYzPasswordReset,
 } from "../../server/oidc.ts";
 
 const ISSUER = "https://auth.example.test/t/gameday";
@@ -101,5 +103,47 @@ describe("inviteYzAuthAccount", () => {
       "https://auth.example.test/internal/t/gameday/accounts/disable",
       expect.objectContaining({ method: "POST" }),
     );
+  });
+});
+
+describe("password reset via yz-auth", () => {
+  it("requests a reset link and forwards the gameday reset url", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(
+      requestYzPasswordReset("a@b.test", "https://svthalexweiler.de/admin/reset", "198.51.100.1"),
+    ).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://auth.example.test/internal/t/gameday/password-reset",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          email: "a@b.test",
+          resetUrlBase: "https://svthalexweiler.de/admin/reset",
+        }),
+      }),
+    );
+  });
+
+  it("maps password reset consume responses", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "invalid_token" }), { status: 400 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "password_policy" }), { status: 400 }),
+      )
+      .mockResolvedValueOnce(new Response("{}", { status: 500 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(consumeYzPasswordReset("token", "new-password")).resolves.toBe("success");
+    await expect(consumeYzPasswordReset("token", "new-password")).resolves.toBe("invalid_token");
+    await expect(consumeYzPasswordReset("token", "new-password")).resolves.toBe("policy");
+    await expect(consumeYzPasswordReset("token", "new-password")).resolves.toBe("error");
+    await expect(
+      consumeYzPasswordReset("token", "new-password"),
+    ).resolves.toBe("error");
   });
 });

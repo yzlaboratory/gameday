@@ -13,9 +13,11 @@ import {
 } from "../auth.ts";
 import {
   authenticateWithYzAuth,
+  consumeYzPasswordReset,
   disableYzAuthAccount,
   inviteYzAuthAccount,
   oidcConfigured,
+  requestYzPasswordReset,
 } from "../oidc.ts";
 import {
   CSRF_COOKIE,
@@ -203,18 +205,67 @@ export default function authRoutes(db: Db): Router {
     res.json({ token });
   });
 
-  const consumeSchema = z.object({
-    token: z.string().min(32),
-    newPassword: z.string().min(12),
-  });
-  router.post("/reset-consume", async (req, res) => {
-    if (oidcConfigured()) {
-      errorEnvelope(res, 404, "not_found", "Nicht verfügbar.");
+  const forgotSchema = z.object({ email: z.email().max(254) });
+  router.post("/forgot-password", loginRateLimiter, async (req, res) => {
+    const parsed = forgotSchema.safeParse(req.body);
+    if (!parsed.success) {
+      errorEnvelope(res, 400, "bad_request", "Ungültige E-Mail.");
       return;
     }
+    if (oidcConfigured()) {
+      const resetUrlBase = `${req.protocol}://${req.get("host")}/admin/reset`;
+      await requestYzPasswordReset(
+        parsed.data.email.trim().toLowerCase(),
+        resetUrlBase,
+        req.ip,
+      );
+    }
+    res.json({
+      ok: true,
+      message:
+        "Wenn ein Konto mit dieser E-Mail existiert, wurde eine E-Mail zum Zurücksetzen versendet.",
+    });
+  });
+
+  const consumeSchema = z.object({
+    token: z.string().min(32).max(200),
+    newPassword: z.string().min(12).max(128),
+  });
+  router.post("/reset-consume", async (req, res) => {
     const parsed = consumeSchema.safeParse(req.body);
     if (!parsed.success) {
       errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.");
+      return;
+    }
+    if (oidcConfigured()) {
+      const result = await consumeYzPasswordReset(
+        parsed.data.token,
+        parsed.data.newPassword,
+        req.ip,
+      );
+      if (result === "policy") {
+        errorEnvelope(res, 422, "password_policy", "Ungültiges Passwort.");
+        return;
+      }
+      if (result === "invalid_token") {
+        errorEnvelope(
+          res,
+          400,
+          "invalid_token",
+          "Reset-Link ungültig oder abgelaufen.",
+        );
+        return;
+      }
+      if (result !== "success") {
+        errorEnvelope(
+          res,
+          502,
+          "upstream_error",
+          "Passwort konnte derzeit nicht gesetzt werden.",
+        );
+        return;
+      }
+      res.json({ ok: true });
       return;
     }
     const result = consumePasswordResetToken(
@@ -281,7 +332,8 @@ export default function authRoutes(db: Db): Router {
       return;
     }
     if (oidc) {
-      const invited = await inviteYzAuthAccount(email, req.ip);
+      const resetUrlBase = `${req.protocol}://${req.get("host")}/admin/reset`;
+      const invited = await inviteYzAuthAccount(email, req.ip, resetUrlBase);
       if (!invited) {
         errorEnvelope(
           res,

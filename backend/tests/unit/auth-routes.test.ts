@@ -266,6 +266,9 @@ describe("auth routes", () => {
       if (url.endsWith("/accounts/disable")) {
         return new Response("{}", { status: 200 });
       }
+      if (url.endsWith("/password-reset")) {
+        return new Response("{}", { status: 200 });
+      }
       return new Response("{}", { status: 500 });
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -309,6 +312,20 @@ describe("auth routes", () => {
         .set("Cookie", freshAuth.cookie)
         .set("x-csrf-token", freshAuth.csrf);
       expect(removed.status).toBe(204);
+
+      const forgot = await request(srv)
+        .post("/api/auth/forgot-password")
+        .send({ email: "admin@example.org" });
+      expect(forgot.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledWith(
+        "https://auth.example.test/internal/t/gameday/password-reset",
+        expect.objectContaining({ method: "POST" }),
+      );
+
+      const reset = await request(srv)
+        .post("/api/auth/reset-consume")
+        .send({ token: "a".repeat(40), newPassword: "new-password-123" });
+      expect(reset.status).toBe(502);
     } finally {
       vi.unstubAllGlobals();
       delete process.env.YZ_AUTH_ISSUER;
