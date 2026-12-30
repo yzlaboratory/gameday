@@ -275,7 +275,23 @@ export default function NextFixturesSection({
 
   return (
     <section className="nextfixtures flex w-full flex-col">
-      {!hideHeading && <Frontpageheader text="Nächste Spiele" />}
+      {!hideHeading && (
+        <Frontpageheader
+          text="Nächste Spiele"
+          action={
+            showAllLink && loaded && fixtures.length > 0 ? (
+              <Link
+                to="/spiele"
+                className="cs-focus inline-flex items-center gap-1.5 text-[13px] font-medium"
+                style={{ color: "var(--primary-2)" }}
+              >
+                <span>Alle Spiele</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ) : null
+          }
+        />
+      )}
       {!loaded && (
         <div className={GRID_CLASS}>
           {FIXTURE_SKELETON_KEYS.slice(0, limit).map((skeletonKey, index) => (
@@ -284,17 +300,6 @@ export default function NextFixturesSection({
               featured={index === 0}
             />
           ))}
-        </div>
-      )}
-      {!loaded && (
-        <div
-          className="mt-4 px-4 text-right text-sm md:px-20"
-          aria-hidden="true"
-        >
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium opacity-0">
-            <span>Alle Spiele</span>
-            <span>→</span>
-          </span>
         </div>
       )}
       {loaded && fixtures.length === 0 && (
@@ -314,18 +319,6 @@ export default function NextFixturesSection({
               featured={index === 0}
             />
           ))}
-        </div>
-      )}
-      {showAllLink && loaded && fixtures.length > 0 && (
-        <div className="mt-4 px-4 text-right text-sm md:px-20">
-          <Link
-            to="/spiele"
-            className="cs-focus inline-flex items-center gap-1.5 text-[13px] font-medium"
-            style={{ color: "var(--primary-2)" }}
-          >
-            <span>Alle Spiele</span>
-            <span aria-hidden="true">→</span>
-          </Link>
         </div>
       )}
     </section>
