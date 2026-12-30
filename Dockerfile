@@ -22,4 +22,4 @@ EXPOSE 4321 9464
 # the app's SSM parameters (including IG_ACCESS_TOKEN) into the environment;
 # local dev can still supply IG_ACCESS_TOKEN via .env, which is excluded by
 # .dockerignore so secrets never enter an image layer.
-CMD ["node", "--experimental-loader=@opentelemetry/instrumentation/hook.mjs", "--import", "./dist-server/telemetry.js", "--import", "./dist-server/preload.js", "dist-server/server.js"]
+CMD ["node", "--experimental-loader=@opentelemetry/instrumentation/hook.mjs", "--import", "./dist-server/server/telemetry.js", "--import", "./dist-server/preload.js", "dist-server/server.js"]
