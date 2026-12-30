@@ -1,3 +1,4 @@
+import { logger } from "./logger.ts";
 import express, { type Router } from "express";
 import {
   getInstagramToken,
@@ -149,7 +150,7 @@ export function createInstagramFeedLoader(
 
       const listData = list.body;
       if (listData.error) {
-        console.error("Instagram API error: upstream API returned an error");
+        logger.error("Instagram API error: upstream API returned an error");
       }
       if (!listData.data?.length) return [];
 
@@ -163,7 +164,7 @@ export function createInstagramFeedLoader(
 
       return details.map(rewriteMediaItem);
     } catch (error) {
-      console.error("Instagram API error:", error);
+      logger.error({ err: error }, "Instagram API error");
       return [];
     }
   }
@@ -228,7 +229,7 @@ export default function instagramRoutes(
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.send(buffer);
     } catch (error) {
-      console.error("Instagram media proxy error:", error);
+      logger.error({ err: error }, "Instagram media proxy error");
       res.status(502).end();
     }
   });

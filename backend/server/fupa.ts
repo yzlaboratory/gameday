@@ -1,3 +1,4 @@
+import { logger } from "./logger.ts";
 const TEAM_SLUG = process.env.FUPA_TEAM_SLUG || "sv-thalexweiler-m1";
 const CLUB_SLUG = process.env.FUPA_CLUB_SLUG || "sv-thalexweiler";
 const UA = "svthalexweiler-website/1.0 (+https://svthalexweiler.de)";
@@ -294,7 +295,7 @@ async function fetchStandings(): Promise<StandingsPayload | null> {
     memCache.standings = { payload, fetchedAt: Date.now() };
     return payload;
   } catch (err) {
-    console.error("FuPa standings ingest failed:", err);
+    logger.error({ err }, "FuPa standings ingest failed");
     return cached.payload ?? null;
   }
 }
@@ -322,7 +323,7 @@ async function fetchFixtures(): Promise<FixturesPayload | null> {
     memCache.fixtures = { payload, fetchedAt: Date.now() };
     return payload;
   } catch (err) {
-    console.error("FuPa fixtures ingest failed:", err);
+    logger.error({ err }, "FuPa fixtures ingest failed");
     return cached.payload ?? null;
   }
 }

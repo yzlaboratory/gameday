@@ -26,6 +26,10 @@ import { readMediaObject, usingR2 } from "./server/media-store.ts";
 import { oidcConfigured } from "./server/oidc.ts";
 import { sweepExpiredSessions } from "./server/auth.ts";
 import { helmetMiddleware, sessionMiddleware } from "./server/middleware.ts";
+import { requestObservability } from "./server/http-observability.ts";
+import { logger } from "./server/logger.ts";
+import { startMetricsServer } from "./server/metrics.ts";
+import { shutdownTelemetry } from "./server/telemetry.ts";
 import analyticsRoutes from "./server/routes/analytics.ts";
 import authRoutes from "./server/routes/auth.ts";
 import mediaRoutes from "./server/routes/media.ts";
@@ -57,6 +61,7 @@ fs.mkdirSync(mediaRoot(), { recursive: true });
 const db = openDb(dbPath());
 
 app.set("trust proxy", 1);
+app.use(requestObservability);
 app.use(helmetMiddleware());
 app.use(compression());
 app.use(express.json({ limit: "512kb" }));
@@ -120,7 +125,7 @@ async function callFupa(req: Request, res: Response): Promise<void> {
       .set(result.headers || {})
       .send(result.body);
   } catch (err) {
-    console.error("FuPa proxy error:", err);
+    logger.error({ err }, "FuPa proxy error");
     res.status(200).json({ fetchedAt: null });
   }
 }
@@ -291,15 +296,33 @@ setInterval(() => {
   try {
     runPublishTick(db);
   } catch (e) {
-    console.error("publish tick:", e);
+    logger.error({ err: e }, "publish tick failed");
   }
   try {
     sweepExpiredSessions(db);
   } catch (e) {
-    console.error("session sweep:", e);
+    logger.error({ err: e }, "session sweep failed");
   }
 }, 60_000);
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+const metricsServer = startMetricsServer(Number(process.env.METRICS_PORT ?? 9464));
+const httpServer = app.listen(PORT, () => {
+  logger.info({ port: Number(PORT) }, "gameday listening");
 });
+
+let shuttingDown = false;
+const shutdown = (): void => {
+  if (shuttingDown) {
+    return;
+  }
+  shuttingDown = true;
+  const forceExit = setTimeout(() => process.exit(1), 10_000);
+  forceExit.unref();
+  httpServer.close(() => {
+    metricsServer.close(() => {
+      void shutdownTelemetry().finally(() => process.exit(0));
+    });
+  });
+};
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);

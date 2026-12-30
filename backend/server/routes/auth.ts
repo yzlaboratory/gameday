@@ -1,3 +1,4 @@
+import { logger } from "../logger.ts";
 import express, { type Router } from "express";
 import { z } from "zod";
 import {
@@ -410,7 +411,7 @@ export default function authRoutes(db: Db): Router {
     if (oidcConfigured()) {
       const disabled = await disableYzAuthAccount(target.email, req.ip);
       if (!disabled) {
-        console.error("yz-auth account disable failed for", target.email);
+        logger.error({ targetEmail: target.email }, "yz-auth account disable failed");
       }
     }
     res.status(204).end();

@@ -1,3 +1,4 @@
+import { logger } from "./logger.ts";
 import express, { type Router } from "express";
 
 const ALLOWED_LOGO_HOSTS = [/^image\.fupa\.net$/i];
@@ -88,7 +89,7 @@ export default function fupaLogoRoutes(): Router {
       );
       res.send(buffer);
     } catch (error) {
-      console.error("FuPa logo proxy error:", error);
+      logger.error({ err: error }, "FuPa logo proxy error");
       res.status(502).end();
     }
   });

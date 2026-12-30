@@ -1,3 +1,4 @@
+import { logger } from "../logger.ts";
 import express, { type Router } from "express";
 import multer from "multer";
 import sharp from "sharp";
@@ -278,7 +279,7 @@ export default function mediaRoutes(db: Db): Router {
     try {
       await deleteMediaObjectDir(row.original_path || "");
     } catch (err) {
-      console.error("media file cleanup failed:", err);
+      logger.error({ err }, "media file cleanup failed");
     }
     res.status(204).end();
   });

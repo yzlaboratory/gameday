@@ -1,3 +1,4 @@
+import { logger } from "./logger.ts";
 interface YzAuthConfig {
   issuer: URL;
   slug: string;
@@ -61,7 +62,7 @@ async function postInternal(
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (error) {
-    console.error(`yz-auth ${path} request failed:`, error);
+    logger.error({ err: error, path }, "yz-auth request failed");
     return null;
   }
 }
@@ -85,7 +86,7 @@ export async function authenticateWithYzAuth(
   if (response.ok) return "success";
   if (response.status === 401 || response.status === 400) return "invalid";
   if (response.status === 403) return "unverified";
-  console.error("yz-auth authentication failed:", response.status);
+  logger.error({ status: response.status }, "yz-auth authentication failed");
   return "error";
 }
 
@@ -144,7 +145,7 @@ export async function consumeYzPasswordReset(
       return "policy";
     }
   }
-  console.error("yz-auth password reset failed:", response.status);
+  logger.error({ status: response.status }, "yz-auth password reset failed");
   return "error";
 }
 
