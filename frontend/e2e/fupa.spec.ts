@@ -194,6 +194,32 @@ test.describe("FuPa standings + fixtures", () => {
       await expect(own).toContainText("SG Thalex./Aschbach");
     });
 
+    test("shows long team names including reserve suffixes in full on mobile", async ({
+      page,
+    }) => {
+      const longName = "SG Marpingen-Urexweiler II";
+      await mockFupa(page, {
+        standings: {
+          ...standingsFixture,
+          standings: standingsFixture.standings.map((row) =>
+            row.isOwnClub
+              ? { ...row, team: { ...row.team, name: longName } }
+              : row,
+          ),
+        },
+      });
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.goto("/");
+      const ownRow = page.locator(".leaguetable tbody tr[data-own-club='true']");
+      await expect(ownRow).toContainText(longName);
+      const teamName = ownRow.locator("td").nth(1).locator("span").last();
+      const overflow = await teamName.evaluate((el) => ({
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+      }));
+      expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1);
+    });
+
     test("shows the last-updated timestamp", async ({ page }) => {
       await expect(
         page.getByText("zuletzt aktualisiert", { exact: false }),

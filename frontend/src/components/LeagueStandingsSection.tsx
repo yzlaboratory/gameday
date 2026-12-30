@@ -315,7 +315,10 @@ export default function LeagueStandingsSection({ hideHeading = false }: Readonly
                           loading="lazy"
                         />
                       )}
-                      <span className="truncate" title={row.team.name}>
+                      <span
+                        className="min-w-0 whitespace-normal break-words leading-snug"
+                        title={row.team.name}
+                      >
                         {row.team.name}
                       </span>
                     </span>
