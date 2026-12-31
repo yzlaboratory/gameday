@@ -3,7 +3,11 @@ import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
-import { createRedactingExporter, gamedaySampler } from "./telemetry-policy.ts";
+import {
+  createRedactingExporter,
+  gamedaySampler,
+  trimTrailingSlashes,
+} from "./telemetry-policy.ts";
 
 let sdk: NodeSDK | undefined;
 
@@ -12,7 +16,7 @@ const endpoint = process.env.OTEL_EXPORTER_OTLP_ENDPOINT;
 if (endpoint) {
   const tracesEndpoint =
     process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT ??
-    `${endpoint.replace(/\/+$/, "")}/v1/traces`;
+    `${trimTrailingSlashes(endpoint)}/v1/traces`;
 
   sdk = new NodeSDK({
     resource: resourceFromAttributes({

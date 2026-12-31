@@ -53,6 +53,12 @@ function redactQueryString(query: string): string {
   return changed ? pairs.join("&") : query;
 }
 
+export function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charAt(end - 1) === "/") end -= 1;
+  return value.slice(0, end);
+}
+
 export function redactSensitiveQuery(value: string): string {
   const fragmentIndex = value.indexOf("#");
   const withoutFragment =
@@ -170,7 +176,7 @@ function requestPath(attributes: Attributes): string | null {
 }
 
 function parentDecision(parent: SpanContext): SamplingDecision {
-  return parent.traceFlags & TraceFlags.SAMPLED
+  return parent.traceFlags === TraceFlags.SAMPLED
     ? SamplingDecision.RECORD_AND_SAMPLED
     : SamplingDecision.NOT_RECORD;
 }

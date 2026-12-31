@@ -15,6 +15,7 @@ import {
   gamedaySampler,
   redactSensitiveQuery,
   redactSpan,
+  trimTrailingSlashes,
 } from "../../server/telemetry-policy.ts";
 
 const TRACE_ID = "a".repeat(32);
@@ -74,6 +75,17 @@ function parentContext(traceFlags: number): Context {
     isRemote: false,
   });
 }
+
+describe("trimTrailingSlashes", () => {
+  it("removes only trailing slashes", () => {
+    expect(trimTrailingSlashes("http://alloy:4318///")).toBe(
+      "http://alloy:4318",
+    );
+    expect(trimTrailingSlashes("http://alloy:4318")).toBe("http://alloy:4318");
+    expect(trimTrailingSlashes("///")).toBe("");
+    expect(trimTrailingSlashes("")).toBe("");
+  });
+});
 
 describe("redactSensitiveQuery", () => {
   it("redacts sensitive query values in absolute URLs", () => {
