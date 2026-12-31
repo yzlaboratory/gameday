@@ -1,11 +1,13 @@
 # ADR 0009 — Admin authentication mechanics
 
-- **Status:** Accepted (shipped)
+- **Status:** Superseded (shipped)
 - **Date:** 2026-04-17
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
-- **Superseded by:** none
+- **Superseded by:** ADR 0018
 - **Related:** ADR 0007 (SQLite as the datastore).
+
+> Superseded by ADR 0018 (admin identity is delegated to yz-auth via gameday-owned login and reset pages). Kept for history; do not build against it.
 
 ## Context
 

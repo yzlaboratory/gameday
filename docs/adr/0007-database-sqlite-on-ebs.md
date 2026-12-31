@@ -1,11 +1,13 @@
 # ADR 0007 — SQLite on an EBS volume as the primary datastore
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Date:** 2026-04-17
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** ADR 0004
-- **Superseded by:** none
+- **Superseded by:** ADR 0018
 - **Related:** ADR 0001 (migrate hardcoded data to a database), ADR 0008 (single-EC2 compute topology).
+
+> Superseded by ADR 0018 (SQLite now lives on the yz-vps app data directory and is backed up via restic). Kept for history; do not build against it.
 
 ## Context
 

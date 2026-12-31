@@ -1,11 +1,13 @@
 # ADR 0002 — Use AWS as the primary cloud infrastructure
 
-- **Status:** Accepted (amended by ADR 0007 and ADR 0008 for datastore and compute/media)
+- **Status:** Superseded (amended by ADR 0007 and ADR 0008 for datastore and compute/media)
 - **Date:** 2026-04-15
 - **Deciders:** Yannik Zeyer (infrastructure owner), with Vorstand budget sign-off.
 - **Supersedes:** none
-- **Superseded by:** none
+- **Superseded by:** ADR 0018
 - **Related:** ADR 0001 (database migration), ADR 0006 (API shape), ADR 0007 (SQLite on EBS), ADR 0008 (single EC2 with Traefik).
+
+> Superseded by ADR 0018 (hosting moved to yz-vps). Kept for history; do not build against it.
 
 ## Context
 

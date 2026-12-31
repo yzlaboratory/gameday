@@ -1,11 +1,13 @@
 # ADR 0008 — Single EC2 instance with Traefik for the Express app
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Date:** 2026-04-17
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** ADR 0005
-- **Superseded by:** none
+- **Superseded by:** ADR 0018
 - **Related:** ADR 0002 (AWS as infrastructure), ADR 0007 (SQLite on EBS).
+
+> Superseded by ADR 0018 (single yz-vps host with shared yz-infra Traefik). Kept for history; do not build against it.
 
 ## Context
 

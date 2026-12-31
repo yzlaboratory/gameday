@@ -1,11 +1,13 @@
 # ADR 0017 — Instagram system user token via the Facebook Graph API
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Date:** 2026-12-28
 - **Deciders:** Yannik Zeyer.
 - **Supersedes:** none
-- **Superseded by:** none
+- **Superseded by:** ADR 0018
 - **Related:** ADR 0002 (AWS as infrastructure), ADR 0008 (single EC2 with Traefik).
+
+> Superseded by ADR 0018 (the Instagram token now lives in SSM Parameter Store and is loaded by the startup preload). Kept for history; do not build against it.
 
 ## Context
 
