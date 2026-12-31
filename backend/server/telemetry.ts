@@ -3,6 +3,7 @@ import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
+import { createRedactingExporter, gamedaySampler } from "./telemetry-policy.ts";
 
 let sdk: NodeSDK | undefined;
 
@@ -17,7 +18,10 @@ if (endpoint) {
     resource: resourceFromAttributes({
       [ATTR_SERVICE_NAME]: process.env.OTEL_SERVICE_NAME ?? "gameday",
     }),
-    traceExporter: new OTLPTraceExporter({ url: tracesEndpoint }),
+    traceExporter: createRedactingExporter(
+      new OTLPTraceExporter({ url: tracesEndpoint }),
+    ),
+    sampler: gamedaySampler,
     instrumentations: [
       getNodeAutoInstrumentations({
         "@opentelemetry/instrumentation-fs": { enabled: false },
