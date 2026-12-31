@@ -326,6 +326,31 @@ describe("auth routes", () => {
         .post("/api/auth/reset-consume")
         .send({ token: "a".repeat(40), newPassword: "new-password-123" });
       expect(reset.status).toBe(502);
+
+      const unauthorized = await request(srv)
+        .post("/api/auth/revocations")
+        .set("authorization", "Bearer wrong")
+        .send({ type: "password_reset", email: "admin@example.org" });
+      expect(unauthorized.status).toBe(401);
+
+      const revoked = await request(srv)
+        .post("/api/auth/revocations")
+        .set("authorization", "Bearer internal-token")
+        .send({ type: "password_reset", email: "admin@example.org" });
+      expect(revoked.status).toBe(200);
+      expect(sessionCount(db, adminId)).toBe(0);
+      expect(
+        db.prepare("SELECT id FROM admins WHERE id = ?").get(adminId),
+      ).toBeDefined();
+
+      const removedAdmin = await request(srv)
+        .post("/api/auth/revocations")
+        .set("authorization", "Bearer internal-token")
+        .send({ type: "account.disabled", email: "admin@example.org" });
+      expect(removedAdmin.status).toBe(200);
+      expect(
+        db.prepare("SELECT id FROM admins WHERE id = ?").get(adminId),
+      ).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
       delete process.env.YZ_AUTH_ISSUER;

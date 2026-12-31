@@ -1,4 +1,5 @@
 import { logger } from "../logger.ts";
+import { timingSafeEqual } from "node:crypto";
 import express, { type Router } from "express";
 import { z } from "zod";
 import {
@@ -67,6 +68,44 @@ export default function authRoutes(db: Db): Router {
 
   router.get("/config", (_req, res) => {
     res.json({ oidc: oidcConfigured() });
+  });
+
+  const revocationSchema = z.object({
+    type: z.enum(["account.disabled", "password_reset"]),
+    email: z.email().max(254),
+  });
+  router.post("/revocations", (req, res) => {
+    const expected = process.env.YZ_AUTH_INTERNAL_TOKEN?.trim();
+    const header = req.headers.authorization ?? "";
+    if (!expected || !oidcConfigured()) {
+      errorEnvelope(res, 401, "unauthorized", "Nicht autorisiert.");
+      return;
+    }
+    const providedBuffer = Buffer.from(header);
+    const expectedBuffer = Buffer.from(`Bearer ${expected}`);
+    if (
+      providedBuffer.length !== expectedBuffer.length ||
+      !timingSafeEqual(providedBuffer, expectedBuffer)
+    ) {
+      errorEnvelope(res, 401, "unauthorized", "Nicht autorisiert.");
+      return;
+    }
+    const parsed = revocationSchema.safeParse(req.body);
+    if (!parsed.success) {
+      errorEnvelope(res, 400, "bad_request", "Ungültige Eingabe.");
+      return;
+    }
+    const email = parsed.data.email.trim().toLowerCase();
+    const admin = db
+      .prepare("SELECT id FROM admins WHERE email = ?")
+      .get(email) as { id: number } | undefined;
+    if (admin) {
+      db.prepare("DELETE FROM sessions WHERE admin_id = ?").run(admin.id);
+      if (parsed.data.type === "account.disabled") {
+        db.prepare("DELETE FROM admins WHERE id = ?").run(admin.id);
+      }
+    }
+    res.json({ ok: true });
   });
 
   router.post("/login", loginRateLimiter, async (req, res) => {
