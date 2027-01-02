@@ -248,9 +248,6 @@ export default function newsRoutes(db: Db): Router {
       db,
       row.hero_media_id ? [row.hero_media_id] : [],
     );
-    if (data.status === "published") {
-      recordNewsPublished();
-    }
     res.status(201).json(toPublic(row, mediaMap));
   });
 
@@ -311,9 +308,6 @@ export default function newsRoutes(db: Db): Router {
       now,
       id,
     );
-    if (nextStatus === "published" && row.status !== "published") {
-      recordNewsPublished();
-    }
     const updated = db
       .prepare("SELECT * FROM news WHERE id = ?")
       .get(id) as NewsRow;
@@ -354,7 +348,5 @@ export function runPublishTick(db: Db): void {
       "UPDATE news SET status = 'published' WHERE status = 'scheduled' AND publish_at <= ?",
     )
     .run(now);
-  if (info.changes > 0) {
-    recordNewsPublished(info.changes);
-  }
+  recordNewsPublished(info.changes);
 }

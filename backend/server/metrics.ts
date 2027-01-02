@@ -62,6 +62,34 @@ export function recordNewsPublished(count = 1): void {
   newsPublishedTotal.inc(count);
 }
 
+export function recordRequestBusinessEvent(
+  method: string,
+  route: string,
+  status: number,
+  bodyKind?: unknown,
+): void {
+  if (route === "/api/auth/login") {
+    if (status === 200) recordAuthEvent("login_success");
+    else if (status === 400) recordAuthEvent("login_invalid");
+    else if (status === 401) recordAuthEvent("login_failure");
+    else if (status === 403) recordAuthEvent("login_unverified");
+    else if (status === 423) recordAuthEvent("login_locked");
+    else if (status >= 500) recordAuthEvent("login_upstream_error");
+    return;
+  }
+  if (route === "/api/auth/forgot-password" && status === 200) {
+    recordAuthEvent("password_reset_requested");
+    return;
+  }
+  if (route === "/api/auth/reset-consume" && status === 200) {
+    recordAuthEvent("password_reset_completed");
+    return;
+  }
+  if (method === "POST" && route === "/api/media/" && status === 201) {
+    recordMediaUpload(typeof bodyKind === "string" && bodyKind ? bodyKind : "unknown");
+  }
+}
+
 export function observeHttpRequest(
   method: string,
   route: string,

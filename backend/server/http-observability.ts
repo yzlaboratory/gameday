@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { context, trace } from "@opentelemetry/api";
 import { logger } from "./logger.ts";
-import { observeHttpRequest } from "./metrics.ts";
+import { observeHttpRequest, recordRequestBusinessEvent } from "./metrics.ts";
 
 const PAGE_ROUTES = [
   "/admin/news",
@@ -58,6 +58,7 @@ export function requestObservability(req: Request, res: Response, next: NextFunc
     const status = res.statusCode;
 
     observeHttpRequest(req.method, route, status, durationMs / 1000);
+    recordRequestBusinessEvent(req.method, route, status, req.body?.kind);
 
     const fields: Record<string, unknown> = {
       request_id: requestId,

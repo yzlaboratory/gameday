@@ -6,6 +6,7 @@ import {
   recordMediaUpload,
   recordNewsPublished,
   recordPageviewMetric,
+  recordRequestBusinessEvent,
   registry,
 } from "../../server/metrics.ts";
 import { normalizeRoute } from "../../server/http-observability.ts";
@@ -16,10 +17,16 @@ function fakeRequest(path: string, routePath: string, baseUrl = ""): Request {
 
 describe("observability metrics", () => {
   it("records business and HTTP metrics", async () => {
-    recordAuthEvent("login_success");
+    recordAuthEvent("custom_event");
     recordPageviewMetric("start");
     recordMediaUpload("news");
     recordNewsPublished(2);
+    recordRequestBusinessEvent("POST", "/api/auth/login", 200);
+    recordRequestBusinessEvent("POST", "/api/auth/login", 401);
+    recordRequestBusinessEvent("POST", "/api/auth/login", 502);
+    recordRequestBusinessEvent("POST", "/api/auth/forgot-password", 200);
+    recordRequestBusinessEvent("POST", "/api/auth/reset-consume", 200);
+    recordRequestBusinessEvent("POST", "/api/media/", 201, "sponsor");
     observeHttpRequest("GET", "/unit-test", 200, 0.01);
 
     const text = await registry.metrics();
@@ -27,6 +34,13 @@ describe("observability metrics", () => {
     expect(text).toMatch(/gameday_pageviews_total\{bucket="start"\} 1/);
     expect(text).toMatch(/gameday_media_uploads_total\{kind="news"\} 1/);
     expect(text).toMatch(/gameday_news_published_total 2/);
+    expect(text).toMatch(/gameday_auth_events_total\{event="custom_event"\} 1/);
+    expect(text).toMatch(/gameday_auth_events_total\{event="login_success"\} 1/);
+    expect(text).toMatch(/gameday_auth_events_total\{event="login_failure"\} 1/);
+    expect(text).toMatch(/gameday_auth_events_total\{event="login_upstream_error"\} 1/);
+    expect(text).toMatch(/gameday_auth_events_total\{event="password_reset_requested"\} 1/);
+    expect(text).toMatch(/gameday_auth_events_total\{event="password_reset_completed"\} 1/);
+    expect(text).toMatch(/gameday_media_uploads_total\{kind="sponsor"\} 1/);
     expect(text).toMatch(/http_requests_total\{method="GET",route="\/unit-test",status="200"\} 1/);
   });
 
