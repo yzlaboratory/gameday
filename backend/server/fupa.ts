@@ -273,7 +273,8 @@ async function fetchTeamSeason(): Promise<RawTeamSeason> {
 
 async function fetchStandings(): Promise<StandingsPayload | null> {
   const cached = memCache.standings;
-  if (cached.payload && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+  const standingsCacheAge = Date.now() - cached.fetchedAt;
+  if (cached.payload && standingsCacheAge >= 0 && standingsCacheAge < CACHE_TTL_MS) {
     return cached.payload;
   }
   try {
@@ -302,7 +303,8 @@ async function fetchStandings(): Promise<StandingsPayload | null> {
 
 async function fetchFixtures(): Promise<FixturesPayload | null> {
   const cached = memCache.fixtures;
-  if (cached.payload && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+  const fixturesCacheAge = Date.now() - cached.fetchedAt;
+  if (cached.payload && fixturesCacheAge >= 0 && fixturesCacheAge < CACHE_TTL_MS) {
     return cached.payload;
   }
   try {
