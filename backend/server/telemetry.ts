@@ -2,7 +2,7 @@ import { NodeSDK } from "@opentelemetry/sdk-node";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
 import { resourceFromAttributes } from "@opentelemetry/resources";
-import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
+import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from "@opentelemetry/semantic-conventions";
 import {
   createRedactingExporter,
   gamedaySampler,
@@ -21,6 +21,8 @@ if (endpoint) {
   sdk = new NodeSDK({
     resource: resourceFromAttributes({
       [ATTR_SERVICE_NAME]: process.env.OTEL_SERVICE_NAME ?? "gameday",
+      [ATTR_SERVICE_VERSION]:
+        process.env.OTEL_SERVICE_VERSION ?? process.env.APP_VERSION ?? "unknown",
     }),
     traceExporter: createRedactingExporter(
       new OTLPTraceExporter({ url: tracesEndpoint }),

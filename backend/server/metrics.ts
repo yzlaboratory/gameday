@@ -11,6 +11,33 @@ const httpRequestsTotal = new Counter({
   registers: [registry],
 });
 
+const authEventsTotal = new Counter({
+  name: "gameday_auth_events_total",
+  help: "Gameday admin authentication and password reset events",
+  labelNames: ["event"],
+  registers: [registry],
+});
+
+const pageviewsTotal = new Counter({
+  name: "gameday_pageviews_total",
+  help: "Gameday tracked page views by tab bucket",
+  labelNames: ["bucket"],
+  registers: [registry],
+});
+
+const mediaUploadsTotal = new Counter({
+  name: "gameday_media_uploads_total",
+  help: "Gameday media uploads by kind",
+  labelNames: ["kind"],
+  registers: [registry],
+});
+
+const newsPublishedTotal = new Counter({
+  name: "gameday_news_published_total",
+  help: "Gameday news articles published",
+  registers: [registry],
+});
+
 const httpRequestDurationSeconds = new Histogram({
   name: "http_request_duration_seconds",
   help: "HTTP request duration in seconds",
@@ -18,6 +45,22 @@ const httpRequestDurationSeconds = new Histogram({
   buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
   registers: [registry],
 });
+
+export function recordAuthEvent(event: string): void {
+  authEventsTotal.inc({ event });
+}
+
+export function recordPageviewMetric(bucket: string): void {
+  pageviewsTotal.inc({ bucket });
+}
+
+export function recordMediaUpload(kind: string): void {
+  mediaUploadsTotal.inc({ kind });
+}
+
+export function recordNewsPublished(count = 1): void {
+  newsPublishedTotal.inc(count);
+}
 
 export function observeHttpRequest(
   method: string,

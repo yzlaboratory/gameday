@@ -4,6 +4,7 @@ import multer from "multer";
 import sharp from "sharp";
 import crypto from "node:crypto";
 import { errorEnvelope, requireAuth, requireCsrf } from "../middleware.ts";
+import { recordMediaUpload } from "../metrics.ts";
 import {
   deleteMediaObjectDir,
   writeMediaObject,
@@ -232,6 +233,7 @@ export default function mediaRoutes(db: Db): Router {
           now,
           req.admin!.id,
         );
+      recordMediaUpload(kind);
       res.status(201).json({
         id: info.lastInsertRowid,
         kind,

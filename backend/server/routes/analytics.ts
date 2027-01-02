@@ -7,6 +7,7 @@ import {
   utcDay,
   type TabBucket,
 } from "../tab-views.ts";
+import { recordPageviewMetric } from "../metrics.ts";
 import type { Db } from "../types.ts";
 
 const trackLimiter = rateLimit({
@@ -33,6 +34,7 @@ export function recordPageview(
     `INSERT INTO pageviews (day, bucket, count) VALUES (?, ?, 1)
      ON CONFLICT(day, bucket) DO UPDATE SET count = count + 1`,
   ).run(utcDay(now), bucket);
+  recordPageviewMetric(bucket);
   return bucket;
 }
 

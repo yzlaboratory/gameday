@@ -1,6 +1,7 @@
 import { logger } from "../logger.ts";
 import { timingSafeEqual } from "node:crypto";
 import express, { type Router } from "express";
+import { recordAuthEvent } from "../metrics.ts";
 import { z } from "zod";
 import {
   attemptLogin,
@@ -111,6 +112,7 @@ export default function authRoutes(db: Db): Router {
   router.post("/login", loginRateLimiter, async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
+      recordAuthEvent("login_invalid");
       errorEnvelope(res, 400, "bad_request", "Ungültige Anmeldedaten.");
       return;
     }
@@ -123,6 +125,7 @@ export default function authRoutes(db: Db): Router {
         req.ip,
       );
       if (result === "invalid") {
+        recordAuthEvent("login_failure");
         errorEnvelope(
           res,
           401,
@@ -132,6 +135,7 @@ export default function authRoutes(db: Db): Router {
         return;
       }
       if (result === "unverified") {
+        recordAuthEvent("login_unverified");
         errorEnvelope(
           res,
           403,
@@ -141,6 +145,7 @@ export default function authRoutes(db: Db): Router {
         return;
       }
       if (result !== "success") {
+        recordAuthEvent("login_upstream_error");
         errorEnvelope(
           res,
           502,
@@ -151,6 +156,7 @@ export default function authRoutes(db: Db): Router {
       }
       const admin = lookupAdmin(db, normalizedEmail);
       if (!admin) {
+        recordAuthEvent("login_not_authorized");
         errorEnvelope(
           res,
           403,
@@ -160,6 +166,7 @@ export default function authRoutes(db: Db): Router {
         return;
       }
       const session = startSession(res, admin);
+      recordAuthEvent("login_success");
       res.json({
         admin: { id: admin.id, email: admin.email },
         csrfToken: session.csrf,
@@ -170,6 +177,7 @@ export default function authRoutes(db: Db): Router {
     const result = await attemptLogin(db, email.toLowerCase(), password);
     if (!result.ok) {
       if (result.reason === "locked") {
+        recordAuthEvent("login_locked");
         errorEnvelope(
           res,
           423,
@@ -178,6 +186,7 @@ export default function authRoutes(db: Db): Router {
         );
         return;
       }
+      recordAuthEvent("login_failure");
       errorEnvelope(
         res,
         401,
@@ -186,6 +195,7 @@ export default function authRoutes(db: Db): Router {
       );
       return;
     }
+    recordAuthEvent("login_success");
     res.cookie(SESSION_COOKIE, result.session.id, cookieOptions(ABS_MS));
     res.cookie(CSRF_COOKIE, result.session.csrf, csrfCookieOptions(ABS_MS));
     res.json({
@@ -260,6 +270,7 @@ export default function authRoutes(db: Db): Router {
         req.ip,
       );
     }
+    recordAuthEvent("password_reset_requested");
     res.json({
       ok: true,
       message:
@@ -305,6 +316,7 @@ export default function authRoutes(db: Db): Router {
         );
         return;
       }
+      recordAuthEvent("password_reset_completed");
       res.json({ ok: true });
       return;
     }
@@ -337,6 +349,7 @@ export default function authRoutes(db: Db): Router {
     ).run(hash, new Date().toISOString(), result.adminId);
     markResetUsed(db, parsed.data.token);
     db.prepare("DELETE FROM sessions WHERE admin_id = ?").run(result.adminId);
+    recordAuthEvent("password_reset_completed");
     res.json({ ok: true });
   });
 

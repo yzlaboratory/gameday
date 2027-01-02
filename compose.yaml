@@ -14,6 +14,7 @@ services:
       SSM_PREFIX: ${SSM_PREFIX:-/yz/gameday/prod}
       OTEL_SERVICE_NAME: gameday
       OTEL_EXPORTER_OTLP_ENDPOINT: http://alloy:4318
+      APP_VERSION: ${APP_VERSION:-dev}
       METRICS_PORT: "9464"
     secrets:
       - aws_credentials
@@ -23,6 +24,7 @@ services:
     expose:
       - "4321"
       - "9464"
+    mem_limit: 512m
     networks:
       - proxy
     labels:
