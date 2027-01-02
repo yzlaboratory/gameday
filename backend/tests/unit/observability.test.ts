@@ -10,6 +10,8 @@ import {
   registry,
 } from "../../server/metrics.ts";
 import { normalizeRoute } from "../../server/http-observability.ts";
+import { runPublishTick } from "../../server/routes/news.ts";
+import type { Db } from "../../server/types.ts";
 
 function fakeRequest(path: string, routePath: string, baseUrl = ""): Request {
   return { path, baseUrl, route: { path: routePath } } as unknown as Request;
@@ -21,6 +23,9 @@ describe("observability metrics", () => {
     recordPageviewMetric("start");
     recordMediaUpload("news");
     recordNewsPublished(2);
+    runPublishTick({
+      prepare: () => ({ run: () => ({ changes: 3 }) }),
+    } as unknown as Db);
     recordRequestBusinessEvent("POST", "/api/auth/login", 200);
     recordRequestBusinessEvent("POST", "/api/auth/login", 401);
     recordRequestBusinessEvent("POST", "/api/auth/login", 502);
@@ -33,7 +38,7 @@ describe("observability metrics", () => {
     expect(text).toMatch(/gameday_auth_events_total\{event="login_success"\} 1/);
     expect(text).toMatch(/gameday_pageviews_total\{bucket="start"\} 1/);
     expect(text).toMatch(/gameday_media_uploads_total\{kind="news"\} 1/);
-    expect(text).toMatch(/gameday_news_published_total 2/);
+    expect(text).toMatch(/gameday_news_published_total 5/);
     expect(text).toMatch(/gameday_auth_events_total\{event="custom_event"\} 1/);
     expect(text).toMatch(/gameday_auth_events_total\{event="login_success"\} 1/);
     expect(text).toMatch(/gameday_auth_events_total\{event="login_failure"\} 1/);
