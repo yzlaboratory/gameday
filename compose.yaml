@@ -36,6 +36,14 @@ services:
       traefik.http.routers.gameday.tls.domains[0].main: "${APP_DOMAIN:?set APP_DOMAIN in .env}"
       traefik.http.routers.gameday.tls.domains[0].sans: "www.${APP_DOMAIN:?set APP_DOMAIN in .env}"
       traefik.http.routers.gameday.middlewares: "security-headers@file,compress@file"
+      traefik.http.routers.gameday-login.rule: "(Host(`${APP_DOMAIN:?set APP_DOMAIN in .env}`) || Host(`www.${APP_DOMAIN:?set APP_DOMAIN in .env}`)) && (PathPrefix(`/api/auth/login`) || PathPrefix(`/api/auth/forgot-password`) || PathPrefix(`/api/auth/reset-consume`) || PathPrefix(`/admin/login`))"
+      traefik.http.routers.gameday-login.priority: "100"
+      traefik.http.routers.gameday-login.entrypoints: "websecure"
+      traefik.http.routers.gameday-login.tls.certresolver: "letsencrypt"
+      traefik.http.routers.gameday-login.tls.domains[0].main: "${APP_DOMAIN:?set APP_DOMAIN in .env}"
+      traefik.http.routers.gameday-login.tls.domains[0].sans: "www.${APP_DOMAIN:?set APP_DOMAIN in .env}"
+      traefik.http.routers.gameday-login.middlewares: "security-headers@file,compress@file,rate-limit-login@file"
+      traefik.http.routers.gameday-login.service: "gameday"
       traefik.http.services.gameday.loadbalancer.server.port: "4321"
     logging:
       driver: json-file
